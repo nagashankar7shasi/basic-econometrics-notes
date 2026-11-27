@@ -1,0 +1,194 @@
+<header class="hero"><div class="wrap">
+<span class="pill" style="--hc:var(--h4)">Basic Econometrics · Unit 5</span>
+<h1>Non-linear Least Squares</h1>
+<p class="lead">Some models cannot be made linear in the parameters by any transformation. Their least-squares estimates have no formula: they must be found by searching. This unit explains why, and how the Gauss–Newton and Newton–Raphson algorithms do the search.</p>
+<div class="key"><span style="background:var(--cY)">Blue = Y</span><span style="background:var(--cX)">Green = X</span><span style="background:var(--cU)">Red = u, û</span><span style="background:var(--cB)">Violet = β</span></div>
+</div></header>
+<nav class="links" aria-label="Sections">
+ <a href="#home" style="--c:var(--ink)">⌂ Units</a>
+ <a href="#nl1" style="--c:var(--h4)">1 Nonlinear models</a>
+ <a href="#nl2" style="--c:var(--h2)">2 Approaches</a>
+ <a href="#nl3" style="--c:var(--h3)">3 Gauss–Newton</a>
+ <a href="#nl4" style="--c:var(--h10)">4 Newton–Raphson</a>
+ <a href="#nl5" style="--c:var(--h7)">5 Inference & examples</a>
+ <a href="#nl6" style="--c:var(--h6)">6 STATA</a>
+ <a href="#exam" style="--c:var(--h12)">Exam bank</a>
+ <a href="#rev" style="--c:var(--h1)">Checklist</a>
+ <span id="score">Quiz 0/0</span>
+</nav>
+
+<section class="band" id="nl1" style="--hc:var(--h4)"><div class="wrap">
+<span class="tag">Section 1</span>
+<h2>Intrinsically linear and intrinsically nonlinear models</h2>
+<div class="card story"><b>A short story</b>A mutual fund charges an advisory fee that falls as the fund's assets grow, but not along a straight line: it declines smoothly, faster at first. A natural model is fee \(=\b1e^{\b2\,\text{asset}}+\u\). Try taking logs: \(\ln(A+B)\ne\ln A+\ln B\), so the additive error ruins the trick. No transformation makes this model linear. We must estimate it as it is.</div>
+<h3 id="nl1-def">1.1 Definitions</h3>
+<ul>
+ <li>A model is <b>linear in the parameters</b> if each parameter enters with power one and is not multiplied or divided by another (Unit 1). It may be nonlinear in the variables.</li>
+ <li>A model that looks nonlinear in the parameters but can be made linear by a suitable transformation is <b>intrinsically linear</b>.</li>
+ <li>A model that cannot be linearised in the parameters is <b>intrinsically nonlinear</b>: a <b>nonlinear regression model (NLRM)</b>.</li>
+</ul>
+<div class="scroll"><table><tr><th class="l">Model</th><th class="l">Transformation</th><th class="l">Verdict</th></tr>
+<tr><td class="l">\(\Y_i=e^{\b1+\b2\X_i+\u_i}\)</td><td class="l">\(\ln\Y_i=\b1+\b2\X_i+\u_i\)</td><td class="l">Intrinsically linear</td></tr>
+<tr><td class="l">\(\Y_i=\dfrac{1}{1+e^{\b1+\b2\X_i+\u_i}}\) (logistic)</td><td class="l">\(\ln\dfrac{1-\Y_i}{\Y_i}=\b1+\b2\X_i+\u_i\)</td><td class="l">Intrinsically linear</td></tr>
+<tr><td class="l">\(\Y_i=\b1\X_{2i}^{\b2}\X_{3i}^{\b3}e^{\u_i}\) (C–D, multiplicative error)</td><td class="l">\(\ln\Y=\alpha+\b2\ln\X_2+\b3\ln\X_3+\u\)</td><td class="l">Intrinsically linear</td></tr>
+<tr><td class="l">\(\Y_i=\b1\X_{2i}^{\b2}\X_{3i}^{\b3}+\u_i\) (C–D, additive error)</td><td class="l">none: ln of a sum</td><td class="l">Intrinsically nonlinear</td></tr>
+<tr><td class="l">\(\Y_i=\b1e^{\b2\X_i}+\u_i\) (exponential)</td><td class="l">none</td><td class="l">Intrinsically nonlinear</td></tr>
+<tr><td class="l">\(\Y_i=A[\delta K_i^{-\beta}+(1-\delta)L_i^{-\beta}]^{-1/\beta}\) (CES)</td><td class="l">none</td><td class="l">Intrinsically nonlinear</td></tr>
+<tr><td class="l">\(\Y_t=\dfrac{\b1}{1+e^{\b2+\b3t}}+\u_t\) (logistic growth)</td><td class="l">none (additive error)</td><td class="l">Intrinsically nonlinear</td></tr></table></div>
+<div class="tip"><b>The error term decides</b>The same Cobb–Douglas function is intrinsically linear with a multiplicative error \(e^{\u}\) and intrinsically nonlinear with an additive error \(\u\). Which is right is an empirical question; with \(e^{\u}\), \(\ln\u\) (not u) must satisfy the classical assumptions.</div>
+
+<h3 id="nl1-why">1.2 Why OLS formulas break down</h3>
+<p>Take the exponential model \(\Y_i=\b1e^{\b2\X_i}+\u_i\). Least squares still means: choose \(\bh1,\bh2\) to minimise</p>
+<div class="eq">\[S(\bh1,\bh2)=\sum\uh_i^2=\sum\left(\Y_i-\bh1e^{\bh2\X_i}\right)^2\]</div>
+<ol class="steps">
+ <li>\(\dfrac{\partial S}{\partial\bh1}=2\sum(\Y_i-\bh1e^{\bh2\X_i})(-e^{\bh2\X_i})=0\Rightarrow\boxed{\sum\Y_ie^{\bh2\X_i}=\bh1\sum e^{2\bh2\X_i}}\)</li>
+ <li>\(\dfrac{\partial S}{\partial\bh2}=2\sum(\Y_i-\bh1e^{\bh2\X_i})(-\bh1\X_ie^{\bh2\X_i})=0\Rightarrow\boxed{\sum\Y_i\X_ie^{\bh2\X_i}=\bh1\sum\X_ie^{2\bh2\X_i}}\)</li>
+ <li>Unlike the linear case, the unknowns appear on <em>both</em> sides and inside exponentials. These normal equations cannot be solved explicitly (analytically). The estimates must be found <b>numerically, by iteration</b>. The resulting estimators are called <b>nonlinear least squares (NLLS)</b> estimators.</li>
+</ol>
+<p class="muted">If the errors are normal, NLLS and maximum likelihood give the same β estimates, just as in the linear model.</p>
+<div class="scroll"><table id="feeTab"></table></div>
+<p class="cap">Advisory fee (%) charged and asset size (millions of dollars) for 12 funds.</p>
+<div class="quiz" data-quiz="q1"></div>
+</div></section>
+
+<section class="band alt" id="nl2" style="--hc:var(--h2)"><div class="wrap">
+<span class="tag">Section 2</span>
+<h2>Approaches to estimating a nonlinear model</h2>
+<h3 id="nl2-trial">2.1 Direct search (trial and error, derivative-free)</h3>
+<ol class="steps">
+ <li>Guess values, e.g. \(\b1=0.45,\ \b2=0.01\).</li>
+ <li>Compute the error sum of squares \(\sum(\Y_i-0.45e^{0.01\X_i})^2\). On the fee data this gives 0.6748.</li>
+ <li>Try another guess, e.g. (0.50, −0.01): the sum falls to 0.0367. Keep the better one and continue.</li>
+ <li>Stop when no guess lowers the sum further.</li>
+</ol>
+<p>(We call it the <em>error</em> sum of squares because the parameter values are assumed, not estimated.)</p>
+<div class="card warn"><b>Problems</b>
+<ol style="margin:0;padding-left:20px">
+ <li>Expensive: with 5 parameters and 25 trial values each, \(25^5=9{,}765{,}625\) evaluations.</li>
+ <li>No guarantee of the absolute minimum: we may find a <b>local</b> rather than the <b>global</b> minimum. In fact no method guarantees a global minimum.</li>
+</ol></div>
+<div class="lab" id="lab-grid"><h4>Lab: search the error-sum-of-squares surface</h4>
+<p class="muted" style="margin-top:0">Darker = smaller sum of squares. Move the guesses and try to reach the dark valley.</p>
+<div class="row"><div><label for="g1">β₁ guess: <span id="g1v"></span></label><input type="range" id="g1" min="0.40" max="0.60" step="0.002" value="0.45"></div><div><label for="g2">β₂ guess: <span id="g2v"></span></label><input type="range" id="g2" min="-0.015" max="0.01" step="0.0002" value="0.01"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="gridSvg" viewBox="0 0 400 260" role="img" aria-label="Contour of error sum of squares"></svg></div>
+<div class="out" id="gridOut"></div></div>
+<h3 id="nl2-opt">2.2 Direct optimisation (steepest descent)</h3>
+<p>Differentiate the error sum of squares with respect to each parameter, set to zero, and solve the normal equations, which requires an iterative routine. The <b>method of steepest descent</b> starts from trial values and repeatedly moves in the direction in which S falls fastest (minus the gradient):</p>
+<div class="eq">\[\boldsymbol\beta^{(k+1)}=\boldsymbol\beta^{(k)}-\eta\,\nabla S(\boldsymbol\beta^{(k)})\]</div>
+<p>η is a step size. More systematic than trial and error, but it may converge <b>extremely slowly</b>, zig-zagging down narrow valleys.</p>
+<h3 id="nl2-lin">2.3 Iterative linearisation</h3>
+<p>Linearise the nonlinear function around initial parameter values (Taylor series), estimate the linearised equation by OLS, adjust the values, re-linearise, and repeat until the estimates stop changing. Two systematised algorithms: <b>Gauss–Newton</b> and <b>Newton–Raphson</b>. The <b>Marquardt</b> method is a compromise between steepest descent and linearisation.</p>
+<div class="quiz" data-quiz="q2"></div>
+</div></section>
+
+<section class="band" id="nl3" style="--hc:var(--h3)"><div class="wrap">
+<span class="tag">Section 3</span>
+<h2>The Gauss–Newton algorithm</h2>
+<div class="card story"><b>The idea</b>Near any point, a smooth curve looks like a straight line (its tangent). So: pretend the model is linear near our current guess, solve that easy linear least-squares problem to get a better guess, and repeat. Each round is just an OLS regression.</div>
+<h3 id="nl3-der">3.1 Derivation via a first-order Taylor expansion</h3>
+<ol class="steps">
+ <li>Write the model generally as \(\Y_i=f(\X_i,\boldsymbol\beta)+\u_i\), e.g. \(f=\b1e^{\b2\X_i}\).</li>
+ <li>Expand f around the current values \(\boldsymbol\beta^{(0)}=(\b1^{(0)},\b2^{(0)})\), keeping first-order terms:
+ <div class="eq">\[f(\X_i,\boldsymbol\beta)\approx f(\X_i,\boldsymbol\beta^{(0)})+\sum_{j}\left.\frac{\partial f_i}{\partial\b{j}}\right|_{\boldsymbol\beta^{(0)}}(\b{j}-\b{j}^{(0)})\]</div></li>
+ <li>Substitute into the model and move the known term left:
+ <div class="eq">\[\underbrace{\Y_i-f(\X_i,\boldsymbol\beta^{(0)})}_{\text{current residual }e_i^{(0)}}\approx\sum_j Z_{ij}^{(0)}\,\delta_j+\u_i,\qquad Z_{ij}^{(0)}=\left.\frac{\partial f_i}{\partial\b{j}}\right|_{\boldsymbol\beta^{(0)}},\ \delta_j=\b{j}-\b{j}^{(0)}\]</div>
+ This is a <b>linear</b> regression ("pseudo-regression") of the current residuals on the derivatives Z, with unknown coefficients δ.</li>
+ <li>OLS gives \(\hat{\boldsymbol\delta}=(Z'Z)^{-1}Z'e^{(0)}\). Update:
+ <div class="eq">\[\boxed{\boldsymbol\beta^{(k+1)}=\boldsymbol\beta^{(k)}+(Z_k'Z_k)^{-1}Z_k'\,e^{(k)}}\]</div>
+ Z is the <b>Jacobian</b> (matrix of first derivatives) evaluated at the current guess.</li>
+ <li>Repeat until convergence: the change in β (or in S) between iterations is below a small tolerance.</li>
+</ol>
+<p><b>For the exponential model:</b> \(\dfrac{\partial f}{\partial\b1}=e^{\b2\X_i}\) and \(\dfrac{\partial f}{\partial\b2}=\b1\X_ie^{\b2\X_i}\).</p>
+<div class="lab" id="lab-gn"><h4>Lab: run Gauss–Newton on the fee data</h4>
+<div class="row"><div><label for="gnA">Start β₁</label><input type="number" id="gnA" value="0.45" step="any"></div><div><label for="gnB">Start β₂</label><input type="number" id="gnB" value="0.01" step="any"></div></div>
+<div class="btns"><button id="gnStep">One iteration</button><button id="gnRun">Run to convergence</button><button id="gnReset">Reset</button><button id="gnOls">Start from OLS values</button></div>
+<div class="fig" style="margin:6px 0"><svg id="gnSvg" viewBox="0 0 400 230" role="img" aria-label="Fee data with current fitted curve"></svg></div>
+<div class="scroll"><div class="out" id="gnOut"></div></div></div>
+<h3 id="nl3-ex">3.2 Worked result</h3>
+<div class="eq">\[\widehat{\text{Fee}}_i=0.5089\,e^{-0.0059\,\text{Asset}_i},\quad \se=(0.0074)\ (0.00048),\quad t=(68.2246)\ (-12.3150),\quad R^2=0.9385,\ d=0.3493\]</div>
+<p>From (0.45, 0.01) Gauss–Newton reaches these values in about four iterations; starting from the OLS line (0.5028, −0.0025), which ignores the nonlinearity, it needs fewer. Good starting values save iterations.</p>
+<div class="quiz" data-quiz="q3"></div>
+</div></section>
+
+<section class="band alt" id="nl4" style="--hc:var(--h10)"><div class="wrap">
+<span class="tag">Section 4</span>
+<h2>The Newton–Raphson algorithm</h2>
+<div class="card story"><b>The idea</b>Gauss–Newton approximates the <em>model</em> by a straight line. Newton–Raphson approximates the <em>objective</em> S(β) by a bowl (a quadratic) and jumps straight to the bottom of that bowl.</div>
+<h3 id="nl4-der">4.1 Derivation via a second-order Taylor expansion</h3>
+<ol class="steps">
+ <li>Expand the objective around \(\boldsymbol\beta^{(k)}\):
+ <div class="eq">\[S(\boldsymbol\beta)\approx S(\boldsymbol\beta^{(k)})+\mathbf g_k'(\boldsymbol\beta-\boldsymbol\beta^{(k)})+\tfrac12(\boldsymbol\beta-\boldsymbol\beta^{(k)})'H_k(\boldsymbol\beta-\boldsymbol\beta^{(k)})\]</div>
+ \(\mathbf g\) is the <b>gradient</b> (first derivatives of S) and H the <b>Hessian</b> (second derivatives).</li>
+ <li>Minimise the quadratic: set its derivative to zero, \(\mathbf g_k+H_k(\boldsymbol\beta-\boldsymbol\beta^{(k)})=0\):
+ <div class="eq">\[\boxed{\boldsymbol\beta^{(k+1)}=\boldsymbol\beta^{(k)}-H_k^{-1}\mathbf g_k}\]</div></li>
+ <li>For least squares, \(S=\sum e_i^2\) with \(e_i=\Y_i-f_i\):
+ <div class="eq">\[\mathbf g=-2Z'e,\qquad H=2\left[Z'Z-\sum_i e_i\,\frac{\partial^2f_i}{\partial\boldsymbol\beta\,\partial\boldsymbol\beta'}\right]\]</div></li>
+ <li>So \(\boldsymbol\beta^{(k+1)}=\boldsymbol\beta^{(k)}+\left[Z'Z-\sum e_i\nabla^2f_i\right]^{-1}Z'e\).</li>
+</ol>
+<div class="card concept"><b>The link between the two</b>Drop the second-derivative term \(\sum e_i\nabla^2f_i\) from the Newton–Raphson Hessian and you get exactly Gauss–Newton: \((Z'Z)^{-1}Z'e\). The dropped term is small when residuals are small or f is nearly linear, so near the solution the two behave alike.</div>
+<div class="scroll"><table><tr><th class="l"></th><th class="l">Gauss–Newton</th><th class="l">Newton–Raphson</th></tr>
+<tr><td class="l">Approximates</td><td class="l">the model f, to first order</td><td class="l">the objective S, to second order</td></tr>
+<tr><td class="l">Needs</td><td class="l">first derivatives only</td><td class="l">first and second derivatives</td></tr>
+<tr><td class="l">Each step</td><td class="l">an OLS regression of residuals on Z</td><td class="l">\(-H^{-1}\mathbf g\)</td></tr>
+<tr><td class="l">Strengths</td><td class="l">simple; Z′Z always positive semi-definite, so steps go downhill when small</td><td class="l">very fast (quadratic) convergence near the minimum; general (also used for ML)</td></tr>
+<tr><td class="l">Weaknesses</td><td class="l">may be slow or fail when residuals are large or the model very nonlinear</td><td class="l">H may not be positive definite far from the minimum, so steps can go uphill or diverge; costly derivatives</td></tr></table></div>
+<p>Software refinements: step-halving (shrink the step if S rises), <b>quadratic hill climbing</b> (a Newton–Raphson variant), Berndt–Hall–Hall–Hausman, and Marquardt (adds a multiple of the identity to Z′Z, moving between Gauss–Newton and steepest descent).</p>
+<div class="lab" id="lab-nr"><h4>Lab: Gauss–Newton vs Newton–Raphson from the same start</h4>
+<div class="row"><div><label for="nrA">Start β₁</label><input type="number" id="nrA" value="0.5" step="any"></div><div><label for="nrB">Start β₂</label><input type="number" id="nrB" value="-0.002" step="any"></div></div>
+<div class="scroll"><div class="out" id="nrOut"></div></div>
+<p class="cap">Try starting far away, e.g. β₁ = 0.45, β₂ = 0.01, and see which method copes.</p></div>
+<div class="quiz" data-quiz="q4"></div>
+</div></section>
+
+<section class="band" id="nl5" style="--hc:var(--h7)"><div class="wrap">
+<span class="tag">Section 5</span>
+<h2>Properties, inference and examples</h2>
+<h3 id="nl5-prop">5.1 Properties of NLLS estimators</h3>
+<ul>
+ <li>In <b>small samples</b>, even with normal errors, NLLS estimators are <b>not</b> normally distributed, <b>not</b> unbiased and do <b>not</b> have minimum variance. We can't get an unbiased estimate of σ² from the residuals, so the exact t and F tests are not available.</li>
+ <li>The residuals need not sum to zero, and ESS + RSS need not equal TSS. R² is computed as \(R^2=1-\dfrac{\sum\uh_i^2}{\sum(\Y_i-\Yb)^2}\).</li>
+ <li>In <b>large samples</b>, NLLS (and ML with normal errors) estimators are approximately normal, almost unbiased and almost minimum variance, even if the errors are not normal. So all inference in NLRMs is <b>asymptotic</b>: t statistics are interpreted in the large-sample sense.</li>
+ <li>Autocorrelation, heteroscedasticity and specification error can affect NLRMs just as linear models.</li>
+</ul>
+<h3 id="nl5-ex">5.2 Examples</h3>
+<p><b>(a) Mutual fund fees.</b> \(\widehat{\text{Fee}}=0.5089e^{-0.0059X}\). The slope is not constant:</p>
+<div class="eq">\[\frac{d\Y}{d\X}=\b1\b2e^{\b2\X}=(0.5089)(-0.0059)e^{-0.0059\X}\]</div>
+<p>At X = 20: \(-0.003003\times e^{-0.118}=-0.0027\): each extra million of assets lowers the fee by about 0.0027 percentage points at that size. R² = 0.9385 suggests a good fit; d = 0.3493 hints at autocorrelation or specification error.</p>
+<p><b>(b) Cobb–Douglas for Mexico, 1955–1974, additive error</b> (\(\text{GDP}=\b1\text{Labor}^{\b2}\text{Capital}^{\b3}+\u\)), after 32 iterations:</p>
+<div class="eq">\[\widehat{\text{GDP}}_t=0.5292\,\text{Labor}_t^{0.1810}\,\text{Capital}_t^{0.8827},\quad t=(1.9511)\ (1.2814)\ (12.4658),\quad R^2=0.9942\]</div>
+<p>Interpreted asymptotically, only the capital elasticity is significant.</p>
+<p><b>(c) Logistic growth of U.S. population, 1970–1999:</b></p>
+<div class="eq">\[\Yh_t=\frac{1432.738}{1+e^{1.7986-0.0117t}},\quad t=(2.8202)\ (4.3613)\ (-14.0658),\quad R^2=0.9997,\ d=0.3345\]</div>
+<p>\(\b1\) is the saturation (upper) level of the population; the curve rises in an S shape towards it.</p>
+<div class="lab" id="lab-slope"><h4>Lab: rate of change of the fee</h4>
+<label for="slX">Asset size X: <span id="slXv"></span></label><input type="range" id="slX" min="0" max="60" step="1" value="20">
+<div class="out" id="slOut"></div></div>
+<div class="quiz" data-quiz="q5"></div>
+</div></section>
+
+<section class="band alt" id="nl6" style="--hc:var(--h6)"><div class="wrap">
+<span class="tag">Section 6</span>
+<h2>Computer exercise: non-linear least squares in STATA</h2>
+<pre class="card" style="font-size:14px;line-height:1.5;white-space:pre-wrap"><code>* Exponential fee model: fee = b1*exp(b2*asset)
+nl (fee = {b1=0.45}*exp({b2=0.01}*asset))
+* starting values in braces; STATA iterates (Gauss-Newton type)
+nl (fee = {b1=0.5}*exp({b2=-0.002}*asset)), trace   // show iterations
+
+* Cobb-Douglas with additive error
+nl (gdp = {a=1}*labor^{b=0.5}*capital^{c=0.5})
+
+* Logistic growth
+nl (pop = {b1=1500}/(1+exp({b2=1}+{b3=-0.01}*t)))
+
+* Compare with the intrinsically linear (log) version
+gen lgdp = ln(gdp)
+gen llab = ln(labor)
+gen lcap = ln(capital)
+regress lgdp llab lcap
+
+* Fitted values, residuals, derivatives
+predict fhat
+predict ehat, residuals
+margins, dydx(asset) at(asset=20)   // rate of change at X = 20</code></pre>
+<div class="tip"><b>Practical tips</b>Supply sensible starting values (an OLS run on a rough linearisation, or theory). Check that different starting values lead to the same estimates (guarding against local minima). Remember that reported t statistics are asymptotic.</div>
+</div></section>

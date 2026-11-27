@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basic Econometrics: Study Notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+/* VOICE: a friendly, patient tutor — bright, warm, encouraging
+   IDEA: a coloured study notebook; every section is a tabbed band
+   PICTURE: scatter plots, lines, bells and labs that move
+   COLOUR and TYPE: one bright hue per section; symbol key blue Y, green X, red u, violet β
+   LAYOUT: single readable column, sticky section links, cards and step boxes */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#14161c);--ink:light-dark(#1d2230,#e9ecf3);--mute:light-dark(#5b6275,#a3abbd);
+--card:light-dark(#ffffff,#1e212a);--line:light-dark(#e3e0d6,#30343f);
+--cY:#2f7de1;--cX:#1f9d55;--cU:#e0453a;--cB:#8b5cf6;
+--h1:#ff6b35;--h2:#2f7de1;--h3:#1f9d55;--h4:#8b5cf6;--h5:#e0a800;--h6:#e0453a;--h7:#0aa6b8;--h8:#d6409f;--h9:#5c6bc0;--h10:#ef7d00;--h11:#00897b;--h12:#7cb342}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 "Nunito","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Nunito","Segoe UI",system-ui,sans-serif;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px);margin:.2em 0 .3em}
+h2{font-size:clamp(26px,4.5vw,36px);margin:0 0 .4em}
+h3{font-size:21px;margin:1.6em 0 .5em}
+h4{font-size:18px;margin:1.2em 0 .4em}
+p{margin:.6em 0}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto}
+.band{padding:clamp(26px,4vw,56px) max(4vw,14px);border-top:8px solid var(--hc)}
+.band>.wrap>h2{color:var(--hc)}
+.band.alt{background:color-mix(in srgb,var(--hc) 7%,var(--bg))}
+.tag{display:inline-block;background:var(--hc);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700;margin-bottom:6px}
+/* top progress + nav */
+#prog{position:fixed;top:0;left:0;height:5px;background:linear-gradient(90deg,var(--h1),var(--h4),var(--h2));width:0;z-index:30}
+nav.links{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:9px 10px;scrollbar-width:thin}
+nav.links a{flex:none;text-decoration:none;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--ink);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+nav.links a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--h2);outline-offset:2px}
+#score{flex:none;font-size:14px;font-weight:800;padding:6px 12px;border-radius:99px;background:var(--ink);color:var(--bg)}
+/* hero */
+.hero{padding:clamp(28px,5vw,60px) max(4vw,14px) 26px;background:
+ radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--h5) 30%,transparent),transparent 45%),
+ radial-gradient(circle at 10% 90%,color-mix(in srgb,var(--h2) 22%,transparent),transparent 50%),var(--bg)}
+.hero p.lead{font-size:19px;color:var(--mute);max-width:60ch}
+.key{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.key span{padding:5px 12px;border-radius:10px;font-weight:800;color:#fff;font-size:15px}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0;box-shadow:0 2px 0 var(--line)}
+.concept{border-left:6px solid var(--hc);background:color-mix(in srgb,var(--hc) 9%,var(--card))}
+.concept>b:first-child,.tip>b:first-child,.warn>b:first-child,.story>b:first-child,.exam>b:first-child{display:block;margin-bottom:4px}
+.story{background:color-mix(in srgb,var(--h5) 14%,var(--card));border:1px dashed color-mix(in srgb,var(--h5) 60%,transparent)}
+.tip{background:color-mix(in srgb,var(--h3) 12%,var(--card));border-left:6px solid var(--h3)}
+.warn{background:color-mix(in srgb,var(--h6) 10%,var(--card));border-left:6px solid var(--h6)}
+.exam{background:color-mix(in srgb,var(--h4) 11%,var(--card));border-left:6px solid var(--h4)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0}
+.steps>li{counter-increment:s;position:relative;padding:10px 12px 10px 52px;margin:8px 0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.steps>li::before{content:counter(s);position:absolute;left:10px;top:10px;width:30px;height:30px;border-radius:50%;background:var(--hc,var(--h2));color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.eq{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:4px 2px;margin:6px 0}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;margin:.5em 0!important;padding:2px 0}
+mjx-container{max-width:100%}
+mjx-container:not([display="true"]){display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding-bottom:1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:right}
+th{background:color-mix(in srgb,var(--hc,var(--h2)) 15%,var(--card))}
+td.l,th.l{text-align:left}
+.scroll{overflow-x:auto;max-width:100%}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin:14px 0}
+.fig svg{display:block;width:100%;height:auto}
+.fig figcaption,.cap{font-size:14px;color:var(--mute);padding:4px 6px}
+svg text{font-family:"Nunito","Segoe UI",system-ui,sans-serif;fill:var(--ink)}
+svg .ax{stroke:var(--mute);stroke-width:1.5;fill:none}
+svg .grid{stroke:var(--line);stroke-width:1}
+/* labs */
+.lab{border:2px solid var(--hc);border-radius:18px;padding:14px;margin:18px 0;background:color-mix(in srgb,var(--hc) 6%,var(--card))}
+.lab h4{margin-top:0;color:var(--hc)}
+.lab label{display:block;font-weight:700;font-size:15px;margin:8px 0 2px}
+.lab input[type=range]{width:100%;accent-color:var(--hc);height:32px}
+.lab input[type=number],.lab select,.lab textarea{font:16px/1.3 inherit;font-family:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 130px}
+.out{font-variant-numeric:tabular-nums;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.out b{color:var(--hc)}
+.big{font-size:clamp(22px,5vw,30px);font-weight:900}
+button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--hc,var(--h2));background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--hc,var(--h2));color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chk{display:flex!important;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.chk input{width:22px;height:22px;accent-color:var(--hc)}
+/* quiz */
+.quiz{border-radius:18px;padding:14px;margin:22px 0 6px;background:var(--card);border:2px dashed var(--hc)}
+.quiz h4{margin:0 0 6px;color:var(--hc)}
+.qq{margin:12px 0 16px}
+.qq p{font-weight:700;margin:4px 0 8px}
+.qq .opts{display:grid;gap:6px}
+.qq button{text-align:left;font-weight:600;border-width:1px;border-color:var(--line)}
+.qq button.right{background:color-mix(in srgb,var(--h3) 25%,var(--card));border-color:var(--h3)}
+.qq button.wrong{background:color-mix(in srgb,var(--h6) 22%,var(--card));border-color:var(--h6)}
+.qq .fb{font-size:15px;margin-top:6px;min-height:1em}
+/* flashcards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.flash{min-height:120px;text-align:left;font-weight:700;border-width:2px;border-color:var(--hc);background:var(--card);padding:12px;border-radius:14px;line-height:1.4}
+.flash .a{display:none;font-weight:500;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.flash.open .a{display:block}
+.flash small{display:block;color:var(--mute);font-weight:600;margin-top:6px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}
+details>summary{cursor:pointer;font-weight:800;min-height:32px;list-style-position:outside}
+details[open]>summary{margin-bottom:8px;color:var(--hc,var(--h4))}
+.check li{margin:6px 0}
+.check a{font-weight:700}
+.muted{color:var(--mute)}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:800;color:#fff;background:var(--hc)}
+pre{overflow-x:auto;max-width:100%}code{overflow-wrap:anywhere}
+footer{padding:30px 16px 60px;text-align:center;color:var(--mute);font-size:14px}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:4px 5px}.steps>li{padding-left:46px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:18px}
+.tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--hc) 12%,var(--card));border:2px solid var(--hc);border-radius:18px;padding:16px;min-height:150px}
+.tile b{font-size:20px;line-height:1.2}.tile .tn{font-size:13px;font-weight:900;color:#fff;background:var(--hc);align-self:flex-start;padding:2px 10px;border-radius:99px}
+.tile .ts{font-size:14px;color:var(--mute)}.tile .tp{margin-top:auto;font-size:13px;font-weight:800}
+.tile.off{opacity:.55;border-style:dashed}a.tile:hover{transform:translateY(-2px)}a.tile{transition:transform .15s}
+</style>
+<script>
+window.MathJax={
+ loader:{load:[]},
+ tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],
+  macros:{
+   Y:'{\\color{rgb(47,125,225)}{Y}}', y:'{\\color{rgb(47,125,225)}{y}}', Yh:'{\\color{rgb(47,125,225)}{\\hat Y}}', yh:'{\\color{rgb(47,125,225)}{\\hat y}}', Yb:'{\\color{rgb(47,125,225)}{\\bar Y}}',
+   X:'{\\color{rgb(31,157,85)}{X}}', x:'{\\color{rgb(31,157,85)}{x}}', Xb:'{\\color{rgb(31,157,85)}{\\bar X}}', D:'{\\color{rgb(31,157,85)}{D}}',
+   u:'{\\color{rgb(224,69,58)}{u}}', uh:'{\\color{rgb(224,69,58)}{\\hat u}}', ub:'{\\color{rgb(224,69,58)}{\\bar u}}', e:'{\\color{rgb(224,69,58)}{e}}',
+   b:['{\\color{rgb(139,92,246)}{\\beta_{#1}}}',1], bh:['{\\color{rgb(139,92,246)}{\\hat\\beta_{#1}}}',1], bs:['{\\color{rgb(139,92,246)}{\\beta^{*}_{#1}}}',1],
+   sig:'{\\color{rgb(139,92,246)}{\\sigma}}', sigh:'{\\color{rgb(139,92,246)}{\\hat\\sigma}}', al:['{\\color{rgb(139,92,246)}{\\alpha_{#1}}}',1], ah:['{\\color{rgb(139,92,246)}{\\hat\\alpha_{#1}}}',1],
+   bv:'{\\color{rgb(139,92,246)}{\\boldsymbol\\beta}}', bvh:'{\\color{rgb(139,92,246)}{\\hat{\\boldsymbol\\beta}}}', yv:'{\\color{rgb(47,125,225)}{\\mathbf y}}', Xm:'{\\color{rgb(31,157,85)}{\\mathbf X}}', uv:'{\\color{rgb(224,69,58)}{\\mathbf u}}', uvh:'{\\color{rgb(224,69,58)}{\\hat{\\mathbf u}}}',
+   E:'\\operatorname{E}', var:'\\operatorname{var}', cov:'\\operatorname{cov}', se:'\\operatorname{se}'
+  }},
+ svg:{fontCache:'global'},
+ options:{enableMenu:false}
+};
+</script>
+<script src="mathjax/tex-svg-full.js" defer></script>
+</head>
+<body>
+<div id="prog"></div>
+<section id="home" class="hero" hidden><div class="wrap">
+<span class="pill" style="--hc:var(--h1)">Ph.D. coursework · Paper III</span>
+<h1>Basic Econometrics: Study Notes</h1>
+<p class="lead">Interactive notes for every unit: stories, step-by-step derivations, worked examples on real data, live labs, quizzes and an exam bank. Start with Foundations if any symbol feels unfamiliar.</p>
+<div class="key" aria-label="Colour key for symbols"><span style="background:var(--cY)">Blue = Y</span><span style="background:var(--cX)">Green = X</span><span style="background:var(--cU)">Red = u, û</span><span style="background:var(--cB)">Violet = β, σ</span></div>
+<div class="tiles" id="tiles"></div>
+<p class="muted" style="font-size:14px;margin-top:20px">Your quiz scores and checklist ticks are kept on this device.</p>
+</div></section>
+<main id="main" hidden></main>
+<script>
+const $=id=>document.getElementById(id);
+const fx=(v,d=4)=>Number.isFinite(v)?v.toFixed(d):"–";
+const NS="http://www.w3.org/2000/svg";
+/* ---------- stats ---------- */
+function lgamma(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=x,t=x+5.5;t-=(x+0.5)*Math.log(t);let s=1.000000000190015;for(const ci of c)s+=ci/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function betacf(a,b,x){let qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap;if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<200;m++){let m2=2*m,aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+aa/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<3e-12)break}return h}
+function ibeta(a,b,x){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgamma(a+b)-lgamma(a)-lgamma(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b}
+const tcdf=(t,v)=>{const x=v/(v+t*t);const p=0.5*ibeta(v/2,0.5,x);return t>=0?1-p:p};
+const fcdf=(f,d1,d2)=>f<=0?0:ibeta(d1/2,d2/2,d1*f/(d1*f+d2));
+function inv(cdf,p,lo,hi){for(let i=0;i<200;i++){const m=(lo+hi)/2;cdf(m)<p?lo=m:hi=m}return (lo+hi)/2}
+const tinv=(p,v)=>inv(x=>tcdf(x,v),p,-100,100);
+const finv=(p,a,b)=>inv(x=>fcdf(x,a,b),p,0,1e4);
+const tpdf=(t,v)=>Math.exp(lgamma((v+1)/2)-lgamma(v/2))/Math.sqrt(v*Math.PI)*Math.pow(1+t*t/v,-(v+1)/2);
+/* ---------- linear algebra ---------- */
+function ols(Xr,y){const n=y.length,k=Xr[0].length;const A=Array.from({length:k},()=>Array(k).fill(0)),b=Array(k).fill(0);
+for(let i=0;i<n;i++)for(let p=0;p<k;p++){b[p]+=Xr[i][p]*y[i];for(let q=0;q<k;q++)A[p][q]+=Xr[i][p]*Xr[i][q]}
+const M=A.map((r,i)=>r.concat(Array.from({length:k},(_,j)=>i===j?1:0)));
+for(let c=0;c<k;c++){let piv=c;for(let r=c+1;r<k;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;[M[c],M[piv]]=[M[piv],M[c]];const d=M[c][c];if(Math.abs(d)<1e-12)return null;for(let j=0;j<2*k;j++)M[c][j]/=d;for(let r=0;r<k;r++)if(r!==c){const f=M[r][c];for(let j=0;j<2*k;j++)M[r][j]-=f*M[c][j]}}
+const Ai=M.map(r=>r.slice(k));const beta=Ai.map(r=>r.reduce((s,v,j)=>s+v*b[j],0));
+let rss=0,ym=y.reduce((a,c)=>a+c,0)/n,tss=0;for(let i=0;i<n;i++){const f=Xr[i].reduce((s,v,j)=>s+v*beta[j],0);rss+=(y[i]-f)**2;tss+=(y[i]-ym)**2}
+const s2=rss/(n-k);const se=Ai.map((r,i)=>Math.sqrt(s2*r[i]));const R2=1-rss/tss;
+return{beta,se,t:beta.map((v,i)=>v/se[i]),rss,tss,R2,aR2:1-(1-R2)*(n-1)/(n-k),F:(R2/(k-1))/((1-R2)/(n-k)),n,k,s2}}
+/* ---------- svg helpers ---------- */
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);if(parent)parent.appendChild(e);return e}
+function txt(p,x,y,s,a={}){const t=el("text",Object.assign({x,y,"font-size":13},a),p);t.textContent=s;return t}
+function frame(svg,xr,yr,o={}){svg.innerHTML="";const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,L=o.L||46,B=o.B||30,T=o.T||12,Rr=o.R||12;
+const sx=v=>L+(v-xr[0])/(xr[1]-xr[0])*(W-L-Rr),sy=v=>H-B-(v-yr[0])/(yr[1]-yr[0])*(H-B-T);
+el("line",{x1:L,y1:H-B,x2:W-Rr,y2:H-B,class:"ax"},svg);el("line",{x1:L,y1:H-B,x2:L,y2:T,class:"ax"},svg);
+(o.xt||[]).forEach(v=>{txt(svg,sx(v),H-B+16,String(v),{"text-anchor":"middle","font-size":12})});
+(o.yt||[]).forEach(v=>{txt(svg,L-6,sy(v)+4,String(v),{"text-anchor":"end","font-size":12});el("line",{x1:L,y1:sy(v),x2:W-Rr,y2:sy(v),class:"grid"},svg)});
+if(o.xl)txt(svg,(L+W-Rr)/2,H-2,o.xl,{"text-anchor":"middle","font-size":12,"font-weight":700});
+if(o.yl)txt(svg,12,(T+H-B)/2,o.yl,{"text-anchor":"middle","font-size":12,"font-weight":700,transform:`rotate(-90 12 ${(T+H-B)/2})`});
+return{sx,sy,W,H,L,B,T,R:Rr}}
+
+const R=String.raw;const UNITS={};
+const META=[
+{id:"u0",n:"0",t:"Foundations",s:"Functions, variables, Σ, mean and variance, logs, derivatives, probability, t/χ²/F, matrices",c:"var(--h9)",ready:1},
+{id:"u1",n:"1",t:"Simple and Multiple Regression",s:"PRF, OLS, CLRM, Gauss–Markov, t, F, R², functional forms, multiple regression, Chow test, dummies",c:"var(--h1)",ready:1},
+{id:"u2",n:"2",t:"Violation of Classical Assumptions",s:"Multicollinearity, heteroscedasticity, autocorrelation, errors in variables, non-normal errors",c:"var(--h6)",ready:1},
+{id:"u3",n:"3",t:"Distributed Lags and Dynamic Models",s:"Finite and infinite lags, Koyck, adaptive expectations, partial adjustment",c:"var(--h2)",ready:1},
+{id:"u4",n:"4",t:"Regression Diagnostics and Specification Tests",s:"Influential observations, recursive residuals, RESET, Rainbow test",c:"var(--h3)",ready:1},
+{id:"u5",n:"5",t:"Non-linear Least Squares",s:"Gauss–Newton and Newton–Raphson algorithms",c:"var(--h4)",ready:1},
+{id:"u6",n:"6",t:"Simultaneous Equation Models",s:"Simultaneity bias, identification, ILS, 2SLS, LIML, 3SLS, FIML",c:"var(--h7)",ready:1},
+{id:"u7",n:"7",t:"Limited Dependent Variable Models",s:"LPM, logit, probit, Tobit, Poisson",c:"var(--h8)",ready:1},
+{id:"u8",n:"8",t:"Introduction to Time Series Analysis",s:"Extrapolation, smoothing, seasonal adjustment, stationarity, unit roots, cointegration, ARIMA, VAR",c:"var(--h10)",ready:1}];
+const main=$("main"),home=$("home");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function drawHome(){$("tiles").innerHTML=META.map(m=>{const sc=store.get("q_"+m.id,null);return m.ready?`<a class="tile" href="#${m.id}" style="--hc:${m.c}"><span class="tn">${m.id==="u0"?"Start here":"Unit "+m.n}</span><b>${m.t}</b><span class="ts">${m.s}</span><span class="tp">${sc?`Quiz ${sc[0]}/${sc[1]}`:"Not started"}</span></a>`:`<div class="tile off" style="--hc:${m.c}"><span class="tn">Unit ${m.n}</span><b>${m.t}</b><span class="ts">${m.s}</span><span class="tp">Coming next</span></div>`}).join("")}
+const loadedJs={};
+function loadJs(id){if(loadedJs[id])return loadedJs[id];return loadedJs[id]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`units/${id}.js`;s.onload=ok;s.onerror=no;document.body.appendChild(s)})}
+const EXAM=R`<section class="band alt" id="exam" style="--hc:var(--h12)"><div class="wrap"><span class="tag">Exam bank</span><h2>Exam practice</h2>
+<h3 id="ex2">A. 2-mark questions <span class="muted" style="font-size:15px">(tap a card)</span></h3><div class="btns"><button id="flAll">Reveal all</button><button id="flNone">Hide all</button></div><div class="cards" id="flash"></div>
+<h3 id="ex5">B. 5-mark questions with point-by-point answers</h3><div id="five"></div>
+<h3 id="ex10">C. 10-mark questions: full model answers</h3><p class="muted">Structure: definition → model → derivation → assumptions → interpretation → numerical illustration → limitation.</p><div id="ten"></div>
+<h3 id="exN">D. Numerical problems, solved step by step</h3><div id="nums"></div></div></section>
+<section class="band" id="rev" style="--hc:var(--h1)"><div class="wrap"><span class="tag">Revision</span><h2>Revision checklist</h2><p class="muted">Tick off each topic as you revise. Your ticks are kept on this device.</p><div id="checklist"></div></div></section>`;
+function render(id,U){let right=0,total=0,done=0;const score=()=>{const s=$("score");if(s)s.textContent=`Quiz ${right}/${total}`;if(done)store.set("q_"+id,[right,total])};
+document.querySelectorAll("#main .quiz").forEach(box=>{const qs=U.quiz[box.dataset.quiz]||[];total+=qs.length;box.innerHTML="<h4>Quick check</h4>";
+qs.forEach((q,qi)=>{const d=document.createElement("div");d.className="qq";const p=document.createElement("p");p.textContent=(qi+1)+". "+q.q;d.appendChild(p);const op=document.createElement("div");op.className="opts";const fb=document.createElement("div");fb.className="fb";let fin=false;
+q.o.forEach((o,oi)=>{const b=document.createElement("button");b.textContent=o;b.addEventListener("click",()=>{if(fin)return;fin=true;const ok=oi===q.a;b.classList.add(ok?"right":"wrong");op.children[q.a].classList.add("right");fb.textContent=(ok?"Correct. ":"Not quite. ")+q.e;done++;if(ok)right++;score()});op.appendChild(b)});d.appendChild(op);d.appendChild(fb);box.appendChild(d)})});score();
+$("flash").innerHTML=U.flash.map((f,i)=>`<button class="flash" aria-expanded="false"><span>${i+1}. ${f[0]}</span><div class="a">${f[1]}<small>See section ${f[2]}</small></div></button>`).join("");
+document.querySelectorAll(".flash").forEach(b=>b.addEventListener("click",()=>{b.classList.toggle("open");b.setAttribute("aria-expanded",b.classList.contains("open"))}));
+$("flAll").addEventListener("click",()=>document.querySelectorAll(".flash").forEach(b=>b.classList.add("open")));$("flNone").addEventListener("click",()=>document.querySelectorAll(".flash").forEach(b=>b.classList.remove("open")));
+$("five").innerHTML=U.five.map((f,i)=>`<details><summary>Q${i+1}. ${f[0]}</summary>${f[1]}</details>`).join("");
+$("ten").innerHTML=U.ten.map((f,i)=>`<details><summary>Q${i+1}. ${f[0]}</summary>${f[1]}</details>`).join("");
+$("nums").innerHTML=U.nums.map((f,i)=>`<details><summary>N${i+1}. ${f[0]}</summary>${f[1]}</details>`).join("");
+const key="chk_"+id,saved=store.get(key,{});
+$("checklist").innerHTML=U.check.map(([g,items])=>`<h4>${g}</h4><ul class="check" style="list-style:none;padding:0">`+items.map(([i,l])=>`<li><label class="chk"><input type="checkbox" data-id="${i}" ${saved[i]?"checked":""}><a href="#${i}">${l}</a></label></li>`).join("")+"</ul>").join("")+`<p style="margin-top:20px"><a href="#home"><b>← Back to all units</b></a></p>`;
+$("checklist").addEventListener("change",e=>{const c=e.target;if(!c.dataset.id)return;saved[c.dataset.id]=c.checked;store.set(key,saved)})}
+let cur=null;
+async function route(){const h=location.hash.slice(1);const m=META.find(x=>x.id===h&&x.ready);
+if(!m){if(h&&h!=="home"&&cur){return}cur=null;main.hidden=true;main.innerHTML="";home.hidden=false;drawHome();scrollTo(0,0);document.title="Basic Econometrics: Study Notes";return}
+if(cur===m.id)return;cur=m.id;home.hidden=true;main.hidden=false;main.innerHTML=`<div class="band"><div class="wrap"><p class="big">Loading ${m.t}…</p></div></div>`;scrollTo(0,0);
+try{const [html]=await Promise.all([fetch(`units/${m.id}.html`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),loadJs(m.id)]);
+if(cur!==m.id)return;main.innerHTML=html+EXAM;document.title=m.t+" · Basic Econometrics";const U=UNITS[m.id];render(m.id,U);try{U.init()}catch(e){console.error(e)}
+if(window.MathJax&&MathJax.startup){await MathJax.startup.promise;MathJax.typesetClear&&MathJax.typesetClear();await MathJax.typesetPromise([main])}}
+catch(e){main.innerHTML=`<div class="band"><div class="wrap"><p>Could not load this unit. Check your connection and <a href="#${m.id}" onclick="location.reload()">try again</a>.</p></div></div>`}}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(id==="home"||META.some(m=>m.id===id))return;e.preventDefault();const t=document.getElementById(id);if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+addEventListener("hashchange",route);
+{const p=$("prog");const up=()=>{const h=document.documentElement;p.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+"%"};addEventListener("scroll",up,{passive:true});up()}
+route();
+
+</script>
+</body></html>

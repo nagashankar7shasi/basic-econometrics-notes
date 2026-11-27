@@ -1,0 +1,230 @@
+<header class="hero"><div class="wrap">
+<span class="pill" style="--hc:var(--h2)">Basic Econometrics · Unit 3</span>
+<h1>Distributed Lags and Dynamic Models</h1>
+<p class="lead">Economic effects take time. A pay rise changes spending this year, next year and the year after. This unit models such delayed responses: finite and infinite lags, the Koyck transformation, adaptive expectations and partial adjustment, and how to estimate them.</p>
+<div class="key"><span style="background:var(--cY)">Blue = Y</span><span style="background:var(--cX)">Green = X</span><span style="background:var(--cU)">Red = u</span><span style="background:var(--cB)">Violet = β, λ, γ, δ</span></div>
+</div></header>
+<nav class="links" aria-label="Sections">
+ <a href="#home" style="--c:var(--ink)">⌂ Units</a>
+ <a href="#dl1" style="--c:var(--h2)">1 Lags</a>
+ <a href="#dl2" style="--c:var(--h3)">2 Finite lags</a>
+ <a href="#dl3" style="--c:var(--h4)">3 Koyck</a>
+ <a href="#dl4" style="--c:var(--h10)">4 Adaptive exp.</a>
+ <a href="#dl5" style="--c:var(--h7)">5 Partial adj.</a>
+ <a href="#dl6" style="--c:var(--h6)">6 Estimation</a>
+ <a href="#exam" style="--c:var(--h12)">Exam bank</a>
+ <a href="#rev" style="--c:var(--h1)">Checklist</a>
+ <span id="score">Quiz 0/0</span>
+</nav>
+
+<section class="band" id="dl1" style="--hc:var(--h2)"><div class="wrap">
+<span class="tag">Section 1</span>
+<h2>The role of time: lags in economics</h2>
+<div class="card story"><b>A short story</b>Suppose you get a permanent salary rise of $2000 a year. You don't spend it all at once. Perhaps you spend $800 in the first year, $600 in the second and $400 in the third, saving the rest. Your consumption depends not only on this year's income but on income in earlier years too.</div>
+<h3 id="dl1-def">1.1 Distributed-lag and autoregressive models</h3>
+<p>A regression that includes current <em>and lagged</em> (past) values of the explanatory variable is a <b>distributed-lag model</b>:</p>
+<div class="eq">\[\Y_t=\alpha+\b0\X_t+\b1\X_{t-1}+\b2\X_{t-2}+\dots+\b{k}\X_{t-k}+\u_t\]</div>
+<p>\(\X_{t-1}\) means X one period earlier. The effect of X on Y is <em>distributed</em> over several periods. k is the length of the lag: finite if k is a fixed number, <b>infinite</b> if the lags go on without end.</p>
+<p>A regression that includes a lagged value of the <em>dependent</em> variable is an <b>autoregressive</b> (dynamic) model:</p>
+<div class="eq">\[\Y_t=\alpha+\beta\X_t+\gamma\Y_{t-1}+\u_t\]</div>
+<p>Dynamic models describe how Y evolves over time towards its new equilibrium.</p>
+
+<h3 id="dl1-mult">1.2 Short-run, interim and long-run multipliers</h3>
+<p>Raise X by one unit and keep it there. Then:</p>
+<ul>
+ <li>\(\b0\) is the <b>short-run (impact) multiplier</b>: the change in mean Y in the same period.</li>
+ <li>\(\b0+\b1\) is the change after one period, \(\b0+\b1+\b2\) after two, and so on: the <b>interim (intermediate) multipliers</b>.</li>
+ <li>\(\sum_{i=0}^k\b{i}=\beta\) is the <b>long-run (total) multiplier</b>, provided the sum is finite.</li>
+ <li>\(\b{i}^*=\b{i}/\sum\b{i}\) is the <b>standardised</b> weight: the share of the long-run effect felt in period i.</li>
+</ul>
+<p><b>Example:</b> with the $2000 rise, \(\Y_t=\text{constant}+0.4\X_t+0.3\X_{t-1}+0.2\X_{t-2}+\u_t\). The impact MPC is 0.4 ($800); after two years spending is up by 0.4 + 0.3 + 0.2 = 0.9 of the rise, i.e. $1800. The long-run MPC is 0.9.</p>
+<div class="fig"><svg id="mulSvg" viewBox="0 0 400 200" role="img" aria-label="Lag weights and cumulative effect"></svg><figcaption>Bars: the effect in each year (800, 600, 400). Line: the cumulative effect, reaching 1800.</figcaption></div>
+
+<h3 id="dl1-why">1.3 Reasons for lags</h3>
+<div class="grid2">
+ <div class="card concept"><b>Psychological reasons</b>Habit (inertia): people don't change their consumption at once after a price or income change. They may not know whether a change is permanent or transitory: a lottery win may be spent differently from a pay rise.</div>
+ <div class="card concept"><b>Technological reasons</b>If capital becomes cheaper relative to labour, firms can't replace workers with machines immediately; capital takes time to build and old equipment is worn out first. Expected price changes also affect timing.</div>
+ <div class="card concept"><b>Institutional reasons</b>Contracts lock people in: firms can't switch suppliers or labour mid-contract; fixed deposits can't be moved freely.</div>
+</div>
+<p>Other examples: the money–price relationship (money supply changes affect prices only after several quarters); the lag between R&amp;D spending and productivity; the J-curve in trade after a devaluation; the investment accelerator.</p>
+<div class="quiz" data-quiz="q1"></div>
+</div></section>
+
+<section class="band alt" id="dl2" style="--hc:var(--h3)"><div class="wrap">
+<span class="tag">Section 2</span>
+<h2>Finite lags: ad hoc estimation and the Almon approach</h2>
+<h3 id="dl2-adhoc">2.1 Ad hoc (sequential) estimation</h3>
+<p>Proposed by Alt and Tinbergen: since X is assumed nonstochastic (or uncorrelated with u), lagged X's are too, so OLS can in principle be used. Estimate sequentially: regress \(\Y_t\) on \(\X_t\), then on \(\X_t,\X_{t-1}\), then on \(\X_t,\X_{t-1},\X_{t-2}\), and so on. Stop when the lag coefficients become statistically insignificant or at least one changes sign.</p>
+<div class="card warn"><b>Drawbacks</b>
+<ol style="margin:0;padding-left:20px">
+ <li>No a priori guide to the maximum lag length.</li>
+ <li>Each added lag loses one degree of freedom; inference becomes shaky.</li>
+ <li>Successive lags tend to be highly correlated: <b>multicollinearity</b>, so estimates are imprecise.</li>
+ <li>Sequential search is a form of <b>data mining</b>.</li>
+</ol></div>
+<h3 id="dl2-almon">2.2 The Almon (polynomial distributed lag) approach</h3>
+<p>Useful when the lag weights first rise and then fall (or follow some smooth curve), which the Koyck model (geometric decline) cannot capture. Almon assumes the weights lie on a polynomial in the lag length i:</p>
+<div class="eq">\[\b{i}=a_0+a_1i+a_2i^2\quad(\text{second degree})\]</div>
+<ol class="steps">
+ <li>Model: \(\Y_t=\alpha+\sum_{i=0}^k\b{i}\X_{t-i}+\u_t\).</li>
+ <li>Substitute the polynomial:
+ <div class="eq">\[\Y_t=\alpha+a_0\sum_{i=0}^k\X_{t-i}+a_1\sum_{i=0}^k i\X_{t-i}+a_2\sum_{i=0}^k i^2\X_{t-i}+\u_t\]</div></li>
+ <li>Define the constructed variables \(Z_{0t}=\sum\X_{t-i}\), \(Z_{1t}=\sum i\X_{t-i}\), \(Z_{2t}=\sum i^2\X_{t-i}\), so \(\Y_t=\alpha+a_0Z_{0t}+a_1Z_{1t}+a_2Z_{2t}+\u_t\). Estimate by OLS: only 3 coefficients instead of k + 1.</li>
+ <li>Recover the lag weights: \(\bh{i}=\hat a_0+\hat a_1i+\hat a_2i^2\); their variances follow from \(\var(\bh{i})=\var(\hat a_0)+i^2\var(\hat a_1)+i^4\var(\hat a_2)+2i\cov(\hat a_0,\hat a_1)+2i^2\cov(\hat a_0,\hat a_2)+2i^3\cov(\hat a_1,\hat a_2)\).</li>
+</ol>
+<p><b>Example: inventories and sales</b> (U.S. manufacturing; 3-year lag, second-degree polynomial):</p>
+<div class="eq">\[\Yh_t=25{,}845.06+1.1149Z_{0t}-0.3713Z_{1t}-0.0600Z_{2t},\quad R^2=0.9755,\ d=0.1643\]</div>
+<ol class="steps">
+ <li>\(\bh0=\hat a_0=1.1149\).</li>
+ <li>\(\bh1=\hat a_0+\hat a_1+\hat a_2=0.6836\).</li>
+ <li>\(\bh2=\hat a_0+2\hat a_1+4\hat a_2=0.1321\).</li>
+ <li>\(\bh3=\hat a_0+3\hat a_1+9\hat a_2=-0.5394\).</li>
+</ol>
+<p>The low d suggests the model may be mis-specified (e.g. the polynomial degree or lag length).</p>
+<div class="lab" id="lab-almon"><h4>Lab: Almon lag weights</h4>
+<div class="row"><div><label for="a0">a₀</label><input type="number" id="a0" value="1.1149" step="any"></div><div><label for="a1">a₁</label><input type="number" id="a1" value="-0.3713" step="any"></div><div><label for="a2">a₂</label><input type="number" id="a2" value="-0.06" step="any"></div><div><label for="ak">Lag length k</label><input type="number" id="ak" value="3" min="1" max="12"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="almSvg" viewBox="0 0 400 200" role="img" aria-label="Almon lag weights"></svg></div>
+<div class="out" id="almOut"></div></div>
+<div class="card warn"><b>Limitations of Almon</b>The lag length k and polynomial degree m must be chosen in advance (m &lt; k); wrong choices bias the weights. Endpoint restrictions (e.g. \(\b{-1}=0\), \(\b{k+1}=0\)) can be imposed but are also arbitrary. The Z's may be collinear, but this matters less because we care about the β's.</div>
+<div class="quiz" data-quiz="q2"></div>
+</div></section>
+
+<section class="band" id="dl3" style="--hc:var(--h4)"><div class="wrap">
+<span class="tag">Section 3</span>
+<h2>Infinite lags: the Koyck approach</h2>
+<div class="card story"><b>The idea</b>If the lag is infinite we can't estimate infinitely many β's. Koyck assumed that the weights shrink geometrically: each year's effect is a fixed fraction λ of the previous year's. Then one clever subtraction collapses the infinite model into a model with just three parameters.</div>
+<h3 id="dl3-der">3.1 Derivation of the Koyck transformation</h3>
+<ol class="steps">
+ <li>Infinite model: \(\Y_t=\alpha+\b0\X_t+\b1\X_{t-1}+\b2\X_{t-2}+\dots+\u_t\).</li>
+ <li>Koyck's assumption: \(\b{k}=\b0\lambda^k\), \(0\lt\lambda\lt1\). λ is the <b>rate of decline</b> (decay) and \(1-\lambda\) the <b>speed of adjustment</b>. The weights are all of one sign and decline geometrically; the closer λ is to 1, the slower the decline.</li>
+ <li>Long-run multiplier: \(\sum_{k=0}^\infty\b{k}=\b0(1+\lambda+\lambda^2+\dots)=\dfrac{\b0}{1-\lambda}\).</li>
+ <li>So \(\Y_t=\alpha+\b0\X_t+\b0\lambda\X_{t-1}+\b0\lambda^2\X_{t-2}+\dots+\u_t\). Lag it one period:
+ <div class="eq">\[\Y_{t-1}=\alpha+\b0\X_{t-1}+\b0\lambda\X_{t-2}+\b0\lambda^2\X_{t-3}+\dots+\u_{t-1}\]</div></li>
+ <li>Multiply by λ:
+ <div class="eq">\[\lambda\Y_{t-1}=\lambda\alpha+\b0\lambda\X_{t-1}+\b0\lambda^2\X_{t-2}+\dots+\lambda\u_{t-1}\]</div></li>
+ <li>Subtract from the original: every lagged X term cancels.
+ <div class="eq">\[\Y_t-\lambda\Y_{t-1}=\alpha(1-\lambda)+\b0\X_t+(\u_t-\lambda\u_{t-1})\]</div></li>
+ <li>Rearrange:
+ <div class="eq">\[\boxed{\Y_t=\alpha(1-\lambda)+\b0\X_t+\lambda\Y_{t-1}+v_t},\qquad v_t=\u_t-\lambda\u_{t-1}\]</div>
+ This is the <b>Koyck transformation</b>: an infinite distributed lag becomes an autoregressive model with three parameters.</li>
+</ol>
+<h3 id="dl3-feat">3.2 Features of the Koyck model</h3>
+<ul>
+ <li>A distributed-lag model has become an <b>autoregressive</b> model: \(\Y_{t-1}\) is a regressor.</li>
+ <li>\(\Y_{t-1}\) is <b>stochastic</b> and correlated with \(v_t\) (both contain \(\u_{t-1}\)), so OLS is biased and inconsistent.</li>
+ <li>The error \(v_t=\u_t-\lambda\u_{t-1}\) is a moving average and is <b>serially correlated</b> even if \(\u_t\) is not.</li>
+ <li>The Durbin–Watson d is not valid (lagged Y regressor): use <b>Durbin's h</b>.</li>
+ <li>The model is not linear in the original parameters in a simple way (λ appears in the intercept too).</li>
+</ul>
+<h3 id="dl3-lag">3.3 Median and mean lag</h3>
+<ul>
+ <li><b>Median lag</b>: the time for half of the total effect to occur: \(-\dfrac{\log2}{\log\lambda}\).</li>
+ <li><b>Mean (average) lag</b>: \(\dfrac{\sum k\b{k}}{\sum\b{k}}=\dfrac{\lambda}{1-\lambda}\).</li>
+</ul>
+<p>The higher λ, the slower the adjustment and the longer both lags.</p>
+<div class="lab" id="lab-koyck"><h4>Lab: Koyck weights</h4>
+<div class="row"><div><label for="kL">λ: <span id="kLv"></span></label><input type="range" id="kL" min="0.05" max="0.95" step="0.01" value="0.41"></div><div><label for="kB">β₀: <span id="kBv"></span></label><input type="range" id="kB" min="0.1" max="1" step="0.01" value="0.60"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="koySvg" viewBox="0 0 400 210" role="img" aria-label="Geometrically declining lag weights"></svg></div>
+<div class="out" id="koyOut"></div></div>
+<h3 id="dl3-ex">3.4 Worked example: U.S. per capita consumption, 1970–1999</h3>
+<p>Per capita personal consumption expenditure (PPCE) on per capita disposable income (PPDI), both in 1996 dollars:</p>
+<div class="eq">\[\widehat{\text{PPCE}}_t=-1242.169+0.6033\,\text{PPDI}_t+0.4106\,\text{PPCE}_{t-1}\]</div>
+<div class="eq">\[\se=(402.5784)\ (0.1502)\ (0.1546),\quad R^2=0.9926,\ d=1.0056,\ h=5.119\]</div>
+<ol class="steps">
+ <li>\(\hat\lambda=0.4106\); \(\bh0=0.6033\): the short-run MPC.</li>
+ <li>Long-run MPC \(=\bh0/(1-\hat\lambda)=0.6033/0.5894=1.0236\).</li>
+ <li>Median lag \(=-\log2/\log0.4106=0.7786\) years; mean lag \(=0.4106/0.5894=0.6966\) years. Consumption adjusts to income quickly.</li>
+ <li>Intercept: \(\alpha(1-\lambda)=-1242.169\Rightarrow\alpha=-1242.169/0.5894=-2107.5\).</li>
+</ol>
+<div class="lab" id="lab-ppce"><h4>Lab: run the Koyck regression live</h4>
+<p class="muted" style="margin-top:0">PPCE on PPDI and lagged PPCE, 1971–1999 (29 observations).</p>
+<div class="btns"><button id="ppK" class="on">Koyck: with PPCE₍t−1₎</button><button id="ppS">Static: PPDI only</button></div>
+<div class="out" id="ppOut"></div></div>
+<div class="quiz" data-quiz="q3"></div>
+</div></section>
+
+<section class="band alt" id="dl4" style="--hc:var(--h10)"><div class="wrap">
+<span class="tag">Section 4</span>
+<h2>Adaptive expectations model</h2>
+<div class="card story"><b>The idea</b>Demand for money may depend on the interest rate people <em>expect</em>, not today's. Expectations can't be observed. Cagan and Friedman suggested that people revise their expectations each period by a fraction of their last mistake: learning from error.</div>
+<h3 id="dl4-der">4.1 Derivation</h3>
+<ol class="steps">
+ <li>Model: \(\Y_t=\b0+\b1\X_t^*+\u_t\), where \(\X_t^*\) is the <em>expected</em> (equilibrium, long-run) value of X.</li>
+ <li><b>Adaptive expectations</b> (error-learning) hypothesis:
+ <div class="eq">\[\X_t^*-\X_{t-1}^*=\gamma(\X_t-\X_{t-1}^*),\qquad 0\lt\gamma\le1\]</div>
+ Expectations are revised each period by a fraction γ (the <b>coefficient of expectation</b>) of the gap between the actual value and last period's expectation. γ = 1: expectations are realised immediately (\(\X_t^*=\X_t\)); γ = 0: they never change (static expectations).</li>
+ <li>Rewrite: \(\X_t^*=\gamma\X_t+(1-\gamma)\X_{t-1}^*\): the expected value is a weighted average of the actual and the previous expected value.</li>
+ <li>Substitute into the model: \(\Y_t=\b0+\b1\gamma\X_t+\b1(1-\gamma)\X_{t-1}^*+\u_t\).</li>
+ <li>Lag the model once, multiply by \((1-\gamma)\): \((1-\gamma)\Y_{t-1}=\b0(1-\gamma)+\b1(1-\gamma)\X_{t-1}^*+(1-\gamma)\u_{t-1}\).</li>
+ <li>Subtract: the unobservable \(\X_{t-1}^*\) cancels.
+ <div class="eq">\[\boxed{\Y_t=\gamma\b0+\gamma\b1\X_t+(1-\gamma)\Y_{t-1}+v_t},\qquad v_t=\u_t-(1-\gamma)\u_{t-1}\]</div></li>
+</ol>
+<p>This has the same form as Koyck with \(\lambda=1-\gamma\). Repeated substitution shows \(\X_t^*\) is an exponentially weighted average of past X's. The coefficient on \(\X_t\), \(\gamma\b1\), is the short-run effect; \(\b1\) is the long-run effect.</p>
+<div class="card concept"><b>Example revisited</b>Reading the consumption regression as an adaptive-expectations model (PPCE depends on expected PPDI): \(\hat\gamma=1-0.4106=0.5894\). About 59% of the gap between actual and expected income is eliminated within a year. Long-run effect \(\hat\beta_1=0.6033/0.5894=1.0236\).</div>
+<div class="warn"><b>Criticism</b>Adaptive expectations are backward-looking. The <b>rational expectations</b> hypothesis argues that people use all available current information, including expected policy, not only past values; persistent forecasting errors would be corrected.</div>
+<div class="quiz" data-quiz="q4"></div>
+</div></section>
+
+<section class="band" id="dl5" style="--hc:var(--h7)"><div class="wrap">
+<span class="tag">Section 5</span>
+<h2>Partial adjustment (stock adjustment) model</h2>
+<div class="card story"><b>The idea</b>A firm wants a certain capital stock given its output. But adjusting is costly and slow, so each year it closes only part of the gap between desired and actual capital. The model (Nerlove's) is about sluggish adjustment, not about expectations.</div>
+<h3 id="dl5-der">5.1 Derivation</h3>
+<ol class="steps">
+ <li>Desired (long-run, equilibrium) level: \(\Y_t^*=\b0+\b1\X_t+\u_t\). \(\Y^*\) is unobservable.</li>
+ <li><b>Partial adjustment hypothesis</b>:
+ <div class="eq">\[\Y_t-\Y_{t-1}=\delta(\Y_t^*-\Y_{t-1}),\qquad 0\lt\delta\le1\]</div>
+ The actual change is a fraction δ (the <b>coefficient of adjustment</b>) of the desired change. δ = 1: instant adjustment; δ = 0: no adjustment. Rigidity, inertia, contracts and adjustment costs explain δ &lt; 1.</li>
+ <li>Rewrite: \(\Y_t=\delta\Y_t^*+(1-\delta)\Y_{t-1}\): the actual value is a weighted average of the desired value and last period's actual.</li>
+ <li>Substitute \(\Y_t^*\):
+ <div class="eq">\[\boxed{\Y_t=\delta\b0+\delta\b1\X_t+(1-\delta)\Y_{t-1}+\delta\u_t}\]</div></li>
+</ol>
+<p>This is the <b>short-run</b> function; \(\Y_t^*=\b0+\b1\X_t\) is the <b>long-run</b> function. Estimate the short-run model, get δ from the coefficient of \(\Y_{t-1}\), then divide the short-run coefficients by δ to get the long-run ones.</p>
+<div class="card concept"><b>Key difference from Koyck and adaptive expectations</b>The error is \(\delta\u_t\), not a moving average. If \(\u_t\) is serially uncorrelated, so is \(\delta\u_t\); \(\Y_{t-1}\) is then uncorrelated with the current error, and <b>OLS is consistent</b> (though biased in small samples).</div>
+<h3 id="dl5-ex">5.2 Worked example: demand for money in Canada</h3>
+<p>Desired real money balances \(M_t^*=\b0R_t^{\b1}Y_t^{\b2}e^{\u_t}\) (R = long-term interest rate, Y = real GDP), with log-adjustment \(\ln M_t-\ln M_{t-1}=\delta(\ln M_t^*-\ln M_{t-1})\). Short-run function:</p>
+<div class="eq">\[\ln M_t=\delta\ln\b0+\b1\delta\ln R_t+\b2\delta\ln Y_t+(1-\delta)\ln M_{t-1}+\delta\u_t\]</div>
+<div class="eq">\[\widehat{\ln M}_t=0.8561-0.0634\ln R_t-0.0237\ln\text{GDP}_t+0.9607\ln M_{t-1},\quad R^2=0.9482,\ d=2.4582\]</div>
+<ol class="steps">
+ <li>\(1-\hat\delta=0.9607\Rightarrow\hat\delta=0.0393\): only about 4% of the gap is closed each quarter, a slow adjustment.</li>
+ <li>Short-run interest elasticity −0.0634; long-run \(=-0.0634/0.0393=-1.61\).</li>
+ <li>Short-run income elasticity −0.0237 (statistically insignificant, t = −0.65); long-run \(=-0.0237/0.0393=-0.60\).</li>
+</ol>
+<div class="lab" id="lab-pa"><h4>Lab: from short run to long run</h4>
+<div class="row"><div><label for="paL">Coefficient on lagged Y (1 − δ)</label><input type="number" id="paL" value="0.9607" step="any"></div><div><label for="paB">Short-run coefficient</label><input type="number" id="paB" value="-0.0634" step="any"></div></div>
+<div class="out" id="paOut"></div></div>
+<h3 id="dl5-comb">5.3 Combining adaptive expectations and partial adjustment</h3>
+<p>With \(\Y_t^*=\b0+\b1\X_t^*+\u_t\), both adaptive expectations (γ) and partial adjustment (δ) give</p>
+<div class="eq">\[\Y_t=\b0\delta\gamma+\b1\delta\gamma\X_t+[(1-\gamma)+(1-\delta)]\Y_{t-1}-(1-\delta)(1-\gamma)\Y_{t-2}+[\delta\u_t-\delta(1-\gamma)\u_{t-1}]\]</div>
+<p>It needs two lags of Y and is nonlinear in the parameters; γ and δ can be identified only with extra information.</p>
+<div class="scroll"><table><tr><th class="l">Model</th><th class="l">Rationale</th><th class="l">Estimating equation</th><th class="l">Error</th><th class="l">OLS</th></tr>
+<tr><td class="l">Koyck</td><td class="l">Purely algebraic: geometric weights</td><td class="l">\(\alpha(1-\lambda)+\b0\X_t+\lambda\Y_{t-1}\)</td><td class="l">\(\u_t-\lambda\u_{t-1}\)</td><td class="l">Biased, inconsistent</td></tr>
+<tr><td class="l">Adaptive expectations</td><td class="l">Expectations revised by a fraction of the error</td><td class="l">\(\gamma\b0+\gamma\b1\X_t+(1-\gamma)\Y_{t-1}\)</td><td class="l">\(\u_t-(1-\gamma)\u_{t-1}\)</td><td class="l">Biased, inconsistent</td></tr>
+<tr><td class="l">Partial adjustment</td><td class="l">Gradual adjustment to a desired level</td><td class="l">\(\delta\b0+\delta\b1\X_t+(1-\delta)\Y_{t-1}\)</td><td class="l">\(\delta\u_t\)</td><td class="l">Consistent if u not autocorrelated</td></tr></table></div>
+<div class="quiz" data-quiz="q5"></div>
+</div></section>
+
+<section class="band alt" id="dl6" style="--hc:var(--h6)"><div class="wrap">
+<span class="tag">Section 6</span>
+<h2>Estimating autoregressive models: IV and Durbin's h</h2>
+<h3 id="dl6-prob">6.1 The problem</h3>
+<p>In the Koyck and adaptive-expectations models, \(\Y_{t-1}\) depends on \(\u_{t-1}\), and the error \(v_t\) contains \(\u_{t-1}\). So \(\cov(\Y_{t-1},v_t)\ne0\). For the Koyck model, \(\cov[\Y_{t-1},(\u_t-\lambda\u_{t-1})]=-\lambda\sig^2\). OLS is then biased and inconsistent, even in large samples.</p>
+<h3 id="dl6-iv">6.2 The method of instrumental variables (IV)</h3>
+<p>Replace the troublesome regressor \(\Y_{t-1}\) by an <b>instrument</b> that is highly correlated with \(\Y_{t-1}\) but uncorrelated with \(v_t\). Liviatan suggested \(\X_{t-1}\) (since Y depends on X). With \(\Y_t=\alpha_0+\alpha_1\X_t+\alpha_2\Y_{t-1}+v_t\), solve the "normal equations" in which \(\X_{t-1}\) replaces \(\Y_{t-1}\) as a multiplier:</p>
+<div class="eq">\[\begin{aligned}\textstyle\sum\Y_t&=n\hat\alpha_0+\hat\alpha_1\textstyle\sum\X_t+\hat\alpha_2\sum\Y_{t-1}\\ \textstyle\sum\Y_t\X_t&=\hat\alpha_0\textstyle\sum\X_t+\hat\alpha_1\sum\X_t^2+\hat\alpha_2\sum\Y_{t-1}\X_t\\ \textstyle\sum\Y_t\X_{t-1}&=\hat\alpha_0\textstyle\sum\X_{t-1}+\hat\alpha_1\sum\X_t\X_{t-1}+\hat\alpha_2\sum\Y_{t-1}\X_{t-1}\end{aligned}\]</div>
+<p>The IV estimators are <b>consistent</b> (biased in small samples). Drawback: \(\X_t\) and \(\X_{t-1}\) may be highly collinear, giving imprecise estimates; and good instruments are hard to find. Two-stage least squares (Unit 6) generalises IV.</p>
+<h3 id="dl6-h">6.3 Detecting autocorrelation: Durbin's h test</h3>
+<p>With a lagged Y regressor, d is biased towards 2 and is not valid. Durbin's h statistic:</p>
+<div class="eq">\[h=\hat\rho\sqrt{\frac{n}{1-n[\var(\hat\alpha_2)]}},\qquad \hat\rho\approx1-\frac d2\]</div>
+<p>\(\var(\hat\alpha_2)\) is the variance of the coefficient on \(\Y_{t-1}\). In large samples, under \(H_0:\rho=0\), \(h\sim N(0,1)\): reject if |h| &gt; 1.96 (5%).</p>
+<ol class="steps">
+ <li><b>Example (PPCE):</b> n = 30, d = 1.0056 → \(\hat\rho\approx0.4972\); \(\var(\hat\alpha_2)=0.1546^2=0.0239\).</li>
+ <li>\(h=0.4972\sqrt{\dfrac{30}{1-30(0.0239)}}=0.4972\sqrt{\dfrac{30}{0.283}}=5.119\).</li>
+ <li>5.119 &gt; 1.96 → positive first-order autocorrelation.</li>
+</ol>
+<div class="card warn"><b>Features of h</b>It doesn't matter how many X's or lagged Y's are in the model (only the variance of the \(\Y_{t-1}\) coefficient enters). It cannot be computed if \(n\var(\hat\alpha_2)\ge1\). It is a large-sample test.</div>
+<div class="lab" id="lab-h"><h4>Lab: Durbin's h</h4>
+<div class="row"><div><label for="hN">n</label><input type="number" id="hN" value="30"></div><div><label for="hD">d</label><input type="number" id="hD" value="1.0056" step="any"></div><div><label for="hS">se of Y₍t−1₎ coefficient</label><input type="number" id="hS" value="0.1546" step="any"></div></div>
+<div class="out" id="hOut"></div></div>
+<div class="quiz" data-quiz="q6"></div>
+</div></section>

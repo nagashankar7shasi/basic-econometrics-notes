@@ -1,0 +1,234 @@
+<header class="hero"><div class="wrap">
+<span class="pill" style="--hc:var(--h8)">Basic Econometrics · Unit 7</span>
+<h1>Limited Dependent Variable Models</h1>
+<p class="lead">When the outcome is a yes/no choice, a count, or is cut off at zero, the ordinary regression line misbehaves. This unit builds the linear probability model, logit and probit for binary choices, Tobit for censored outcomes and Poisson for counts.</p>
+<div class="key"><span style="background:var(--cY)">Blue = Y (0/1, count)</span><span style="background:var(--cX)">Green = X</span><span style="background:var(--cU)">Red = u</span><span style="background:var(--cB)">Violet = β, P</span></div>
+</div></header>
+<nav class="links" aria-label="Sections">
+ <a href="#home" style="--c:var(--ink)">⌂ Units</a>
+ <a href="#ld1" style="--c:var(--h8)">1 Nature</a>
+ <a href="#ld2" style="--c:var(--h6)">2 LPM</a>
+ <a href="#ld3" style="--c:var(--h4)">3 Logit</a>
+ <a href="#ld4" style="--c:var(--h2)">4 Probit</a>
+ <a href="#ld5" style="--c:var(--h10)">5 Tobit & Poisson</a>
+ <a href="#ld6" style="--c:var(--h3)">6 STATA</a>
+ <a href="#exam" style="--c:var(--h12)">Exam bank</a>
+ <a href="#rev" style="--c:var(--h1)">Checklist</a>
+ <span id="score">Quiz 0/0</span>
+</nav>
+
+<section class="band" id="ld1" style="--hc:var(--h8)"><div class="wrap">
+<span class="tag">Section 1</span>
+<h2>The nature of qualitative response models</h2>
+<div class="card story"><b>A short story</b>A family either owns a house or it doesn't. A worker either joins the labour force or stays out. A student's grade either improves or not. In each case Y takes only the values 0 and 1, and what we really want is the <em>probability</em> that Y = 1 and how it changes with income, education or a teaching method.</div>
+<h3 id="ld1-types">1.1 Types of limited dependent variables</h3>
+<div class="grid2">
+ <div class="card concept"><b>Binary (dichotomous)</b>Two outcomes, coded 1/0: owns a house, in the labour force, votes. Models: LPM, logit, probit.</div>
+ <div class="card concept"><b>Multinomial / ordered</b>More than two categories: mode of transport (unordered), or ratings such as poor/fair/good (ordered). Multinomial and ordered logit/probit.</div>
+ <div class="card concept"><b>Censored</b>Y is observed only above a limit, e.g. spending on a house is zero for non-buyers. Tobit (censored regression).</div>
+ <div class="card concept"><b>Count</b>Non-negative integers: number of visits, patents, falls. Poisson regression.</div>
+</div>
+<p>In binary models the regressand itself is qualitative, unlike Unit 1's dummy <em>regressors</em>. The goal is the probability of an event:</p>
+<div class="eq">\[P_i=\Pr(\Y_i=1\mid\X_i)\]</div>
+<p>Three approaches for binary Y: the <b>linear probability model (LPM)</b>, the <b>logit</b> model and the <b>probit</b> model.</p>
+<div class="quiz" data-quiz="q1"></div>
+</div></section>
+
+<section class="band alt" id="ld2" style="--hc:var(--h6)"><div class="wrap">
+<span class="tag">Section 2</span>
+<h2>The linear probability model (LPM)</h2>
+<h3 id="ld2-model">2.1 The model and why it is a probability</h3>
+<ol class="steps">
+ <li>Model: \(\Y_i=\b1+\b2\X_i+\u_i\), Y = 1 if the family owns a house, 0 otherwise; X = income.</li>
+ <li>Y is a Bernoulli variable: \(\Pr(\Y_i=1)=P_i\), \(\Pr(\Y_i=0)=1-P_i\). So \(\E(\Y_i)=0(1-P_i)+1(P_i)=P_i\).</li>
+ <li>With \(\E(\u_i)=0\): \(\E(\Y_i\mid\X_i)=\b1+\b2\X_i=P_i\). The conditional mean is the conditional probability, a linear function of X: hence the name.</li>
+ <li>\(\b2\) is the change in the probability that Y = 1 for a one-unit change in X. The restriction \(0\le\E(\Y_i\mid\X_i)\le1\) must hold.</li>
+</ol>
+<h3 id="ld2-prob">2.2 Problems with the LPM</h3>
+<ol class="steps">
+ <li><b>Non-normal errors.</b> \(\u_i=\Y_i-\b1-\b2\X_i\) takes only two values: \(1-\b1-\b2\X_i\) (if Y = 1) and \(-\b1-\b2\X_i\) (if Y = 0). It is Bernoulli, not normal. (OLS remains unbiased; normality matters only for small-sample tests.)</li>
+ <li><b>Heteroscedastic errors.</b> \(\var(\u_i)=P_i(1-P_i)\), which varies with X. Remedy: WLS with weights \(w_i=\hat Y_i(1-\hat Y_i)\), dividing through by \(\sqrt{w_i}\).</li>
+ <li><b>Predictions outside 0–1.</b> Nothing forces \(\hat Y_i\) to lie between 0 and 1. Fixes: set negative values to 0 (or 0.01) and those above 1 to 1 (or 0.99), or use logit/probit.</li>
+ <li><b>Questionable R².</b> All Y values are 0 or 1, so the points lie on two horizontal lines and no straight line fits well; R² is typically 0.2–0.6. Count R² or other measures are preferred.</li>
+ <li><b>Constant marginal effect.</b> The probability rises linearly with X forever. Realistically, at very low or very high incomes an extra dollar changes the chance of owning a house very little; the effect should be largest in the middle. Probability should approach 0 and 1 asymptotically, an S-shaped curve.</li>
+</ol>
+<h3 id="ld2-ex">2.3 Example: home ownership and income, 40 families</h3>
+<div class="eq">\[\hat Y_i=-0.9457+0.1021\X_i,\qquad t=(-7.6984)\ (12.515),\quad R^2=0.8048\]</div>
+<ul>
+ <li>Each extra $1000 of income raises the probability of owning a house by 0.1021, about 10 percentage points.</li>
+ <li>At X = 12: \(\hat Y=-0.9457+12(0.1021)=0.2795\), about a 28% chance.</li>
+ <li>The intercept −0.9457 is a "probability" for zero income; it is negative, so treat it as zero.</li>
+ <li><b>Six fitted values are negative and six exceed 1.</b> Dropping these 12 for WLS: \(\hat Y_i/\sqrt{\hat w_i}=-1.2456(1/\sqrt{\hat w_i})+0.1196(\X_i/\sqrt{\hat w_i})\), t = (−10.332) (17.454), R² = 0.9214.</li>
+</ul>
+<div class="lab" id="lab-lpm"><h4>Lab: LPM vs logit on the 40 families</h4>
+<div class="fig" style="margin:6px 0"><svg id="lpmSvg" viewBox="0 0 400 250" role="img" aria-label="Home ownership against income with LPM line"></svg></div>
+<div class="out" id="lpmOut"></div></div>
+<div class="quiz" data-quiz="q2"></div>
+</div></section>
+
+<section class="band" id="ld3" style="--hc:var(--h4)"><div class="wrap">
+<span class="tag">Section 3</span>
+<h2>The logit model</h2>
+<div class="card story"><b>The idea</b>We want a curve that stays between 0 and 1 and is steepest in the middle. The cumulative logistic distribution does exactly that, and taking the log of the odds turns it into a straight line we can estimate.</div>
+<h3 id="ld3-der">3.1 From the logistic function to the logit</h3>
+<ol class="steps">
+ <li>Let \(Z_i=\b1+\b2\X_i\) and
+ <div class="eq">\[P_i=\frac{1}{1+e^{-Z_i}}=\frac{e^{Z_i}}{1+e^{Z_i}}\]</div>
+ This is the <b>cumulative logistic distribution function</b>. As Z goes from −∞ to +∞, P goes from 0 to 1, and P is nonlinear in X and in the β's, so OLS can't be used directly.</li>
+ <li>Then \(1-P_i=\dfrac{1}{1+e^{Z_i}}\), so the <b>odds ratio</b> in favour of the event is
+ <div class="eq">\[\frac{P_i}{1-P_i}=\frac{1+e^{Z_i}}{1+e^{-Z_i}}=e^{Z_i}\]</div>
+ E.g. P = 0.8 gives odds 4 to 1.</li>
+ <li>Take natural logs: the <b>logit</b>
+ <div class="eq">\[\boxed{L_i=\ln\left(\frac{P_i}{1-P_i}\right)=Z_i=\b1+\b2\X_i}\]</div>
+ The log of the odds is linear in X and in the parameters.</li>
+</ol>
+<div class="card concept"><b>Features of the logit model</b>
+<ol style="margin:0;padding-left:20px">
+ <li>As P goes from 0 to 1, L goes from −∞ to +∞: probabilities stay in [0, 1] while L is unbounded.</li>
+ <li>L is linear in X, but P is not (unlike the LPM).</li>
+ <li>Many regressors can be added.</li>
+ <li>L positive means the odds favour Y = 1; L = 0 at P = 0.5.</li>
+ <li><b>\(\b2\)</b> is the change in the log-odds per unit of X. \(e^{\b2}\) is the factor by which the odds change; \(100(e^{\b2}-1)\) is the percentage change in the odds.</li>
+ <li>The effect on the probability itself is \(\dfrac{\partial P}{\partial\X}=\b2P(1-P)\): largest at P = 0.5, small near 0 or 1.</li>
+ <li>LPM assumes P is linear in X; logit assumes the log-odds are linear in X.</li>
+</ol></div>
+<div class="lab" id="lab-logit"><h4>Lab: logistic curve</h4>
+<div class="row"><div><label for="lgA">β₁: <span id="lgAv"></span></label><input type="range" id="lgA" min="-10" max="2" step="0.1" value="-4"></div><div><label for="lgB">β₂: <span id="lgBv"></span></label><input type="range" id="lgB" min="0.02" max="1" step="0.01" value="0.25"></div></div>
+<div class="row"><div><label for="lgX">X: <span id="lgXv"></span></label><input type="range" id="lgX" min="0" max="30" step="0.5" value="16"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="lgSvg" viewBox="0 0 400 230" role="img" aria-label="Logistic probability curve"></svg></div>
+<div class="out" id="lgOut"></div></div>
+<h3 id="ld3-group">3.2 Estimation with grouped data (GLOGIT)</h3>
+<p>If many observations share each X (e.g. \(N_i\) families at income \(\X_i\), of which \(n_i\) own houses), estimate \(\hat P_i=n_i/N_i\) and compute the observed logit \(\hat L_i=\ln[\hat P_i/(1-\hat P_i)]\).</p>
+<ol class="steps">
+ <li>With large \(N_i\), the error of the logit model has variance \(\sig_i^2=\dfrac{1}{N_iP_i(1-P_i)}\): heteroscedastic.</li>
+ <li>Weights \(w_i=N_i\hat P_i(1-\hat P_i)\). Multiply through by \(\sqrt{w_i}\):
+ <div class="eq">\[\sqrt{w_i}L_i=\b1\sqrt{w_i}+\b2\sqrt{w_i}\X_i+\sqrt{w_i}\u_i,\quad\text{i.e.}\quad L_i^*=\b1\sqrt{w_i}+\b2\X_i^*+v_i\]</div>
+ v is homoscedastic: estimate by OLS through the origin (WLS).</li>
+ <li>Confidence intervals and tests as usual, valid in large samples.</li>
+</ol>
+<p><b>Example</b> (10 income groups, \(N_i\) families, \(n_i\) owners):</p>
+<div class="scroll"><table id="glogTab"></table></div>
+<div class="eq">\[\hat L_i^*=-1.59474\sqrt{w_i}+0.07862\X_i^*,\quad \se=(0.11046)\ (0.00539)\]</div>
+<ul>
+ <li>A unit (\$1000) rise in weighted income raises the weighted log-odds by 0.07862.</li>
+ <li>\(e^{0.07862}=1.0817\): the odds of owning rise by about 8.17% per \$1000.</li>
+ <li>At X = 20: \(\hat L=-1.59474+0.07862(20)=-0.0223\), so \(\hat P=1/(1+e^{0.0223})\approx0.494\).</li>
+ <li>The marginal effect there: \(\b2P(1-P)=0.07862(0.494)(0.506)\approx0.0197\), about 2 percentage points per \$1000.</li>
+</ul>
+<div class="lab" id="lab-glog"><h4>Lab: GLOGIT by WLS, live</h4><div class="scroll"><div class="out" id="glogOut"></div></div>
+<label for="glX">Probability at income X: <span id="glXv"></span></label><input type="range" id="glX" min="0" max="50" step="1" value="20"></div>
+<h3 id="ld3-ml">3.3 Estimation with individual data: maximum likelihood</h3>
+<p>With individual 0/1 data, \(\ln(1/0)\) and \(\ln(0/1)\) are undefined, so OLS on the logit is impossible. Use ML.</p>
+<ol class="steps">
+ <li>Each \(\Y_i\) is Bernoulli: \(f(\Y_i)=P_i^{\Y_i}(1-P_i)^{1-\Y_i}\).</li>
+ <li>Independent observations: likelihood \(L=\prod_iP_i^{\Y_i}(1-P_i)^{1-\Y_i}\).</li>
+ <li>Log-likelihood:
+ <div class="eq">\[\ln L=\sum\left[\Y_i\ln P_i+(1-\Y_i)\ln(1-P_i)\right]=\sum\Y_i(\b1+\b2\X_i)-\sum\ln\left[1+e^{\b1+\b2\X_i}\right]\]</div>
+ using \(\ln[P/(1-P)]=\b1+\b2\X\) and \(\ln(1-P)=-\ln(1+e^{Z})\).</li>
+ <li>Maximise: set derivatives to zero. The equations are nonlinear, so solve iteratively (Newton–Raphson, as in Unit 5).</li>
+ <li>Inference is large-sample: Z (standard normal) instead of t; the <b>likelihood ratio</b> statistic \(LR=2(\ln L_{UR}-\ln L_R)\sim\chi^2_{k-1}\) replaces F; goodness of fit by <b>McFadden \(R^2\)</b> \(=1-\ln L_{UR}/\ln L_R\) or <b>count \(R^2\)</b> = correct predictions/total (predict 1 if \(\hat P\gt0.5\)).</li>
+</ol>
+<div class="card warn"><b>A trap: perfect separation</b>In the 40-family data every owner has income ≥ 16 and every non-owner ≤ 14, so income separates the groups perfectly. The likelihood keeps increasing as β₂ → ∞: the logit (and probit) ML estimates <em>do not exist</em>. Software reports huge coefficients or drops the variable. The grouped data above don't have this problem.</div>
+<h3 id="ld3-gpa">3.4 Example: does a new teaching method raise grades?</h3>
+<p>32 students; Grade = 1 if the final grade improved (A), GPA = grade point average, TUCE = score on an entrance test, PSI = 1 if taught by the new personalized system of instruction.</p>
+<div class="eq">\[\hat L_i=-13.0213+2.8261\,\text{GPA}_i+0.0951\,\text{TUCE}_i+2.3786\,\text{PSI}_i\]</div>
+<div class="eq">\[Z=(-2.6405)\ (2.2377)\ (0.6722)\ (2.2345),\quad LR=15.40\ (3\ df),\quad \text{McFadden }R^2=0.3740\]</div>
+<ul>
+ <li>GPA: a one-unit rise in GPA raises the log-odds of improvement by 2.83, holding the others fixed; \(e^{2.8261}\approx16.9\).</li>
+ <li>PSI: \(e^{2.3786}=10.79\): students taught by PSI have about 10.8 times the odds of improving.</li>
+ <li>TUCE is insignificant. Jointly, LR = 15.40 exceeds \(\chi^2_{0.05}(3)=7.81\): the regressors matter.</li>
+ <li>Count R²: 26 of 32 students are correctly predicted (0.8125).</li>
+</ul>
+<div class="lab" id="lab-gpa"><h4>Lab: logit and probit on the 32 students (ML by Newton–Raphson, live)</h4>
+<div class="scroll"><div class="out" id="gpaOut"></div></div>
+<div class="row"><div><label for="gG">GPA: <span id="gGv"></span></label><input type="range" id="gG" min="2" max="4" step="0.01" value="3.12"></div><div><label for="gT">TUCE: <span id="gTv"></span></label><input type="range" id="gT" min="12" max="29" step="1" value="22"></div></div>
+<label class="chk"><input type="checkbox" id="gP"> Taught by PSI</label>
+<div class="out" id="gpaProb"></div>
+<details><summary>Show the data</summary><div class="scroll"><table id="gpaTab"></table></div></details></div>
+<div class="quiz" data-quiz="q3"></div>
+</div></section>
+
+<section class="band alt" id="ld4" style="--hc:var(--h2)"><div class="wrap">
+<span class="tag">Section 4</span>
+<h2>The probit model</h2>
+<h3 id="ld4-der">4.1 A latent-variable (threshold) derivation</h3>
+<ol class="steps">
+ <li>Each household's decision depends on an unobservable <b>utility index</b> \(I_i=\b1+\b2\X_i\): the larger \(I_i\), the more likely it owns a house.</li>
+ <li>There is a critical threshold \(I_i^*\): if \(I_i\gt I_i^*\) the household owns a house (Y = 1), otherwise not.</li>
+ <li>Assume \(I_i^*\) is normally distributed (same mean and variance across households). Then
+ <div class="eq">\[P_i=\Pr(\Y_i=1\mid\X_i)=\Pr(I_i^*\le I_i)=F(\b1+\b2\X_i)=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\b1+\b2\X_i}e^{-t^2/2}\,dt\]</div>
+ F is the standard normal CDF.</li>
+ <li>Equivalently \(I_i=F^{-1}(P_i)=\b1+\b2\X_i\): the inverse normal of the probability is linear (the <b>normit</b>/probit).</li>
+ <li>Estimate by ML (individual data) or, with grouped data, from \(\hat I_i=F^{-1}(\hat P_i)\).</li>
+</ol>
+<p><b>Marginal effect:</b> \(\dfrac{\partial P_i}{\partial\X_i}=f(\b1+\b2\X_i)\,\b2\), where f is the standard normal density. Like logit, it depends on X.</p>
+<h3 id="ld4-ex">4.2 Example: the 32 students again</h3>
+<div class="eq">\[\hat I_i=-7.4523+1.6258\,\text{GPA}_i+0.0517\,\text{TUCE}_i+1.4263\,\text{PSI}_i,\quad LR=15.55,\ \text{McFadden }R^2=0.3775\]</div>
+<p>Qualitatively the same as logit: GPA and PSI significant, TUCE not.</p>
+<h3 id="ld4-cmp">4.3 Logit or probit?</h3>
+<ul>
+ <li>Both give S-shaped curves and usually similar conclusions. The logistic has slightly <b>fatter tails</b>: logit probability approaches 0 or 1 more slowly.</li>
+ <li>The logistic variance is \(\pi^2/3\), the standard normal's is 1. So coefficients differ in scale: <b>logit ≈ 1.81 × probit</b> (≈ π/√3). Example: 1.6258 × 1.81 = 2.94, close to the logit 2.83. Amemiya suggests logit × 0.625 ≈ probit (probit × 1.6 ≈ logit).</li>
+ <li>Amemiya also: \(\b{}^{LPM}\approx0.25\,\b{}^{logit}\) (slopes) and \(0.25\,\b{}^{logit}+0.5\) for the intercept.</li>
+ <li>Logit is often preferred for its mathematical simplicity and the odds-ratio interpretation. Compare marginal effects, not raw coefficients.</li>
+</ul>
+<div class="fig"><svg id="lpSvg" viewBox="0 0 400 220" role="img" aria-label="Logistic vs normal CDF"></svg><figcaption>Standardised logistic (violet) and normal (orange) CDFs: almost identical in the middle, logistic slightly flatter in the tails.</figcaption></div>
+<div class="quiz" data-quiz="q4"></div>
+</div></section>
+
+<section class="band" id="ld5" style="--hc:var(--h10)"><div class="wrap">
+<span class="tag">Section 5</span>
+<h2>Tobit (censored regression) and Poisson (count) models</h2>
+<h3 id="ld5-tobit">5.1 The Tobit model</h3>
+<p>Interest now is in <em>how much</em> a household spends on housing. Non-buyers spend zero: we observe the regressors for everyone but a positive Y only for some. Such a sample is <b>censored</b>.</p>
+<div class="eq">\[\Y_i=\begin{cases}\b1+\b2\X_i+\u_i & \text{if RHS}\gt0\\ 0 & \text{otherwise}\end{cases}\]</div>
+<ul>
+ <li>OLS on only the \(n_1\) buyers is biased and inconsistent: the expected error among those observed is not zero. OLS on all, treating zeros as data, is also biased.</li>
+ <li>Tobit (Tobin) is estimated by ML. The likelihood combines a <b>probit-like part</b> for the probability of a zero and a <b>normal regression part</b> for the positive observations. Heckman's two-step method is an alternative: a probit for participation, then a regression adding the inverse Mills ratio.</li>
+ <li>Interpretation: a Tobit coefficient measures the effect on the latent Y*, not directly on the observed Y; the effect on observed Y must account for the probability of being above the limit.</li>
+</ul>
+<p><b>Example:</b> number of extramarital affairs for 601 people, of whom 451 report zero. Tobit coefficients are larger in magnitude than OLS (e.g. on Z8, a rating of the marriage: OLS −0.7118 vs Tobit −2.2732), showing how OLS understates effects when many observations are piled at zero.</p>
+<h3 id="ld5-pois">5.2 Poisson regression for count data</h3>
+<ol class="steps">
+ <li>Y takes values 0, 1, 2, … with \(f(\Y)=\dfrac{\mu^{\Y}e^{-\mu}}{\Y!}\).</li>
+ <li>Equidispersion: \(\E(\Y)=\mu\) and \(\var(\Y)=\mu\); the variance equals the mean.</li>
+ <li>Model the mean as \(\mu_i=e^{\b1+\b2\X_{2i}+\dots+\b{k}\X_{ki}}\) (the exponential keeps μ positive), so \(\ln\mu_i\) is linear.</li>
+ <li>Estimate by ML. \(\b{j}\) is the proportional change in the expected count per unit of \(\X_j\); \(\partial\mu/\partial\X_j=\b{j}\mu\).</li>
+ <li>If the variance exceeds the mean (<b>overdispersion</b>), use the negative binomial model.</li>
+</ol>
+<p><b>Example: falls among 100 elderly people</b> on an intervention (education plus exercise), gender, balance and strength indices: \(\hat\mu_i=e^{0.3702-1.1004X_{1i}-0.0219X_{2i}+0.0106X_{3i}+0.0093X_{4i}}\). The intervention coefficient −1.10 means the expected number of falls is \(e^{-1.10}\approx0.33\) times as high: about a two-thirds reduction.</p>
+<div class="lab" id="lab-pois"><h4>Lab: the Poisson distribution</h4>
+<label for="pmu">Mean μ: <span id="pmuv"></span></label><input type="range" id="pmu" min="0.2" max="8" step="0.1" value="1.5">
+<div class="fig" style="margin:6px 0"><svg id="poisSvg" viewBox="0 0 400 200" role="img" aria-label="Poisson probabilities"></svg></div>
+<div class="out" id="poisOut"></div></div>
+<div class="quiz" data-quiz="q5"></div>
+</div></section>
+
+<section class="band alt" id="ld6" style="--hc:var(--h3)"><div class="wrap">
+<span class="tag">Section 6</span>
+<h2>Computer exercise: logit, probit, Tobit and Poisson in STATA</h2>
+<pre class="card" style="font-size:14px;line-height:1.5;white-space:pre-wrap"><code>* Linear probability model with robust se (heteroscedastic by construction)
+regress grade gpa tuce psi, vce(robust)
+
+* Logit: coefficients and odds ratios
+logit grade gpa tuce psi
+logit grade gpa tuce psi, or        // odds ratios, e.g. PSI = 10.79
+margins, dydx(*) atmeans            // marginal effects at the means
+estat classification                // count R-squared (correct predictions)
+lroc                                 // ROC curve
+
+* Probit
+probit grade gpa tuce psi
+margins, dydx(*)
+
+* Predicted probability for a profile
+margins, at(gpa=3.5 tuce=25 psi=1)
+
+* Tobit: dependent variable censored at zero
+tobit affairs z1-z8, ll(0)
+
+* Poisson and negative binomial for counts
+poisson falls x1 x2 x3 x4, irr      // incidence-rate ratios
+estat gof                            // goodness of fit
+nbreg falls x1 x2 x3 x4              // if overdispersed</code></pre>
+</div></section>

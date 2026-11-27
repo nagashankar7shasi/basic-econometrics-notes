@@ -1,0 +1,152 @@
+<header class="hero"><div class="wrap"><span class="pill" style="--hc:var(--h9)">Prerequisites</span><h1>Foundations</h1><p class="lead">Everything you need before regression: functions and variables, the summation sign, descriptive statistics, logs, derivatives, probability, the testing distributions and matrices.</p></div></header>
+<nav class="links" aria-label="Sections">
+ <a href="#home" style="--c:var(--ink)">⌂ Units</a>
+ <a href="#s0-var" style="--c:var(--h9)">Variables and constant</a>
+ <a href="#s0-fn" style="--c:var(--h9)">Functions</a>
+ <a href="#s0-line" style="--c:var(--h9)">Graphs and the straigh</a>
+ <a href="#s0-sum" style="--c:var(--h9)">The summation sign Σ</a>
+ <a href="#s0-desc" style="--c:var(--h9)">Mean, deviations, vari</a>
+ <a href="#s0-log" style="--c:var(--h9)">Exponents and logarith</a>
+ <a href="#s0-calc" style="--c:var(--h9)">Derivatives and findin</a>
+ <a href="#s0-prob" style="--c:var(--h9)">Probability and random</a>
+ <a href="#s0-exp" style="--c:var(--h9)">Expected value and var</a>
+ <a href="#s0-dist" style="--c:var(--h9)">The four distributions</a>
+ <a href="#s0-inf" style="--c:var(--h9)">Population, sample and</a>
+ <a href="#s0-mat" style="--c:var(--h9)">Matrix basics</a>
+ <a href="#exam" style="--c:var(--h12)">Exam bank</a>
+ <a href="#rev" style="--c:var(--h1)">Checklist</a>
+ <span id="score">Quiz 0/0</span>
+</nav>
+<!-- ============ 0 ============ -->
+<section class="band alt" id="s0" style="--hc:var(--h9)"><div class="wrap">
+<span class="tag">Section 0</span>
+<h2>Foundations: the tools you need before regression</h2>
+<div class="card story"><b>Why start here?</b>Regression uses a small toolkit: functions, the summation sign, means and variances, logs, derivatives, probability, a few distributions and some matrices. Each idea below is explained from zero with a tiny example, mostly using the same 10 families (income X, consumption Y) that appear later.</div>
+
+<h3 id="s0-var">0.1 Variables and constants</h3>
+<p>A <b>variable</b> is a quantity that can take different values: income, consumption, price, years of schooling. A <b>constant</b> is fixed. A <b>parameter</b> is a constant that describes a relationship but whose value we do not know yet, like the MPC. Parameters are written with Greek letters (\(\beta,\alpha,\sigma\)) and data with Latin letters (\(\X,\Y\)).</p>
+<div class="grid2">
+ <div class="card concept"><b>Quantitative variables</b>Measured as numbers on a scale: income in rupees, age in years. <em>Continuous</em> ones can take any value in a range (height). <em>Discrete</em> ones take countable values (number of children).</div>
+ <div class="card concept"><b>Qualitative variables</b>Categories: gender, region, caste group, union member or not. We turn them into numbers with 0/1 <em>dummy</em> variables.</div>
+</div>
+<p><b>Subscripts</b> label observations. \(\X_i\) is the income of family number \(i\); \(i=1,2,\dots,n\), where \(n\) is the number of observations. For time series we use \(t\): \(\Y_t\) is consumption in year \(t\).</p>
+<div class="card concept"><b>Scales of measurement</b><b>Ratio</b> (true zero, ratios make sense: income), <b>interval</b> (differences make sense, no true zero: temperature, calendar year), <b>ordinal</b> (only order: poor/middle/rich), <b>nominal</b> (just names: religion, region).</div>
+
+<h3 id="s0-fn">0.2 Functions</h3>
+<p>A <b>function</b> is a rule that assigns <em>exactly one</em> output to each input. We write \(\Y=f(\X)\): "Y is a function of X". Example: \(\Y=10+0.5\X\). If \(\X=100\), \(\Y=10+50=60\). Each X gives one Y.</p>
+<div class="grid2">
+ <div class="card concept"><b>Independent variable (X)</b>The input, chosen or given: the <em>cause</em> in the theory. Also called explanatory variable, regressor, predictor, or exogenous variable. Drawn on the horizontal axis.</div>
+ <div class="card concept"><b>Dependent variable (Y)</b>The output, whose value <em>depends</em> on X: the <em>effect</em>. Also called explained variable, regressand, response, or endogenous variable. Drawn on the vertical axis.</div>
+</div>
+<p>Which is which comes from <b>theory</b>, not from the data. Keynes says consumption depends on income, so income is X. A function can have many inputs: \(\Y=f(\X_2,\X_3)\), such as demand depending on price and income.</p>
+<p><b>Deterministic vs stochastic.</b> In maths, \(\Y=10+0.5\X\) is exact. In real data, two families with the same income spend different amounts, so we write \(\Y=10+0.5\X+\u\), where \(\u\) is a random error. That one addition is what turns mathematics into econometrics.</p>
+
+<h3 id="s0-line">0.3 Graphs and the straight line</h3>
+<p>A graph places each pair \((\X,\Y)\) as a point: go right by X, up by Y. The general straight line is</p>
+<div class="eq">\[\Y=a+b\X\]</div>
+<ul>
+ <li><b>Intercept \(a\)</b>: the value of Y when \(\X=0\), where the line crosses the vertical axis.</li>
+ <li><b>Slope \(b\)</b>: the change in Y for a one-unit rise in X, "rise over run": \(b=\dfrac{\Delta\Y}{\Delta\X}=\dfrac{\Y_2-\Y_1}{\X_2-\X_1}\). (\(\Delta\), "delta", means "change in".)</li>
+</ul>
+<p>Example: points (80, 65) and (100, 77). Slope \(=(77-65)/(100-80)=12/20=0.6\). Intercept: \(65=a+0.6(80)\Rightarrow a=17\). Line: \(\Y=17+0.6\X\). A positive slope means Y rises with X; negative means it falls; zero means no relationship.</p>
+<div class="lab" id="lab-line"><h4>Lab: draw a line</h4>
+<div class="row"><div><label for="lnA">Intercept a: <span id="lnAv"></span></label><input type="range" id="lnA" min="-5" max="5" step="0.5" value="1"></div><div><label for="lnB">Slope b: <span id="lnBv"></span></label><input type="range" id="lnB" min="-2" max="2" step="0.1" value="0.5"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="lnSvg" viewBox="0 0 400 260" role="img" aria-label="A straight line with adjustable intercept and slope"></svg></div>
+<div class="out" id="lnOut"></div></div>
+<p><b>Linear vs nonlinear.</b> A straight line has the same slope everywhere. A curve such as \(\Y=\X^2\) has a slope that changes with X. Section 2 explains why regression only needs to be linear in the <em>parameters</em>.</p>
+
+<h3 id="s0-sum">0.4 The summation sign Σ</h3>
+<p>\(\sum\) (capital sigma) means "add up". \(\sum_{i=1}^{n}\X_i=\X_1+\X_2+\dots+\X_n\). Often written just \(\sum\X_i\) or \(\sum\X\).</p>
+<p>Example with X = 2, 4, 6: \(\sum\X=12\); \(\sum\X^2=4+16+36=56\); \((\sum\X)^2=144\). Note \(\sum\X^2\ne(\sum\X)^2\).</p>
+<div class="card concept"><b>Rules (with k a constant)</b>
+<div class="eq">\[\textstyle\sum_{i=1}^n k=nk,\qquad \sum k\X_i=k\sum\X_i,\qquad \sum(\X_i+\Y_i)=\sum\X_i+\sum\Y_i,\qquad \sum(a+b\X_i)=na+b\sum\X_i\]</div>
+But \(\sum\X_i\Y_i\ne\sum\X_i\sum\Y_i\) in general.</div>
+
+<h3 id="s0-desc">0.5 Mean, deviations, variance, covariance, correlation</h3>
+<ol class="steps">
+ <li><b>Mean</b> (average): \(\Xb=\dfrac{\sum\X_i}{n}\). Hence \(\sum\X_i=n\Xb\).</li>
+ <li><b>Deviation from the mean</b>: \(\x_i=\X_i-\Xb\) (lowercase = deviation). Key fact: deviations always sum to zero:
+ <div class="eq">\[\textstyle\sum\x_i=\sum\X_i-n\Xb=n\Xb-n\Xb=0\]</div></li>
+ <li><b>Variance</b>: the average squared deviation, measuring spread. Sample version: \(S_X^2=\dfrac{\sum\x_i^2}{n-1}\). We square so positive and negative deviations don't cancel. Useful shortcut: \(\sum\x_i^2=\sum\X_i^2-n\Xb^2\).</li>
+ <li><b>Standard deviation</b>: \(S_X=\sqrt{S_X^2}\), back in the original units.</li>
+ <li><b>Covariance</b>: do X and Y move together? \(\cov(\X,\Y)=\dfrac{\sum\x_i\y_i}{n-1}\). Positive: above-average X tends to come with above-average Y. Negative: the opposite. Its size depends on units.</li>
+ <li><b>Correlation</b>: covariance made unit-free, between −1 and +1:
+ <div class="eq">\[r=\frac{\sum\x_i\y_i}{\sqrt{\sum\x_i^2\,\sum\y_i^2}}\]</div></li>
+</ol>
+<div class="lab" id="lab-desc"><h4>Lab: compute them on the 10 families</h4>
+<p class="muted" style="margin-top:0">Edit the numbers (comma separated). Starts with income X and consumption Y.</p>
+<label for="dX">X values</label><input type="text" id="dX" style="font:16px inherit;width:100%;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)" value="80,100,120,140,160,180,200,220,240,260">
+<label for="dY">Y values</label><input type="text" id="dY" style="font:16px inherit;width:100%;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)" value="70,65,90,95,110,115,120,140,155,150">
+<div class="out" id="dOut"></div></div>
+
+<h3 id="s0-log">0.6 Exponents and logarithms</h3>
+<p>\(\X^n\) means X multiplied by itself n times. Rules: \(\X^a\X^b=\X^{a+b}\), \((\X^a)^b=\X^{ab}\), \(\X^0=1\), \(\X^{-1}=1/\X\). The number \(e\approx2.71828\) is the base of natural growth.</p>
+<p>The <b>natural log</b> \(\ln\X\) answers: "\(e\) to what power gives X?" So \(\ln e^{a}=a\) and \(e^{\ln\X}=\X\) (the "antilog").</p>
+<div class="card concept"><b>Log rules</b>
+<div class="eq">\[\ln(\X\Y)=\ln\X+\ln\Y,\quad \ln(\X/\Y)=\ln\X-\ln\Y,\quad \ln\X^{k}=k\ln\X,\quad \ln1=0\]</div>
+These turn products and powers into sums, which is why \(\Y=\b1\X^{\b2}\) becomes the straight line \(\ln\Y=\ln\b1+\b2\ln\X\).</div>
+<p><b>Why logs mean percentages:</b> a small change in \(\ln\X\) is approximately the <em>relative</em> change in X: \(\Delta\ln\X\approx\Delta\X/\X\). From 100 to 101: \(\ln101-\ln100=0.00995\approx1\%\). Absolute change \(=\X_t-\X_{t-1}\); relative change \(=(\X_t-\X_{t-1})/\X_{t-1}\); percentage change \(=100\times\) relative change. <b>Elasticity</b> = % change in Y ÷ % change in X.</p>
+
+<h3 id="s0-calc">0.7 Derivatives and finding a minimum</h3>
+<p>The <b>derivative</b> \(d\Y/d\X\) is the slope of a function at a point: the instantaneous rate of change. Rules:</p>
+<div class="scroll"><table><tr><th class="l">Function</th><th class="l">Derivative</th></tr>
+<tr><td class="l">constant \(k\)</td><td class="l">0</td></tr><tr><td class="l">\(b\X\)</td><td class="l">\(b\)</td></tr><tr><td class="l">\(\X^n\)</td><td class="l">\(n\X^{n-1}\)</td></tr><tr><td class="l">\(\ln\X\)</td><td class="l">\(1/\X\)</td></tr><tr><td class="l">\(e^{\X}\)</td><td class="l">\(e^{\X}\)</td></tr><tr><td class="l">\(f+g\)</td><td class="l">\(f'+g'\)</td></tr><tr><td class="l">\([g(\X)]^2\) (chain rule)</td><td class="l">\(2g(\X)\cdot g'(\X)\)</td></tr></table></div>
+<p><b>Minimum or maximum:</b> at the bottom of a U-shaped curve the slope is zero. So set the first derivative to zero and solve (<em>first-order condition</em>). If the second derivative is positive, it is a minimum (<em>second-order condition</em>).</p>
+<p>Example: \(f(b)=(10-2b)^2\). Chain rule: \(f'(b)=2(10-2b)(-2)=-4(10-2b)\). Set to 0: \(b=5\). \(f''(b)=8>0\), so a minimum. OLS does exactly this with the sum of squared residuals.</p>
+<p><b>Partial derivative</b> \(\partial\Y/\partial\X_2\): for a function of several variables, differentiate with respect to one while treating the others as constants. \(\Y=3\X_2+5\X_3+\X_2\X_3\) gives \(\partial\Y/\partial\X_2=3+\X_3\).</p>
+<div class="lab" id="lab-min"><h4>Lab: slide to the bottom</h4>
+<label for="mnB">b: <span id="mnBv"></span></label><input type="range" id="mnB" min="0" max="10" step="0.1" value="1.5">
+<div class="fig" style="margin:6px 0"><svg id="mnSvg" viewBox="0 0 400 230" role="img" aria-label="Parabola with tangent line"></svg></div>
+<div class="out" id="mnOut"></div></div>
+
+<h3 id="s0-prob">0.8 Probability and random variables</h3>
+<ul>
+ <li><b>Experiment</b>: a process with uncertain outcome (draw a family at random). <b>Probability</b> \(P(A)\) lies between 0 and 1; probabilities of all outcomes add to 1.</li>
+ <li><b>Random variable</b>: a variable whose value is decided by chance, e.g. the spending of a randomly drawn family. <b>Discrete</b> (countable values) or <b>continuous</b>.</li>
+ <li><b>Probability distribution</b>: lists each value with its probability (for continuous variables, a <em>density</em> curve; areas under it are probabilities).</li>
+ <li><b>Joint probability</b> \(P(A\text{ and }B)\); <b>conditional probability</b> \(P(A\mid B)=P(A\text{ and }B)/P(B)\): the probability of A once we know B happened.</li>
+ <li><b>Independence</b>: \(P(A\mid B)=P(A)\), equivalently \(P(A\text{ and }B)=P(A)P(B)\).</li>
+</ul>
+
+<h3 id="s0-exp">0.9 Expected value and variance of a random variable</h3>
+<p><b>Expected value</b> (population mean): \(\E(\X)=\sum\X_jP(\X_j)\), the probability-weighted average. Die example: \(\E=(1+2+\dots+6)/6=3.5\).</p>
+<div class="card concept"><b>Rules (a, b constants)</b>
+<div class="eq">\[\E(a)=a,\quad \E(a+b\X)=a+b\E(\X),\quad \E(\X+\Y)=\E(\X)+\E(\Y),\quad \E(\X\Y)=\E(\X)\E(\Y)\text{ only if independent}\]</div></div>
+<p><b>Variance</b>: \(\var(\X)=\sig^2=\E[\X-\E(\X)]^2=\E(\X^2)-[\E(\X)]^2\).</p>
+<div class="card concept"><b>Variance rules</b>
+<div class="eq">\[\var(a)=0,\quad \var(a+b\X)=b^2\var(\X),\quad \var(\X\pm\Y)=\var(\X)+\var(\Y)\pm2\cov(\X,\Y)\]</div>
+Covariance: \(\cov(\X,\Y)=\E[(\X-\E\X)(\Y-\E\Y)]=\E(\X\Y)-\E(\X)\E(\Y)\); zero if independent (but zero covariance does not prove independence).</div>
+<p><b>Conditional expectation</b> \(\E(\Y\mid\X)\): the mean of Y among cases with a given X. Example: average spending of families earning 80 is 65. This is the heart of regression (Section 2). <b>Law of iterated expectations</b>: \(\E(\Y)=\E[\E(\Y\mid\X)]\): averaging the group means gives the overall mean.</p>
+
+<h3 id="s0-dist">0.10 The four distributions used in testing</h3>
+<div class="fig"><svg id="distSvg" viewBox="0 0 400 200" role="img" aria-label="Normal, t and chi-square shapes"></svg><figcaption>Normal (violet) vs t with 3 df (red, fatter tails) and χ² with 4 df (green, only positive values, skewed).</figcaption></div>
+<div class="grid2">
+ <div class="card concept"><b>Normal \(N(\mu,\sigma^2)\)</b>Bell-shaped, symmetric about the mean μ. About 68% of values lie within 1σ, 95% within 1.96σ. <b>Standardising</b> \(Z=(\X-\mu)/\sigma\) gives the standard normal \(N(0,1)\). By the <b>central limit theorem</b>, sums of many independent small effects are close to normal.</div>
+ <div class="card concept"><b>Chi-square \(\chi^2_k\)</b>The sum of squares of k independent standard normals. Only positive values, skewed right. k = degrees of freedom. Used for variances.</div>
+ <div class="card concept"><b>Student's t</b>\(t=Z/\sqrt{\chi^2_k/k}\). Like the normal but with fatter tails; approaches the normal as k grows. Used when σ is estimated.</div>
+ <div class="card concept"><b>F</b>\(F=\dfrac{\chi^2_{k_1}/k_1}{\chi^2_{k_2}/k_2}\), a ratio of two variances, with two df. Note \(t_k^2=F_{1,k}\).</div>
+</div>
+<p><b>Degrees of freedom</b>: the number of independent pieces of information left after estimating something. Once \(\Xb\) is known, only \(n-1\) deviations are free (because they must sum to zero), which is why the sample variance divides by \(n-1\).</p>
+
+<h3 id="s0-inf">0.11 Population, sample and estimation</h3>
+<div class="grid2">
+ <div class="card concept"><b>Population vs sample</b>The population is the whole group of interest; a sample is the part we observe. A <b>parameter</b> describes the population (μ, β₂), a <b>statistic</b> describes the sample (X̄, β̂₂).</div>
+ <div class="card concept"><b>Estimator vs estimate</b>An estimator is a formula (\(\Xb=\sum\X/n\)); an estimate is the number it gives in one sample (170). The hat ^ marks an estimator: \(\bh2\) estimates \(\b2\).</div>
+ <div class="card concept"><b>Sampling distribution</b>Different samples give different estimates, so an estimator is a random variable with its own distribution. Its standard deviation is the <b>standard error</b>.</div>
+ <div class="card concept"><b>Good estimators</b><b>Unbiased</b>: \(\E(\hat\theta)=\theta\). <b>Efficient</b>: smallest variance among unbiased ones. <b>Consistent</b>: closes in on the truth as n grows.</div>
+</div>
+<p><b>Hypothesis testing in one paragraph.</b> State a null \(H_0\) (e.g. "no effect": β₂ = 0) and an alternative \(H_1\). Compute a test statistic (how many standard errors the estimate is from the null value). If it falls in the unlikely tail region (with probability α, the <b>level of significance</b>, usually 5%), reject \(H_0\). The <b>p-value</b> is the probability of a result at least this extreme if \(H_0\) were true. Rejecting a true null is a <b>Type I error</b>; failing to reject a false one is a <b>Type II error</b>. A <b>confidence interval</b> is estimate ± critical value × standard error.</p>
+
+<h3 id="s0-mat">0.12 Matrix basics</h3>
+<ul>
+ <li>A <b>matrix</b> is a rectangular table of numbers; an \(m\times n\) matrix has m rows and n columns. A <b>vector</b> is a single column. Bold letters: \(\yv\), \(\Xm\).</li>
+ <li><b>Transpose</b> \(A'\): rows become columns. If \(A\) is \(2\times3\), \(A'\) is \(3\times2\).</li>
+ <li><b>Multiplication</b> \(AB\): possible if columns of A = rows of B; entry (i, j) = row i of A times column j of B, multiplied term by term and added. Order matters: \(AB\ne BA\) in general.</li>
+ <li><b>Identity</b> \(\mathbf I\): 1s on the diagonal, 0 elsewhere; \(A\mathbf I=A\). <b>Inverse</b> \(A^{-1}\): \(AA^{-1}=\mathbf I\); exists only if the determinant ≠ 0.</li>
+ <li>For a 2×2 matrix: \(\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}\).</li>
+</ul>
+<p>Why we care: with a column of ones and a column of X, \(\Xm'\Xm=\begin{bmatrix}n&\sum\X\\\sum\X&\sum\X^2\end{bmatrix}\) and \(\Xm'\yv=\begin{bmatrix}\sum\Y\\\sum\X\Y\end{bmatrix}\): exactly the sums in the normal equations. For the 10 families, \(\Xm'\Xm=\begin{bmatrix}10&1700\\1700&322000\end{bmatrix}\), determinant \(=3{,}220{,}000-2{,}890{,}000=330{,}000\). If two columns of X are exact multiples, the determinant is 0 and no inverse exists (perfect collinearity).</p>
+
+<div class="card exam"><b>How this helps in the exam</b>These tools are rarely asked on their own, but every derivation uses them: Σ rules and \(\sum\x=0\) in OLS proofs, E() and var() rules in unbiasedness and variance proofs, derivatives in minimising RSS, logs in functional forms, the t, χ² and F distributions in testing.</div>
+<div class="quiz" data-quiz="q0"></div>
+</div></section>

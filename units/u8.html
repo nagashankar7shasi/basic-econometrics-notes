@@ -1,0 +1,382 @@
+<header class="hero"><div class="wrap">
+<span class="pill" style="--hc:var(--h10)">Basic Econometrics · Unit 8</span>
+<h1>Introduction to Time Series Analysis</h1>
+<p class="lead">Data that arrive in time order have memory, trends and seasons. This unit starts with simple extrapolation, smoothing and seasonal adjustment, then builds the key ideas of time series econometrics: stationarity, random walks, unit roots, cointegration, and forecasting with ARIMA and VAR.</p>
+<div class="key"><span style="background:var(--cY)">Blue = Yₜ</span><span style="background:var(--cX)">Green = t, Xₜ</span><span style="background:var(--cU)">Red = uₜ, εₜ</span><span style="background:var(--cB)">Violet = ρ, δ, α</span></div>
+</div></header>
+<nav class="links" aria-label="Sections">
+ <a href="#home" style="--c:var(--ink)">⌂ Units</a>
+ <a href="#ts1" style="--c:var(--h10)">1 Basics</a>
+ <a href="#ts2" style="--c:var(--h2)">2 Extrapolation</a>
+ <a href="#ts3" style="--c:var(--h3)">3 Smoothing</a>
+ <a href="#ts4" style="--c:var(--h8)">4 Seasonal adj.</a>
+ <a href="#ts5" style="--c:var(--h4)">5 Stationarity</a>
+ <a href="#ts6" style="--c:var(--h6)">6 Unit roots</a>
+ <a href="#ts7" style="--c:var(--h7)">7 Cointegration</a>
+ <a href="#ts8" style="--c:var(--h9)">8 ARIMA & VAR</a>
+ <a href="#ts9" style="--c:var(--h1)">9 STATA</a>
+ <a href="#exam" style="--c:var(--h12)">Exam bank</a>
+ <a href="#rev" style="--c:var(--h1)">Checklist</a>
+ <span id="score">Quiz 0/0</span>
+</nav>
+
+<section class="band" id="ts1" style="--hc:var(--h10)"><div class="wrap">
+<span class="tag">Section 1</span>
+<h2>Time series basics</h2>
+<div class="card story"><b>A short story</b>U.S. real GDP for 88 quarters, 1970–1991. Average it over the whole period and you get about \$3,866 billion, a number that describes neither the 1970s nor the late 1980s. The level keeps climbing. Time-ordered data behave differently from a cross-section, and this changes what regression can and cannot tell us.</div>
+<h3 id="ts1-data">1.1 Types of data</h3>
+<div class="scroll"><table><tr><th class="l">Type</th><th class="l">Structure</th><th class="l">Advantage</th><th class="l">Example</th></tr>
+<tr><td class="l">Cross-section</td><td class="l">many entities, one time (N &gt; 1, T = 1)</td><td class="l">spatial and demographic differences</td><td class="l">food demand elasticities across NSSO 2022–23 households</td></tr>
+<tr><td class="l">Time series</td><td class="l">one entity, many periods (N = 1, T &gt; 1)</td><td class="l">trends, breaks, dynamic adjustment</td><td class="l">India's effective carbon rate, 2000–2025</td></tr>
+<tr><td class="l">Panel</td><td class="l">same entities tracked over time</td><td class="l">controls unobserved time-invariant traits (fixed effects)</td><td class="l">same farmers surveyed yearly on drone adoption</td></tr>
+<tr><td class="l">Pooled cross-section</td><td class="l">new random samples each period</td><td class="l">larger samples; aggregate change</td><td class="l">combining NSSO 2011–12 and 2022–23</td></tr>
+<tr><td class="l">Pseudo-panel</td><td class="l">cohorts (shared traits) tracked across pooled surveys</td><td class="l">cohort fixed effects without true panel data</td><td class="l">households grouped by birth decade and district</td></tr></table></div>
+<p>Models: cross-section \(y_i=\beta_0+\beta_1x_i+\epsilon_i\); time series \(y_t=\beta_0+\beta_1x_t+\epsilon_t\); panel \(y_{it}=\beta_1x_{it}+\alpha_i+\epsilon_{it}\), with \(\alpha_i\) the unobserved time-invariant heterogeneity. In pooled OLS such individual traits cannot be controlled, since each entity is seen once.</p>
+<p>Time series are used for <b>forecasting</b> (what will happen next? predictive accuracy only) and for <b>inference and dynamics</b> (why did it happen, and how do variables react to shocks?).</p>
+<h3 id="ts1-tcsi">1.2 Components of a time series: TCSI</h3>
+<div class="grid2">
+ <div class="card concept"><b>Trend (T)</b>Long-term direction over many years, e.g. a steady 20-year rise in crop yields from technology.</div>
+ <div class="card concept"><b>Cyclical (C)</b>Multi-year swings without a fixed period, e.g. boom–bust cycles in farm wages tied to El Niño.</div>
+ <div class="card concept"><b>Seasonal (S)</b>Regular patterns repeating every year, e.g. spikes in rural labour demand in the Kharif planting season.</div>
+ <div class="card concept"><b>Irregular (I)</b>Random, unpredictable shocks, e.g. food price spikes after a cyclone or an export ban.</div>
+</div>
+<p><b>Additive</b> model: \(Y_t=T_t+C_t+S_t+I_t\). <b>Multiplicative</b>: \(Y_t=T_t\times C_t\times S_t\times I_t\) (seasonal swings grow with the level; logs make it additive).</p>
+<h3 id="ts1-why">1.3 Why not just OLS?</h3>
+<p>Standard regression assumes the data-generating process is <b>stationary</b>. OLS on nonstationary variables gives:</p>
+<ul>
+ <li>autocorrelated errors;</li>
+ <li><b>spurious (nonsense) regressions</b>: high R² and significant t-ratios between unrelated variables;</li>
+ <li>invalid tests, because t and F no longer have their usual distributions.</li>
+</ul>
+<p>Critical challenges: the stationarity assumption, the autocorrelation link, spurious regression, random walks, forecasting reliability and causality testing.</p>
+<p><b>Example of the problem:</b> moving forward one decade, average real GDP rose by about \$1,027 billion (≈ 30.6%) and its variance by about 75.6%: both the mean and the variance depend on time. The overall 88-quarter mean (\$3,865.61 billion) is an artefact of the sample dates. The series is <b>non-ergodic</b>: one timeline's time average does not reveal a stable "true" average.</p>
+<div class="quiz" data-quiz="q1"></div>
+</div></section>
+
+<section class="band alt" id="ts2" style="--hc:var(--h2)"><div class="wrap">
+<span class="tag">Section 2</span>
+<h2>Simple extrapolation models</h2>
+<div class="card story"><b>The idea</b>The simplest forecast says: whatever pattern the series followed in the past, it will continue. We fit a smooth function of time t to the history and extend it forward. No economic theory, no explanatory variables, just time.</div>
+<h3 id="ts2-models">2.1 Deterministic trend models</h3>
+<div class="scroll"><table><tr><th class="l">Model</th><th class="l">Equation</th><th class="l">Meaning</th></tr>
+<tr><td class="l">Linear trend</td><td class="l">\(Y_t=c_1+c_2t+u_t\)</td><td class="l">Y grows by a constant <em>amount</em> \(c_2\) per period</td></tr>
+<tr><td class="l">Exponential (log-linear) growth</td><td class="l">\(Y_t=Ae^{rt}\Rightarrow\ln Y_t=c_1+c_2t+u_t\)</td><td class="l">Y grows at a constant <em>rate</em>: \(100c_2\)% per period</td></tr>
+<tr><td class="l">Quadratic trend</td><td class="l">\(Y_t=c_1+c_2t+c_3t^2+u_t\)</td><td class="l">growth accelerates (\(c_3\gt0\)) or slows (\(c_3\lt0\))</td></tr>
+<tr><td class="l">Logistic (S-curve)</td><td class="l">\(Y_t=\dfrac{1}{k+ab^t}\)</td><td class="l">growth that saturates, e.g. adoption of a new product</td></tr>
+<tr><td class="l">Autoregressive trend</td><td class="l">\(Y_t=c_1+c_2Y_{t-1}+u_t\)</td><td class="l">next value tied to the last one</td></tr></table></div>
+<p>All are estimated by OLS on t (or \(Y_{t-1}\)); the forecast for period \(T+h\) is the fitted function evaluated at \(T+h\). The log-linear model's slope is the instantaneous growth rate; the compound rate is \(e^{c_2}-1\) (Unit 1).</p>
+<p><b>Example: U.S. real GDP, 1970-I to 1991-IV (t = 1…88).</b> Linear: \(\widehat{\text{GDP}}_t=2783.11+24.33t\) (\$24.3 billion more each quarter). Log-linear: \(\widehat{\ln\text{GDP}}_t=7.9652+0.00633t\): about 0.63% growth per quarter (≈ 2.5% a year).</p>
+<div class="lab" id="lab-ext"><h4>Lab: fit a trend and extrapolate (U.S. GDP)</h4>
+<div class="btns"><button id="exL" class="on">Linear</button><button id="exE">Exponential</button><button id="exQ">Quadratic</button><button id="exA">Autoregressive</button></div>
+<label for="exH">Forecast horizon (quarters): <span id="exHv"></span></label><input type="range" id="exH" min="1" max="20" step="1" value="8">
+<div class="fig" style="margin:6px 0"><svg id="exSvg" viewBox="0 0 400 240" role="img" aria-label="GDP with trend and forecast"></svg></div>
+<div class="out" id="exOut"></div></div>
+<div class="card warn"><b>Limits of extrapolation</b>It assumes the past pattern continues, ignores causes, and errors widen with the horizon. If the series is a random walk (Section 5), a fitted deterministic trend is misleading: shocks are permanent, so the series does not return to any trend line.</div>
+<div class="quiz" data-quiz="q2"></div>
+</div></section>
+
+<section class="band" id="ts3" style="--hc:var(--h3)"><div class="wrap">
+<span class="tag">Section 3</span>
+<h2>Smoothing methods</h2>
+<h3 id="ts3-ma">3.1 Moving averages</h3>
+<p>A <b>moving average</b> of length m replaces each value with the average of m neighbouring values, removing short-run noise:</p>
+<div class="eq">\[\text{Simple (trailing): }\tilde Y_t=\frac1m\sum_{i=0}^{m-1}Y_{t-i},\qquad \text{forecast }\hat Y_{t+1}=\tilde Y_t\]</div>
+<p>A <b>centred</b> moving average puts the average in the middle of the window. With an even m (e.g. 4 quarters), take a 2×4 MA: average two adjacent 4-quarter averages so it centres on a quarter. A 4-quarter or 12-month MA also removes the seasonal pattern, leaving trend and cycle.</p>
+<p>Longer windows smooth more but react more slowly to genuine changes; every observation in the window has equal weight.</p>
+<h3 id="ts3-exp">3.2 Exponential smoothing</h3>
+<p>A mechanical extrapolation technique: the forecast is a weighted average of past observations with weights that decline geometrically.</p>
+<div class="eq">\[F_{t+1}=\alpha Y_t+(1-\alpha)F_t,\qquad 0\lt\alpha\lt1\]</div>
+<ul>
+ <li>\(F_{t+1}\): forecast for the next period; \(Y_t\): the observed value now; \(F_t\): the forecast made earlier for now.</li>
+ <li>α (smoothing constant): a higher α weights recent data more; a lower α gives a smoother forecast leaning on history.</li>
+ <li>Substituting repeatedly: \(F_{t+1}=\alpha Y_t+\alpha(1-\alpha)Y_{t-1}+\alpha(1-\alpha)^2Y_{t-2}+\dots\): geometrically declining weights (compare the Koyck lag in Unit 3).</li>
+ <li>Equivalent error-correction form: \(F_{t+1}=F_t+\alpha(Y_t-F_t)\): adjust the forecast by a fraction of the last error (like adaptive expectations).</li>
+ <li>Choose α to minimise the sum of squared one-step forecast errors (or RMSE).</li>
+</ul>
+<div class="scroll"><table><tr><th class="l">Method</th><th class="l">Smoothing equations</th><th class="l">STATA</th><th class="l">Use</th></tr>
+<tr><td class="l">Single exponential</td><td class="l">level only</td><td class="l"><code>tssmooth exponential</code></td><td class="l">no trend or seasonality</td></tr>
+<tr><td class="l">Double exponential</td><td class="l">level smoothed twice</td><td class="l"><code>tssmooth dexponential</code></td><td class="l">local linear trend</td></tr>
+<tr><td class="l">Holt (non-seasonal Holt–Winters)</td><td class="l">level + trend</td><td class="l"><code>tssmooth hwinters</code></td><td class="l">linear trend</td></tr>
+<tr><td class="l">Holt–Winters seasonal</td><td class="l">level + trend + season</td><td class="l"><code>tssmooth shwinters</code></td><td class="l">trend and seasonality</td></tr></table></div>
+<p><b>Holt's linear method:</b> level \(\ell_t=\alpha Y_t+(1-\alpha)(\ell_{t-1}+b_{t-1})\), trend \(b_t=\beta(\ell_t-\ell_{t-1})+(1-\beta)b_{t-1}\), forecast \(\hat Y_{t+h}=\ell_t+hb_t\). <b>Holt–Winters</b> adds a seasonal equation \(s_t=\gamma(Y_t-\ell_t)+(1-\gamma)s_{t-m}\) and forecasts \(\ell_t+hb_t+s_{t+h-m}\).</p>
+<div class="lab" id="lab-smooth"><h4>Lab: smoothing refrigerator sales</h4>
+<div class="btns"><button id="smM" class="on">Moving average</button><button id="smE">Exponential smoothing</button></div>
+<label for="smP"><span id="smPl">Window m</span>: <span id="smPv"></span></label><input type="range" id="smP" min="2" max="8" step="1" value="4">
+<div class="fig" style="margin:6px 0"><svg id="smSvg" viewBox="0 0 400 240" role="img" aria-label="Sales with smoothed series"></svg></div>
+<div class="out" id="smOut"></div></div>
+<div class="quiz" data-quiz="q3"></div>
+</div></section>
+
+<section class="band alt" id="ts4" style="--hc:var(--h8)"><div class="wrap">
+<span class="tag">Section 4</span>
+<h2>Seasonal adjustment</h2>
+<p>Removing the seasonal component from a series is <b>deseasonalisation</b> or <b>seasonal adjustment</b>; the result is the <b>seasonally adjusted</b> series. Official GDP, unemployment and price indices are usually published seasonally adjusted, so that underlying movements are not confused with regular seasonal swings.</p>
+<h3 id="ts4-dummy">4.1 The dummy-variable method</h3>
+<ol class="steps">
+ <li>Regress Y on quarterly dummies (all four, no intercept): \(Y_t=\alpha_1D_{1t}+\alpha_2D_{2t}+\alpha_3D_{3t}+\alpha_4D_{4t}+u_t\). Each α is that quarter's mean.</li>
+ <li>The residuals \(Y_t-\hat Y_t\) are the deseasonalised series (trend + cycle + random); add back the overall mean to keep the level.</li>
+ <li>Test for seasonality: are the α's significantly different (F test with an intercept and three dummies)?</li>
+</ol>
+<p><b>Example: U.S. refrigerator sales (thousands), 1978-I to 1985-IV:</b></p>
+<div class="eq">\[\hat Y_t=1222.125D_{1t}+1467.500D_{2t}+1569.750D_{3t}+1160.000D_{4t},\quad R^2=0.5317\]</div>
+<p>Each standard error is 59.9904. Sales average about 1222 in Q1, 1468 in Q2, 1570 in Q3 and 1160 in Q4: a strong summer peak. Adding durable-goods spending X: \(\hat Y_t=456.2440+242.4976D_2+325.2643D_3-86.0804D_4+2.7734X_t\), R² = 0.7298 (Q4 not significantly different from Q1).</p>
+<div class="card warn"><b>Caution</b>The dummy method assumes the components are <b>additive</b> (\(TS=s+c+t+u\)). If they combine multiplicatively, it is inappropriate; use logs or the ratio method.</div>
+<h3 id="ts4-ratio">4.2 Ratio-to-moving-average method (multiplicative)</h3>
+<ol class="steps">
+ <li>Compute a centred 4-quarter (2×4) moving average: this estimates trend × cycle.</li>
+ <li>Divide each actual value by it: \(Y_t/\text{CMA}_t\) = seasonal × irregular.</li>
+ <li>Average these ratios by quarter and normalise so the four indices average 1 (or 100): the <b>seasonal indices</b>.</li>
+ <li>Seasonally adjusted series = \(Y_t\,/\,\)seasonal index.</li>
+</ol>
+<p>Official agencies use refined versions (X-11, X-12/X-13-ARIMA, TRAMO-SEATS).</p>
+<div class="lab" id="lab-season"><h4>Lab: deseasonalise refrigerator sales</h4>
+<div class="btns"><button id="saD" class="on">Dummy (additive)</button><button id="saR">Ratio to moving average</button></div>
+<div class="fig" style="margin:6px 0"><svg id="saSvg" viewBox="0 0 400 240" role="img" aria-label="Actual and seasonally adjusted sales"></svg></div>
+<div class="out" id="saOut"></div></div>
+<div class="quiz" data-quiz="q4"></div>
+</div></section>
+
+<section class="band" id="ts5" style="--hc:var(--h4)"><div class="wrap">
+<span class="tag">Section 5</span>
+<h2>Key concepts: stationarity, white noise, random walks and integration</h2>
+<h3 id="ts5-sp">5.1 Stochastic processes</h3>
+<p>A <b>deterministic</b> process has no randomness: a procurement price set by decree to rise 5% a quarter from ₹2,000, \(Y_t=2000(1.05)^t\), is 100% predictable. A <b>stochastic</b> process is governed by probability distributions: the open-market paddy price \(P_t=\delta+P_{t-1}+u_t\) depends on monsoons, diesel costs, procurement policy and trade announcements. The process is the whole collection of possible paths; the data we have (2000, 2035, 2030, 2095, …) is one <b>realization</b>, like one sample from a population.</p>
+<h3 id="ts5-stat">5.2 Stationarity</h3>
+<p>A series is <b>weakly (covariance) stationary</b> if:</p>
+<div class="eq">\[\E(Y_t)=\mu,\qquad \var(Y_t)=\E(Y_t-\mu)^2=\sigma^2,\qquad \gamma_k=\cov(Y_t,Y_{t-k})=\E[(Y_t-\mu)(Y_{t-k}-\mu)]\]</div>
+<p>are all independent of t: the covariance between 1975-I and 1975-II equals that between 1990-I and 1990-II (both lag 1). A stationary series is <b>mean-reverting</b>, with fluctuations of constant amplitude. Example: a climate-controlled greenhouse that always hovers around 22°C, swings only between 21°C and 23°C, and whose day-to-day correlation is the same on day 10 as on day 100.</p>
+<p><b>Strict stationarity</b> requires the entire joint distribution to be time-invariant: \(F(Y_{t_1},\dots,Y_{t_m})=F(Y_{t_1+k},\dots,Y_{t_m+k})\). It is almost impossible to verify; weak stationarity (first two moments) is the working standard for OLS, ARMA, VAR and ADF.</p>
+<h3 id="ts5-wn">5.3 White noise</h3>
+<div class="eq">\[\E(\epsilon_t)=0,\quad \var(\epsilon_t)=\sigma^2\lt\infty,\quad \gamma_k=\E(\epsilon_t\epsilon_{t-k})=0\ \ (k\ne0);\qquad \epsilon_t\sim WN(0,\sigma^2)\]</div>
+<p>If also independent: i.i.d. noise. Example: a fair coin paying +1 or −1: mean 0, variance 1, today's toss says nothing about tomorrow's. Every white noise is stationary, but not every stationary process is white noise (e.g. AR(1) with |φ| &lt; 1: \(\rho_k=\phi^k\), variance \(\sigma^2/(1-\phi^2)\)).</p>
+<h3 id="ts5-rw">5.4 Random walks</h3>
+<ol class="steps">
+ <li><b>Without drift:</b> \(Y_t=Y_{t-1}+u_t\). Substituting back: \(Y_t=Y_0+\sum_{i=1}^tu_i\).</li>
+ <li>\(\E(Y_t)=Y_0\) (constant), but \(\var(Y_t)=t\sigma^2\): the variance grows without limit, so the series is <b>nonstationary</b>.</li>
+ <li><b>With drift:</b> \(Y_t=\delta+Y_{t-1}+u_t\Rightarrow Y_t=Y_0+\delta t+\sum u_i\): mean \(Y_0+\delta t\) drifts, variance \(t\sigma^2\).</li>
+ <li>Shocks have <b>infinite memory</b>: each \(u_i\) stays in \(Y_t\) forever. Yet \(\Delta Y_t=u_t\) (or \(\delta+u_t\)) is stationary.</li>
+</ol>
+<div class="scroll"><table><tr><th class="l">Property</th><th class="l">White noise</th><th class="l">Stationary AR(1), |φ| &lt; 1</th><th class="l">Random walk</th></tr>
+<tr><td class="l">Mean</td><td class="l">0</td><td class="l">constant μ</td><td class="l">undefined / drifts</td></tr>
+<tr><td class="l">Variance</td><td class="l">σ²</td><td class="l">σ²/(1 − φ²)</td><td class="l">tσ², exploding</td></tr>
+<tr><td class="l">ACF</td><td class="l">0 for k ≥ 1</td><td class="l">decays: φᵏ</td><td class="l">near 1, decays very slowly</td></tr>
+<tr><td class="l">Memory</td><td class="l">none</td><td class="l">short</td><td class="l">infinite</td></tr></table></div>
+<div class="scroll"><table><tr><th class="l">φ in \(Y_t=\phi Y_{t-1}+\epsilon_t\)</th><th class="l">Class</th><th class="l">Behaviour</th></tr>
+<tr><td class="l">|φ| &lt; 1</td><td class="l">stationary AR(1)</td><td class="l">mean-reverting; shocks fade</td></tr>
+<tr><td class="l">φ = 1</td><td class="l">unit root / random walk</td><td class="l">shocks permanent; variance tσ²; OLS spurious</td></tr>
+<tr><td class="l">φ &gt; 1</td><td class="l">explosive</td><td class="l">shocks compound; series blows up</td></tr></table></div>
+<div class="lab" id="lab-sim"><h4>Lab: simulate a series</h4>
+<label for="simP">φ: <span id="simPv"></span></label><input type="range" id="simP" min="0" max="1.04" step="0.01" value="0.5">
+<label for="simD">drift δ: <span id="simDv"></span></label><input type="range" id="simD" min="0" max="1" step="0.05" value="0">
+<div class="btns"><button id="simN">New shocks</button></div>
+<div class="fig" style="margin:6px 0"><svg id="simSvg" viewBox="0 0 400 230" role="img" aria-label="Simulated series"></svg></div>
+<div class="fig" style="margin:6px 0"><svg id="acfSvg" viewBox="0 0 400 170" role="img" aria-label="Sample autocorrelation function"></svg></div>
+<div class="out" id="simOut"></div></div>
+<h3 id="ts5-tsds">5.5 Trend-stationary vs difference-stationary</h3>
+<div class="scroll"><table><tr><th class="l">Feature</th><th class="l">Trend-stationary (TSP)</th><th class="l">Difference-stationary (DSP, unit root)</th></tr>
+<tr><td class="l">Model</td><td class="l">\(Y_t=\beta_1+\beta_2t+\epsilon_t\)</td><td class="l">\(Y_t=\delta+Y_{t-1}+u_t\)</td></tr>
+<tr><td class="l">Trend</td><td class="l">deterministic, a predictable line</td><td class="l">stochastic, a wandering accumulation \(\sum u_i\)</td></tr>
+<tr><td class="l">Variance</td><td class="l">constant</td><td class="l">tσ²</td></tr>
+<tr><td class="l">Shocks</td><td class="l">transitory: revert to the trend</td><td class="l">permanent: shift the level forever</td></tr>
+<tr><td class="l">Forecast bands</td><td class="l">parallel, constant width</td><td class="l">widening fan</td></tr>
+<tr><td class="l">Remedy</td><td class="l">detrend (regress on t)</td><td class="l">difference (\(\Delta Y_t\))</td></tr></table></div>
+<p>Using the wrong remedy causes trouble: differencing a TSP creates autocorrelated errors; detrending a DSP leaves a nonstationary series.</p>
+<h3 id="ts5-int">5.6 Integrated variables</h3>
+<p>If a series must be differenced d times to become stationary, it is <b>integrated of order d</b>: \(Y_t\sim I(d)\).</p>
+<ul>
+ <li>I(0): stationary in levels (white noise, stationary AR(1)).</li>
+ <li>I(1): \(\Delta Y_t=Y_t-Y_{t-1}\sim I(0)\) (random walk; most macro levels such as GDP).</li>
+ <li>I(2): \(\Delta^2Y_t=(Y_t-Y_{t-1})-(Y_{t-1}-Y_{t-2})\sim I(0)\).</li>
+</ul>
+<p>The name comes from how the data are built: \(Y_t=Y_0+\sum u_i\) literally <em>integrates</em> (accumulates) past shocks. Properties: I(0) + I(1) is I(1); a linear combination of I(1) variables is usually I(1), unless they are cointegrated (Section 7).</p>
+<h3 id="ts5-acf">5.7 The correlogram and white-noise tests</h3>
+<p>Sample autocorrelation at lag k: \(\hat\rho_k=\hat\gamma_k/\hat\gamma_0\), with \(\hat\gamma_k=\sum(Y_t-\bar Y)(Y_{t+k}-\bar Y)/n\). Plotting \(\hat\rho_k\) against k gives the <b>correlogram</b>. For white noise, \(\hat\rho_k\sim N(0,1/n)\) approximately, so 95% bands are \(\pm1.96/\sqrt n\) (e.g. ±0.18 for n = 123). A nonstationary series has \(\hat\rho_k\) starting near 1 and dying out very slowly: GDP's \(\hat\rho_1=0.969\), \(\hat\rho_{12}=0.565\).</p>
+<p>Joint tests that all \(\rho_k\) up to m are zero: Box–Pierce \(Q=n\sum_{k=1}^m\hat\rho_k^2\sim\chi^2_m\), and Ljung–Box \(LB=n(n+2)\sum_{k=1}^m\dfrac{\hat\rho_k^2}{n-k}\sim\chi^2_m\) (better in small samples). If a series is white noise, no ARIMA model helps: the best forecast is its mean.</p>
+<h3 id="ts5-spur">5.8 Spurious regression</h3>
+<p>Regress one independent random walk on another and you will often find a "significant" slope and a high R², with a very low Durbin–Watson d: the residuals are themselves I(1). Rule of thumb: <b>R² &gt; d</b> signals a spurious regression. The slides' example: d = 0.1167 implies \(\hat\rho\approx1-0.1167/2=0.9416\): near-unit-root errors with quasi-permanent memory. Apparent autocorrelation in residuals is often an artefact of nonstationary variables.</p>
+<div class="lab" id="lab-spur"><h4>Lab: two unrelated random walks</h4>
+<div class="btns"><button id="spN">Generate two new random walks</button></div>
+<div class="out" id="spOut"></div></div>
+<div class="quiz" data-quiz="q5"></div>
+</div></section>
+
+<section class="band alt" id="ts6" style="--hc:var(--h6)"><div class="wrap">
+<span class="tag">Section 6</span>
+<h2>Unit root tests: Dickey–Fuller and ADF</h2>
+<ol class="steps">
+ <li>Start from \(Y_t=\rho Y_{t-1}+u_t\). If ρ = 1, a unit root (random walk).</li>
+ <li>Subtract \(Y_{t-1}\): \(\Delta Y_t=(\rho-1)Y_{t-1}+u_t=\delta Y_{t-1}+u_t\), \(\delta=\rho-1\).</li>
+ <li>Why "unit root": the characteristic equation \(1-\rho z=0\) has root \(z=1/\rho\). |ρ| &lt; 1 puts the root outside the unit circle (|z| &gt; 1): stationary. ρ = 1 gives z = 1, a root on the unit circle. ρ &gt; 1 puts it inside: explosive.</li>
+ <li>Hypotheses: \(H_0:\delta=0\) (ρ = 1, nonstationary) against \(H_1:\delta\lt0\) (stationary). Explosive ρ &gt; 1 is ruled out of the alternative (left-tailed test); right-tailed versions (SADF, GSADF) test for bubbles.</li>
+ <li>Under \(H_0\) the usual t ratio \(\tau=\hat\delta/\se(\hat\delta)\) does not follow the t distribution even in large samples: use Dickey–Fuller τ critical values (larger in absolute value).</li>
+</ol>
+<div class="eq">\[\begin{aligned}\text{(1) no constant: }&\Delta Y_t=\delta Y_{t-1}+u_t\\ \text{(2) drift: }&\Delta Y_t=\beta_1+\delta Y_{t-1}+u_t\\ \text{(3) drift + trend: }&\Delta Y_t=\beta_1+\beta_2t+\delta Y_{t-1}+u_t\end{aligned}\]</div>
+<p>Each has its own critical values. If τ is more negative than the critical value, reject the unit root.</p>
+<p><b>Augmented DF (ADF):</b> if \(u_t\) is autocorrelated, add lagged differences:</p>
+<div class="eq">\[\Delta Y_t=\beta_1+\beta_2t+\delta Y_{t-1}+\sum_{i=1}^p\alpha_i\Delta Y_{t-i}+\epsilon_t\]</div>
+<p>Same τ distribution asymptotically; p chosen by AIC/SBIC or until \(\epsilon_t\) is white noise.</p>
+<p><b>Example: U.S. GDP 1970–1991.</b></p>
+<div class="eq">\[\widehat{\Delta\text{GDP}}_t=190.3857+1.4776t-0.0603\,\text{GDP}_{t-1},\quad \tau=-1.6252\]</div>
+<p>Critical values for model (3): −4.0661 (1%), −3.4614 (5%), −3.1567 (10%). τ is not even below the 10% value: we cannot reject a unit root; GDP is nonstationary. (Model 2 gives τ = −0.2191 vs −2.5842 at 10%: same verdict.) For the first difference: \(\Delta^2\text{GDP}_t=16.0049-0.6828\,\Delta\text{GDP}_{t-1}\), τ = −6.6303 vs 1% value −3.5073: ΔGDP is stationary. So GDP is I(1).</p>
+<div class="lab" id="lab-df"><h4>Lab: Dickey–Fuller test on U.S. GDP</h4>
+<div class="btns"><button id="dfL" class="on">GDP level, model (3)</button><button id="dfD">ΔGDP, model (2)</button><button id="dfP">PCE level, model (3)</button></div>
+<div class="out" id="dfOut"></div></div>
+<div class="quiz" data-quiz="q6"></div>
+</div></section>
+
+<section class="band" id="ts7" style="--hc:var(--h7)"><div class="wrap">
+<span class="tag">Section 7</span>
+<h2>Cointegration and the error correction model</h2>
+<div class="card story"><b>The drunkard and his dog</b>A drunk wanders out of a bar on a random walk; so does an unleashed dog. If the dog is independent, the distance between them grows without bound: regressing one position on the other is spurious. But if the dog is on an invisible leash tied to its owner, both still wander, yet the distance between them stays bounded. That stable distance is the cointegrating relation.</div>
+<h3 id="ts7-def">7.1 Definition</h3>
+<p>If \(Y_t\) and \(X_t\) are both I(1) but some linear combination \(u_t=Y_t-\beta_1-\beta_2X_t\) is I(0), they are <b>cointegrated</b>. The regression \(Y_t=\beta_1+\beta_2X_t+u_t\) is then meaningful (a long-run equilibrium), and β₂ is the long-run parameter.</p>
+<ul>
+ <li>Drunkard = income \(Y_t\sim I(1)\); dog = consumption \(C_t\sim I(1)\).</li>
+ <li>Leash = the long-run budget constraint \(C_t=\alpha+\beta Y_t\).</li>
+ <li>Distance = the equilibrium error \(u_t=C_t-(\alpha+\beta Y_t)\sim I(0)\).</li>
+ <li>The tug on the leash = the error correction mechanism.</li>
+</ul>
+<div class="scroll"><table><tr><th class="l"></th><th class="l">Spurious</th><th class="l">Cointegrated</th></tr>
+<tr><td class="l">X, Y</td><td class="l">both I(1)</td><td class="l">both I(1)</td></tr>
+<tr><td class="l">Residuals</td><td class="l">I(1)</td><td class="l">I(0)</td></tr>
+<tr><td class="l">Durbin–Watson</td><td class="l">→ 0</td><td class="l">clearly above 0</td></tr>
+<tr><td class="l">Rule of thumb</td><td class="l">R² &gt; d</td><td class="l">R² &lt; d (typically)</td></tr>
+<tr><td class="l">Meaning</td><td class="l">illusion</td><td class="l">long-run equilibrium</td></tr>
+<tr><td class="l">Next step</td><td class="l">difference or discard</td><td class="l">estimate an ECM</td></tr></table></div>
+<h3 id="ts7-test">7.2 Testing: Engle–Granger and CRDW</h3>
+<ol class="steps">
+ <li>Check both series are I(1) (ADF).</li>
+ <li>Estimate the cointegrating regression by OLS and keep \(\hat u_t\).</li>
+ <li>Run a DF/ADF test on \(\hat u_t\) (no constant), using Engle–Granger critical values (not the usual DF ones, since \(\hat u\) is estimated).</li>
+ <li>Reject a unit root in \(\hat u\) ⇒ cointegration. Quick alternative, the <b>cointegrating regression DW (CRDW)</b>: test d = 0; 1%, 5%, 10% critical values 0.511, 0.386, 0.322.</li>
+</ol>
+<p><b>Example: U.S. PCE on PDI, 1970–1991:</b></p>
+<div class="eq">\[\widehat{\text{PCE}}_t=-171.4412+0.9672\,\text{PDI}_t,\quad t=(-7.4808)\ (119.8712),\quad R^2=0.9940,\ d=0.5316\]</div>
+<p>DF on the residuals: \(\Delta\hat u_t=-0.2753\hat u_{t-1}\), τ = −3.7791, beyond the Engle–Granger 1% value −2.5899: residuals are I(0), so PCE and PDI are cointegrated. CRDW: 0.5316 &gt; 0.511, confirming it. The long-run MPC is about 0.97.</p>
+<h3 id="ts7-ecm">7.3 Error correction model (ECM)</h3>
+<p>Cointegration describes the long run; the ECM describes how short-run deviations are corrected (Granger representation theorem: cointegrated series have an ECM representation):</p>
+<div class="eq">\[\Delta\text{PCE}_t=\alpha_0+\alpha_1\Delta\text{PDI}_t+\alpha_2\hat u_{t-1}+\varepsilon_t,\qquad \hat u_{t-1}=\text{PCE}_{t-1}-\hat\beta_1-\hat\beta_2\text{PDI}_{t-1}\]</div>
+<ul>
+ <li>\(\alpha_1\): the short-run effect of income changes.</li>
+ <li>\(\alpha_2\) should be negative: if last period's PCE was above equilibrium (\(\hat u_{t-1}\gt0\)), PCE falls this period to restore equilibrium. |α₂| is the speed of adjustment.</li>
+</ul>
+<div class="eq">\[\widehat{\Delta\text{PCE}}_t=11.6918+0.2906\,\Delta\text{PDI}_t-0.0867\,\hat u_{t-1},\quad t=(5.3249)\ (4.1717)\ (-1.6003)\]</div>
+<p>A \$1 rise in income raises consumption by about 29 cents in the same quarter; about 8.7% of last quarter's disequilibrium is eliminated each quarter (the long-run MPC is 0.9672). The error-correction term is significant at about 10%.</p>
+<div class="lab" id="lab-coint"><h4>Lab: Engle–Granger on PCE and PDI, live</h4><div class="scroll"><div class="out" id="ciOut"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="ciSvg" viewBox="0 0 400 200" role="img" aria-label="Cointegrating residuals"></svg></div></div>
+<div class="quiz" data-quiz="q7"></div>
+</div></section>
+
+<section class="band alt" id="ts8" style="--hc:var(--h9)"><div class="wrap">
+<span class="tag">Section 8</span>
+<h2>Forecasting: approaches, ARIMA and VAR</h2>
+<h3 id="ts8-app">8.1 Five approaches to economic forecasting</h3>
+<ol class="steps">
+ <li><b>Exponential smoothing</b> (Section 3): mechanical extrapolation.</li>
+ <li><b>Single-equation regression</b>: \(Y_t=\beta_0+\beta_1X_{1t}+\dots+\beta_kX_{kt}+u_t\), e.g. car demand on prices, income, advertising, interest rates, family size, commute distance. Errors grow rapidly as the horizon lengthens.</li>
+ <li><b>Simultaneous-equation models</b>: large macro systems dominant in the 1960s–70s; forecasts from reduced forms \(Y_{1t}=\pi_{10}+\pi_{11}X_{1t}+\dots+v_{1t}\). They lost appeal after the <b>Lucas critique</b>: estimated parameters depend on the policy regime in force; when policy changes, behaviour adapts and the parameters are not invariant, so the old model forecasts badly.</li>
+ <li><b>ARIMA (Box–Jenkins)</b>: "let the data speak for themselves"; Y explained only by its own past and past shocks; atheoretic.</li>
+ <li><b>VAR</b>: several variables explained by their own and each other's lags; all treated as endogenous.</li>
+</ol>
+<p>Financial series (stock prices, exchange rates) show <b>volatility clustering</b>, captured by ARCH/GARCH models.</p>
+<h3 id="ts8-arma">8.2 AR, MA, ARMA and ARIMA</h3>
+<div class="eq">\[\begin{aligned}\text{AR}(p):&\ Y_t=\delta+\alpha_1Y_{t-1}+\dots+\alpha_pY_{t-p}+u_t\\ \text{MA}(q):&\ Y_t=\mu+\beta_0u_t+\beta_1u_{t-1}+\dots+\beta_qu_{t-q}\\ \text{ARMA}(p,q):&\ Y_t=\theta+\sum_{i=1}^p\alpha_iY_{t-i}+\sum_{j=0}^q\beta_ju_{t-j}\\ \text{ARIMA}(p,d,q):&\ \text{ARMA}(p,q)\text{ applied to }\Delta^dY_t\end{aligned}\]</div>
+<p>u is white noise. An ARIMA(p, d, q) has p AR terms, is differenced d times, and has q MA terms.</p>
+<h3 id="ts8-bj">8.3 The Box–Jenkins methodology</h3>
+<ol class="steps">
+ <li><b>Identification</b>: choose d by unit root tests; choose p and q from the correlogram (ACF) and partial correlogram (PACF).</li>
+ <li><b>Estimation</b>: estimate the AR and MA parameters (often by nonlinear methods).</li>
+ <li><b>Diagnostic checking</b>: residuals must be white noise (Ljung–Box Q p-value &gt; 0.05). If not, return to step 1.</li>
+ <li><b>Forecasting</b>: ARIMA is especially good for short-term forecasts.</li>
+</ol>
+<p>The <b>ACF</b> \(\rho_k\) is the plain correlation of \(Y_t\) with \(Y_{t-k}\). The <b>PACF</b> \(\rho_{kk}\) is the correlation after removing the influence of the intermediate lags. In an AR process today depends on yesterday, which depended on the day before: an infinite chain, so the ACF decays slowly while the PACF isolates the direct links and cuts off after p. In an MA process today depends on a finite window of shocks, so the ACF cuts off after q.</p>
+<div class="scroll"><table><tr><th class="l">ACF</th><th class="l">PACF</th><th class="l">Process</th><th class="l">Action</th></tr>
+<tr><td class="l">Decays gradually</td><td class="l">Cuts off after lag p</td><td class="l">AR(p)</td><td class="l">q = 0; p = last significant PACF lag</td></tr>
+<tr><td class="l">Cuts off after lag q</td><td class="l">Decays gradually</td><td class="l">MA(q)</td><td class="l">p = 0; q = last significant ACF lag</td></tr>
+<tr><td class="l">Decays</td><td class="l">Decays</td><td class="l">ARMA(p, q)</td><td class="l">start with (1, 1); compare AIC/BIC</td></tr>
+<tr><td class="l">No significant spikes</td><td class="l">No significant spikes</td><td class="l">White noise</td><td class="l">no model needed; forecast = mean</td></tr></table></div>
+<div class="lab" id="lab-acf"><h4>Lab: theoretical ACF and PACF</h4>
+<div class="btns"><button id="acA" class="on">AR(1)</button><button id="acM">MA(1)</button><button id="acB">ARMA(1,1)</button></div>
+<div class="row"><div><label for="acPhi">φ: <span id="acPhiv"></span></label><input type="range" id="acPhi" min="-0.9" max="0.9" step="0.05" value="0.7"></div><div><label for="acTh">θ: <span id="acThv"></span></label><input type="range" id="acTh" min="-0.9" max="0.9" step="0.05" value="0.6"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="acfTSvg" viewBox="0 0 400 220" role="img" aria-label="ACF and PACF bars"></svg></div>
+<div class="out" id="acfTOut"></div></div>
+<p><b>Example: U.S. wholesale price index, 1960-I to 1990-IV</b> (log-differenced; ACF decays, PACF has spikes at 1, 2 and 4: a subset AR):</p>
+<div class="eq">\[\widehat{\Delta\ln\text{WPI}}_t=0.0108+0.4092\,\Delta\ln\text{WPI}_{t-1}+0.1673\,\Delta\ln\text{WPI}_{t-2}+0.2136\,\Delta\ln\text{WPI}_{t-4}\]</div>
+<ul>
+ <li>Drift 0.0108: WPI grew about 1.08% per quarter (p = 0.056).</li>
+ <li>Lag 1 (p = 0.000): a 1% acceleration last quarter passes 0.41% into this quarter.</li>
+ <li>Lag 2 (p = 0.058): a weaker echo.</li>
+ <li>Lag 4 (p = 0.017): a seasonal echo from one year ago.</li>
+ <li>σ = 0.0106. The Ljung–Box test on the residuals confirms white noise, so the model is used to forecast.</li>
+</ul>
+<h3 id="ts8-var">8.4 Vector autoregression (VAR)</h3>
+<p>Sims argued that the a priori endogenous/exogenous split of structural models is often arbitrary. In a VAR all variables are endogenous, each explained by its own lags and the lags of all others. "Autoregressive" because lagged Y's appear on the right; "vector" because a vector of variables is modelled.</p>
+<div class="eq">\[\begin{aligned}M1_t&=\alpha+\sum_{j=1}^k\beta_jM1_{t-j}+\sum_{j=1}^k\gamma_jR_{t-j}+u_{1t}\\ R_t&=\alpha'+\sum_{j=1}^k\theta_jM1_{t-j}+\sum_{j=1}^k\phi_jR_{t-j}+u_{2t}\end{aligned}\]</div>
+<p>(Canadian money supply M1 and interest rate R; the u's are called impulses, innovations or shocks.)</p>
+<ol class="steps">
+ <li><b>Identification</b>: choose the lag length k by the lowest AIC/SBIC across, say, 1–8 lags (too many waste df and cause collinearity; too few cause misspecification).</li>
+ <li><b>Estimation</b>: every equation has the same regressors, so OLS equation by equation is efficient. Individual t's are often insignificant (collinear lags); judge lags jointly by F or Wald tests.</li>
+ <li><b>Diagnostics</b>: residuals white noise (LM test); stability: all eigenvalues inside the unit circle, otherwise forecasts explode.</li>
+ <li><b>Forecasting and structural analysis</b>: multi-step forecasts for all variables; <b>impulse response functions</b> (how a one-unit shock to one variable ripples through the others over time); <b>forecast error variance decomposition</b> (share of each variable's future variability due to each shock).</li>
+</ol>
+<p><b>Example:</b> a three-variable VAR of quarterly growth rates of investment, income and consumption (each a log-difference), each on two lags of all three plus a constant; AIC chooses k = 2.</p>
+<div class="card concept"><b>Classifying time series models</b>Univariate (AR, MA, ARMA, ARIMA, SARIMA, GARCH); multivariate (VAR, VARMA, VECM, SVAR, BVAR); panel time series (panel ARDL, PMG, MG, DFE, PVAR, GMM); spatial/spatio-temporal (SAR, SEM, SDM, STARMA, STVAR). The classes overlap because each is based on a different criterion (number of variables, stationarity, linearity, volatility, state space, machine learning).</div>
+<div class="quiz" data-quiz="q8"></div>
+</div></section>
+
+<section class="band" id="ts9" style="--hc:var(--h1)"><div class="wrap">
+<span class="tag">Section 9</span>
+<h2>Computer exercise: forecasting through simple extrapolation and beyond, in STATA</h2>
+<pre class="card" style="font-size:14px;line-height:1.5;white-space:pre-wrap"><code>tsset qdate, quarterly
+tsline gdp                               // look at the series
+
+* Simple extrapolation: trend models
+gen t = _n
+regress gdp t                            // linear trend
+gen lgdp = ln(gdp)
+regress lgdp t                           // exponential growth
+tsappend, add(8)                         // add 8 future quarters
+replace t = _n
+predict gdp_lin                          // extrapolated linear trend
+
+* Smoothing
+tssmooth ma ma4 = gdp, window(2 1 1)    // centred-type moving average
+tssmooth exponential es = gdp            // alpha chosen to minimise SSE
+tssmooth hwinters hw = gdp, forecast(8)  // Holt (level + trend)
+tssmooth shwinters shw = frig, forecast(8) period(4)  // Holt-Winters seasonal
+
+* Seasonal adjustment with dummies
+gen q = quarter(dofq(qdate))
+regress frig ibn.q, noconstant           // quarterly means
+predict frig_sa, resid                   // deseasonalised (add mean back)
+
+* Stationarity and unit roots
+ac gdp
+pac gdp
+corrgram gdp, lags(12)                   // ACF, PACF, Ljung-Box Q
+dfuller gdp, trend regress               // DF with trend
+dfuller gdp, trend lags(4)               // ADF
+dfuller D.gdp, regress
+
+* Cointegration and ECM (Engle-Granger)
+regress pce pdi
+predict uhat, resid
+dfuller uhat, noconstant                 // compare with EG critical values
+regress D.pce D.pdi L.uhat               // error correction model
+
+* ARIMA (Box-Jenkins)
+arima D.ln_wpi, ar(1 2 4)
+predict res, resid
+wntestq res                              // Ljung-Box on residuals
+predict f, y dynamic(tq(1991q1))
+
+* VAR
+varsoc dln_inv dln_inc dln_consump       // lag selection (AIC, SBIC)
+var dln_inv dln_inc dln_consump, lags(1/2)
+varlmar                                  // residual autocorrelation
+varstable, graph                         // eigenvalues in unit circle?
+irf create order1, set(myirf) step(8)
+irf graph oirf                           // impulse responses
+irf table fevd                           // variance decomposition
+fcast compute f_, step(8)                // forecasts</code></pre>
+</div></section>

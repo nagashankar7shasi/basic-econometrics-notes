@@ -1,0 +1,178 @@
+(()=>{
+const GQY=[55, 65, 70, 80, 79, 84, 98, 95, 90, 75, 74, 110, 113, 125, 108, 115, 140, 120, 145, 130, 152, 144, 175, 180, 135, 140, 178, 191, 137, 189],GQX=[80, 100, 85, 110, 120, 115, 130, 140, 125, 90, 105, 160, 150, 165, 145, 180, 225, 200, 240, 185, 220, 210, 245, 260, 190, 205, 265, 270, 230, 250];
+const WPY=[58.5, 59.9, 61.7, 63.9, 65.3, 67.8, 69.3, 71.8, 73.7, 76.5, 77.6, 79.0, 80.5, 82.9, 84.7, 83.7, 84.5, 87.0, 88.1, 89.7, 90.0, 89.7, 89.8, 91.1, 91.2, 91.5, 92.8, 95.9, 96.3, 97.3, 95.8, 96.4, 97.4, 100.0, 99.9, 99.7, 99.1, 99.6, 101.1, 105.1],WPX=[47.2, 48.0, 49.8, 52.1, 54.1, 54.6, 58.6, 61.0, 62.3, 64.5, 64.8, 66.2, 68.8, 71.0, 73.1, 72.2, 74.8, 77.2, 78.4, 79.5, 79.7, 79.8, 81.4, 81.2, 84.0, 86.4, 88.1, 90.7, 91.3, 92.4, 93.3, 94.5, 95.9, 100.0, 100.1, 101.4, 102.2, 105.2, 107.5, 110.5];
+const QUIZ={
+qA:[
+{q:"Under high (but not perfect) multicollinearity, OLS estimators are…",o:["biased","still BLUE but with large variances","inconsistent","undefined"],a:1,e:"Gauss–Markov does not need low collinearity."},
+{q:"With X₃ = 2X₂ exactly, β̂₂ is…",o:["zero","indeterminate (0/0)","equal to β̂₃","unbiased"],a:1,e:"Only β₂ + 2β₃ can be estimated."},
+{q:"VIF when r₂₃ = 0.9 is about…",o:["1.9","5.26","10","0.19"],a:1,e:"1/(1 − 0.81) = 5.26."},
+{q:"Classic symptom of multicollinearity:",o:["low R², many significant t","high R², few significant t","d near 2","funnel-shaped residuals"],a:1,e:"Joint F significant, individual t's not."},
+{q:"Klein's rule: collinearity is troublesome if…",o:["an auxiliary R² exceeds the overall R²","VIF < 1","pairwise r < 0.5","n > k"],a:0,e:"Compare R²ⱼ with the main R²."}],
+qB:[
+{q:"Under heteroscedasticity OLS is…",o:["biased","unbiased but not efficient","BLUE","inconsistent"],a:1,e:"Unbiasedness needs only E(u) = 0."},
+{q:"The Goldfeld–Quandt statistic λ follows…",o:["t","χ²","F","normal"],a:2,e:"A ratio of two residual variances."},
+{q:"In White's test, nR² is compared with…",o:["F","χ² with df = auxiliary regressors","t","DW tables"],a:1,e:"Asymptotically chi-square."},
+{q:"If var(uᵢ) = σ²Xᵢ², the transformation is to divide by…",o:["√Xᵢ","Xᵢ","Xᵢ²","Ŷᵢ"],a:1,e:"Then var(uᵢ/Xᵢ) = σ²."},
+{q:"White robust standard errors change…",o:["the coefficients","only the standard errors (and t)","R²","the residuals"],a:1,e:"OLS β̂'s are kept."}],
+qC:[
+{q:"In u_t = ρu_{t−1} + ε_t, var(u_t) equals…",o:["σ²_ε","σ²_ε/(1 − ρ²)","ρσ²_ε","σ²_ε(1 − ρ)"],a:1,e:"Geometric sum 1 + ρ² + ρ⁴ + …"},
+{q:"d ≈ 2(1 − ρ̂). If d = 0.1229, ρ̂ ≈",o:["0.06","0.94","1.88","−0.94"],a:1,e:"1 − 0.1229/2 = 0.9386."},
+{q:"d = 1.50 with d_L = 1.44, d_U = 1.54 means…",o:["positive autocorrelation","no autocorrelation","indecisive","negative autocorrelation"],a:2,e:"d lies between d_L and d_U."},
+{q:"The DW test is invalid when…",o:["n > 30","a lagged Y is a regressor","there is an intercept","X is fixed"],a:1,e:"Use Durbin's h or BG instead."},
+{q:"With positive autocorrelation, usual OLS standard errors are typically…",o:["overstated","understated","exact","zero"],a:1,e:"So t values are inflated."}],
+qD:[
+{q:"Measurement error only in Y makes OLS…",o:["biased","unbiased with larger variance","inconsistent","biased toward zero"],a:1,e:"It just adds noise to the error."},
+{q:"Measurement error in X makes β̂…",o:["unbiased","biased toward zero and inconsistent","larger than β","efficient"],a:1,e:"Attenuation: plim β̂ = β/(1 + σ²_w/σ²_X*)."},
+{q:"A standard remedy for errors in X is…",o:["WLS","instrumental (proxy) variables","first differences","dropping the intercept"],a:1,e:"An instrument correlated with X but not with the errors."}],
+qE:[
+{q:"Without normality, OLS is…",o:["biased","still BLUE","inconsistent","undefined"],a:1,e:"Gauss–Markov needs no normality."},
+{q:"JB test uses…",o:["skewness and kurtosis","d statistic","runs","VIF"],a:0,e:"JB = n[S²/6 + (K − 3)²/24]."},
+{q:"Under normality, JB follows…",o:["F","t","χ² with 2 df","N(0,1)"],a:2,e:"Asymptotically chi-square, 2 df."}]};
+
+const FLASH=[
+[R`Define multicollinearity.`,R`A perfect or near-perfect linear relationship among the explanatory variables of a regression.`,"A.1"],
+[R`Perfect vs imperfect multicollinearity.`,R`Perfect: \(\lambda_2\X_2+\dots+\lambda_k\X_k=0\) exactly. Imperfect: the relation holds with a small random term added.`,"A.1"],
+[R`Three causes of multicollinearity.`,R`Limited-range data collection, constraints in the population, polynomial terms, overdetermined models, common time trends.`,"A.2"],
+[R`Why are coefficients indeterminate under perfect collinearity?`,R`If \(\X_3=\lambda\X_2\), \(\bh2=0/0\); only \(\b2+\lambda\b3\) is estimable.`,"A.3"],
+[R`Define VIF and TOL.`,R`\(\text{VIF}_j=1/(1-R_j^2)\), \(\text{TOL}_j=1-R_j^2=1/\text{VIF}_j\), where \(R_j^2\) is from regressing \(\X_j\) on the other X's.`,"A.3"],
+[R`Is OLS BLUE under high multicollinearity?`,R`Yes. Collinearity inflates the variances but does not violate any Gauss–Markov assumption.`,"A.3"],
+[R`State Klein's rule of thumb.`,R`Multicollinearity is troublesome if an auxiliary \(R_j^2\) exceeds the overall \(R^2\).`,"A.5"],
+[R`What is the condition index?`,R`\(CI=\sqrt{\lambda_{max}/\lambda_{min}}\) of X′X. CI 10–30 moderate-to-strong, above 30 severe.`,"A.5"],
+[R`Two remedies for multicollinearity.`,R`A priori information, pooling cross-section and time series, dropping a variable (risking specification bias), first differences or ratios, more data.`,"A.6"],
+[R`Define heteroscedasticity.`,R`Unequal error variances: \(\E(\u_i^2)=\sig_i^2\), varying with i.`,"B.1"],
+[R`Three causes of heteroscedasticity.`,R`Error-learning, growth in discretionary income, better data collection, outliers, specification error, skewed regressors.`,"B.2"],
+[R`OLS variance of β̂₂ under heteroscedasticity.`,R`\(\var(\bh2)=\sum\x_i^2\sig_i^2/(\sum\x_i^2)^2\).`,"B.3"],
+[R`What is WLS?`,R`OLS on variables divided by \(\sig_i\); minimises \(\sum w_i\uh_i^2\), \(w_i=1/\sig_i^2\). It is BLUE under heteroscedasticity.`,"B.4"],
+[R`Park test.`,R`Regress \(\ln\uh_i^2\) on \(\ln\X_i\); a significant slope indicates heteroscedasticity.`,"B.5"],
+[R`Glejser test.`,R`Regress \(|\uh_i|\) on functions of X (X, √X, 1/X); a significant coefficient indicates heteroscedasticity.`,"B.5"],
+[R`Goldfeld–Quandt statistic.`,R`\(\lambda=\dfrac{RSS_2/df}{RSS_1/df}\sim F\) after ordering by X and omitting c central observations.`,"B.5"],
+[R`White's test statistic.`,R`\(nR^2\) from regressing \(\uh^2\) on X's, their squares and cross products; \(\sim\chi^2\) with df = number of auxiliary regressors.`,"B.5"],
+[R`White's robust variance (two-variable).`,R`\(\sum\x_i^2\uh_i^2/(\sum\x_i^2)^2\).`,"B.6"],
+[R`Transformation when var(uᵢ) = σ²Xᵢ.`,R`Divide through by \(\sqrt{\X_i}\).`,"B.6"],
+[R`Define autocorrelation.`,R`Correlation between error terms ordered in time or space: \(\E(\u_i\u_j)\ne0,\ i\ne j\).`,"C.1"],
+[R`AR(1) scheme.`,R`\(\u_t=\rho\u_{t-1}+\varepsilon_t\), |ρ| < 1, ε white noise.`,"C.1"],
+[R`Three causes of autocorrelation.`,R`Inertia, omitted variables, wrong functional form, cobweb phenomenon, lags, data manipulation, transformation, nonstationarity.`,"C.2"],
+[R`Consequences of autocorrelation for OLS.`,R`Still unbiased; not efficient; usual se's typically understated; t and F invalid; R² overstated.`,"C.3"],
+[R`Durbin–Watson d formula.`,R`\(d=\sum_{t=2}^n(\uh_t-\uh_{t-1})^2/\sum\uh_t^2\approx2(1-\hat\rho)\).`,"C.5"],
+[R`Range and meaning of d.`,R`0 to 4; d ≈ 2 no autocorrelation, near 0 positive, near 4 negative.`,"C.5"],
+[R`Assumptions of the DW test.`,R`Intercept present; X nonstochastic; AR(1) errors; normal errors; no lagged Y regressor; no missing data.`,"C.5"],
+[R`Runs test.`,R`Counts runs of same-sign residuals; compare R with \(\E(R)\pm1.96\sigma_R\). Too few runs: positive autocorrelation.`,"C.5"],
+[R`Breusch–Godfrey test.`,R`Regress \(\uh_t\) on X and p lagged residuals; \((n-p)R^2\sim\chi^2_p\).`,"C.5"],
+[R`Generalized difference equation.`,R`\(\Y_t-\rho\Y_{t-1}=\b1(1-\rho)+\b2(\X_t-\rho\X_{t-1})+\varepsilon_t\).`,"C.6"],
+[R`Prais–Winsten transformation.`,R`Keeps the first observation as \(\Y_1\sqrt{1-\rho^2},\ \X_1\sqrt{1-\rho^2}\).`,"C.6"],
+[R`Estimating ρ from d.`,R`\(\hat\rho\approx1-d/2\).`,"C.6"],
+[R`What are Newey–West (HAC) standard errors?`,R`OLS standard errors corrected for both heteroscedasticity and autocorrelation; valid in large samples.`,"C.6"],
+[R`Errors in Y: consequence.`,R`OLS unbiased and consistent, but variances larger: \((\sigma_u^2+\sigma_\varepsilon^2)/\sum\x^2\).`,"D.2"],
+[R`Errors in X: consequence.`,R`X correlated with the composite error; OLS biased and inconsistent, toward zero: \(\operatorname{plim}\hat\beta=\beta/(1+\sigma_w^2/\sigma_{X^*}^2)\).`,"D.3"],
+[R`Remedy for errors in X.`,R`Instrumental or proxy variables, correlated with X but not with the errors; measure accurately.`,"D.5"],
+[R`Jarque–Bera statistic.`,R`\(JB=n[S^2/6+(K-3)^2/24]\sim\chi^2_2\) under normality.`,"E.2"],
+[R`Consequence of non-normal errors.`,R`OLS still BLUE; small-sample t and F not exact; valid asymptotically.`,"E.1"]];
+
+const FIVE=[
+[R`Explain the nature and causes of multicollinearity.`,R`<ol><li>Linear relationship among regressors: perfect \(\sum\lambda_j\X_j=0\) or near-perfect (plus a random term).</li><li>A question of degree; a sample phenomenon; linear relations only.</li><li>Causes: data collected over a limited range; constraints in the population (income and house size); polynomial terms; more regressors than observations; common trends in time series.</li></ol>`],
+[R`What are the consequences of multicollinearity?`,R`<ol><li>Perfect: coefficients indeterminate, variances infinite.</li><li>High: OLS still BLUE.</li><li>Large variances: \(\var(\bh2)=\frac{\sig^2}{\sum\x_2^2}\text{VIF}\).</li><li>Wide CIs, insignificant t's, high R² with few significant t's.</li><li>Estimates sensitive to small data changes; wrong signs. Example: income–wealth regression, R² = 0.9635 but t = 1.14 and −0.53.</li></ol>`],
+[R`How is multicollinearity detected?`,R`<ol><li>High R² but few significant t's.</li><li>Pairwise correlations above 0.8 (sufficient, not necessary).</li><li>Auxiliary regressions with F test; Klein's rule (\(R_j^2\gt R^2\)).</li><li>Condition number and index (k > 1000 or CI > 30 severe).</li><li>VIF > 10, TOL near 0.</li></ol>`],
+[R`Discuss remedies for multicollinearity.`,R`<ol><li>Do nothing if prediction is the aim.</li><li>A priori restrictions (e.g. \(\b3=0.1\b2\)).</li><li>Pool cross-section and time-series data.</li><li>Drop a variable, but beware specification bias.</li><li>Transform: first differences, ratios; get more data; centre polynomial terms; PCA or ridge.</li></ol>`],
+[R`Show that OLS is unbiased but not efficient under heteroscedasticity.`,R`<ol><li>\(\bh2=\b2+\sum k_i\u_i\Rightarrow\E(\bh2)=\b2\): unbiased.</li><li>\(\var(\bh2)=\sum k_i^2\sig_i^2=\sum\x_i^2\sig_i^2/(\sum\x_i^2)^2\).</li><li>The usual formula \(\sig^2/\sum\x^2\) is wrong, so t and F mislead.</li><li>GLS/WLS (divide by \(\sig_i\)) has a smaller variance, so OLS is not best.</li></ol>`],
+[R`Explain the Goldfeld–Quandt test with an example.`,R`<ol><li>Assume \(\sig_i^2\) rises with one X.</li><li>Order by X, omit c central observations, split into two groups.</li><li>Fit each; \(\lambda=(RSS_2/df)/(RSS_1/df)\sim F\).</li><li>Example (30 families, c = 4): λ = (1536.8/11)/(377.17/11) = 4.07 > F₀.₀₅(11,11) = 2.82 → heteroscedastic at 5%.</li><li>Weakness: needs an ordering variable; power depends on c.</li></ol>`],
+[R`Explain White's general heteroscedasticity test.`,R`<ol><li>Fit OLS, obtain \(\uh_i^2\).</li><li>Regress \(\uh_i^2\) on X's, their squares and cross products.</li><li>\(nR^2\sim\chi^2_{df}\), df = number of auxiliary regressors.</li><li>No normality needed and no ordering variable; also a specification test.</li><li>Example: 41(0.1148) = 4.7068 < χ²₀.₀₅(5) = 11.07 → no heteroscedasticity.</li></ol>`],
+[R`Remedial measures for heteroscedasticity.`,R`<ol><li>σᵢ² known: WLS.</li><li>Unknown: White robust standard errors.</li><li>\(\sig_i^2\propto\X_i^2\): divide by \(\X_i\).</li><li>\(\sig_i^2\propto\X_i\): divide by \(\sqrt{\X_i}\).</li><li>\(\propto[\E(\Y)]^2\): divide by \(\Yh_i\); or take logs.</li></ol>`],
+[R`Derive the properties of the AR(1) error.`,R`<ol><li>\(\u_t=\rho\u_{t-1}+\varepsilon_t\) → \(\u_t=\sum_{s\ge0}\rho^s\varepsilon_{t-s}\).</li><li>\(\E(\u_t)=0\).</li><li>\(\var(\u_t)=\sigma_\varepsilon^2/(1-\rho^2)\).</li><li>\(\cov(\u_t,\u_{t-s})=\rho^s\sigma_\varepsilon^2/(1-\rho^2)\).</li><li>Correlation \(\rho^s\): memory decays geometrically if |ρ| < 1.</li></ol>`],
+[R`Explain the Durbin–Watson test.`,R`<ol><li>\(d=\sum(\uh_t-\uh_{t-1})^2/\sum\uh_t^2\approx2(1-\hat\rho)\), 0 ≤ d ≤ 4.</li><li>Assumptions: intercept, fixed X, AR(1), normal errors, no lagged Y.</li><li>d < d_L: positive autocorrelation; d_L ≤ d ≤ d_U: no decision; d_U < d < 4 − d_U: none.</li><li>Example: d = 0.1229 < d_L = 1.44 → positive autocorrelation.</li><li>Limits: indecisive zone; AR(1) only; invalid with a lagged Y.</li></ol>`],
+[R`Compare the runs test and the BG test.`,R`<ol><li>Runs: nonparametric, uses signs; \(\E(R)=2N_1N_2/N+1\).</li><li>Example: R = 3 outside (14.85, 27.05) → autocorrelation.</li><li>BG: regress \(\uh_t\) on X and p lagged \(\uh\); \((n-p)R^2\sim\chi^2_p\).</li><li>BG allows lagged Y and higher-order AR/MA; example 30.328 with 6 df.</li><li>BG drawback: lag length must be chosen.</li></ol>`],
+[R`Errors of measurement in Y versus in X.`,R`<ol><li>In Y: \(\Y=\Y^*+\varepsilon\); composite error u + ε; OLS unbiased, variance larger.</li><li>In X: \(\X=\X^*+w\); \(\cov(z,\X)=-\beta\sigma_w^2\ne0\).</li><li>OLS biased and inconsistent: \(\operatorname{plim}\hat\beta=\beta/(1+\sigma_w^2/\sigma_{X^*}^2)\), toward zero.</li><li>Remedy: instrumental variables; accurate measurement.</li><li>Example: Y-error only leaves 0.6000 unchanged; se 0.0584 → 0.0681.</li></ol>`]];
+
+const TEN=[
+[R`Multicollinearity: nature, causes, consequences, detection and remedies.`,R`<p><b>Definition.</b> An exact or near-exact linear relation among regressors.</p><p><b>Model.</b> \(\Y=\b1+\b2\X_2+\b3\X_3+\u\).</p><p><b>Derivation.</b> If \(\X_3=\lambda\X_2\): \(\bh2=\frac{(\sum\y\x_2)\lambda^2\sum\x_2^2-\lambda\sum\y\x_2\,\lambda\sum\x_2^2}{\lambda^2(\sum\x_2^2)^2-\lambda^2(\sum\x_2^2)^2}=\frac00\). For high collinearity \(\var(\bh2)=\frac{\sig^2}{\sum\x_2^2(1-r_{23}^2)}=\frac{\sig^2}{\sum\x_2^2}\text{VIF}\).</p><p><b>Assumptions.</b> All CLRM assumptions still hold for high collinearity, so OLS stays BLUE.</p><p><b>Interpretation.</b> Causes: limited sampling, population constraints, polynomials, overdetermination, trends. Consequences: large variances, wide CIs, insignificant t's, high R², sensitivity, wrong signs. Detection: high R² few t's, pairwise r, auxiliary regressions and Klein's rule, condition index, VIF > 10. Remedies: a priori information, pooling, dropping variables, differences or ratios, more data, PCA or ridge.</p><p><b>Numerical illustration.</b> \(\Yh=24.7747+0.9415\X_2-0.0424\X_3\); t = 1.14, −0.53; R² = 0.9635; F = 92.40; auxiliary R² = 0.9979 → VIF ≈ 476; Klein: 0.9979 > 0.9635.</p><p><b>Limitations.</b> No unique test; dropping variables causes specification bias; differencing may induce autocorrelation; it is ultimately a data problem.</p>`],
+[R`Heteroscedasticity: nature, consequences, detection and remedies.`,R`<p><b>Definition.</b> \(\E(\u_i^2)=\sig_i^2\), not constant.</p><p><b>Model.</b> \(\Y_i=\b1+\b2\X_i+\u_i\).</p><p><b>Derivation.</b> \(\bh2=\b2+\sum k\u\) → unbiased; \(\var(\bh2)=\sum\x^2\sig_i^2/(\sum\x^2)^2\ne\sig^2/\sum\x^2\). GLS: divide by \(\sig_i\) → \(\var(\u_i/\sig_i)=1\) → BLUE (WLS with \(w_i=1/\sig_i^2\)).</p><p><b>Assumptions.</b> Other CLRM assumptions hold; heteroscedasticity alone.</p><p><b>Interpretation.</b> OLS inefficient; usual se's biased; t and F unreliable. Detection: residual plots, Park, Glejser, Spearman, Goldfeld–Quandt, BPG, White. Remedies: WLS; White robust se; transformations (÷X, ÷√X, ÷Ŷ, logs).</p><p><b>Numerical illustration.</b> 30 families: GQ λ = 4.07 > 2.82; BPG Θ = 5.214 > 3.84 → heteroscedastic at 5%. School spending: White se 830.0 vs OLS 519.1 for income², t falls from 3.06 to 1.91.</p><p><b>Limitations.</b> σᵢ² rarely known; transformations rest on guesses; tests mostly large-sample; correct only when severe (largest variance over about 10 times the smallest).</p>`],
+[R`Autocorrelation: nature, causes, consequences and detection.`,R`<p><b>Definition.</b> \(\E(\u_t\u_s)\ne0\) for t ≠ s.</p><p><b>Model.</b> \(\Y_t=\b1+\b2\X_t+\u_t\), \(\u_t=\rho\u_{t-1}+\varepsilon_t\).</p><p><b>Derivation.</b> \(\var(\u_t)=\sigma_\varepsilon^2/(1-\rho^2)\), \(\text{corr}(\u_t,\u_{t-s})=\rho^s\). \(\var(\bh2)_{AR1}=\frac{\sig^2}{\sum\x^2}[1+2\rho\frac{\sum\x_t\x_{t-1}}{\sum\x^2}+\dots]\). \(d\approx2(1-\hat\rho)\).</p><p><b>Assumptions.</b> Other CLRM assumptions hold; DW needs intercept, fixed X, AR(1), no lagged Y.</p><p><b>Interpretation.</b> Causes: inertia, omitted variables, wrong form, cobweb, lags, data manipulation, nonstationarity. OLS unbiased but inefficient; se's understated; t, F invalid. Detection: graphs, runs test, DW, BG.</p><p><b>Numerical illustration.</b> Wages on productivity: d = 0.1229 < d_L = 1.44; runs R = 3 outside (14.85, 27.05); BG (n − p)R² = 30.328 with 6 df → strong positive autocorrelation.</p><p><b>Limitations.</b> DW indecisive zone and AR(1) only; runs test needs N₁, N₂ > 10; BG needs a chosen lag; apparent autocorrelation may be misspecification.</p>`],
+[R`Remedial measures for autocorrelation, including the GLS (generalized difference) procedure.`,R`<p><b>Definition.</b> Remedies restore efficient estimation or valid inference under serially correlated errors.</p><p><b>Model.</b> \(\Y_t=\b1+\b2\X_t+\u_t\), AR(1).</p><p><b>Derivation.</b> Lag once and multiply by ρ, subtract: \(\Y_t-\rho\Y_{t-1}=\b1(1-\rho)+\b2(\X_t-\rho\X_{t-1})+\varepsilon_t\). ε is white noise, so OLS on this is GLS/BLUE. Prais–Winsten keeps observation 1 as \(\sqrt{1-\rho^2}\Y_1\). ρ = 1 → first differences with no intercept.</p><p><b>Assumptions.</b> AR(1) correctly describes the errors; ρ known or consistently estimated.</p><p><b>Interpretation.</b> Check misspecification first. Estimate ρ: from d (1 − d/2), from residuals, iteratively (Cochrane–Orcutt). These are FGLS, valid in large samples. Or keep OLS and use Newey–West HAC se.</p><p><b>Numerical illustration.</b> ρ̂ ≈ 1 − 0.1229/2 = 0.9386; residual regression 0.9142; Cochrane–Orcutt 0.8919 → \(\Yh^*=45.105+0.5503\X^*\); first differences \(0.7199\Delta\X\), d = 1.51; HAC se for the slope 0.0512 vs OLS 0.0241.</p><p><b>Limitations.</b> FGLS small-sample properties unknown; dropping observation 1 matters in small samples; HAC needs large n; differencing loses the intercept and level information.</p>`],
+[R`Errors in variables and non-normal errors: consequences and remedies.`,R`<p><b>Definition.</b> Variables observed with measurement error; or errors not normally distributed.</p><p><b>Model.</b> \(\Y^*=\alpha+\beta\X^*+\u\), \(\Y=\Y^*+\varepsilon\), \(\X=\X^*+w\).</p><p><b>Derivation.</b> Error in Y: \(\Y=\alpha+\beta\X+(\u+\varepsilon)\), unbiased, \(\var=(\sigma_u^2+\sigma_\varepsilon^2)/\sum\x^2\). Error in X: \(\Y=\alpha+\beta\X+(\u-\beta w)\), \(\cov(\X,z)=-\beta\sigma_w^2\), \(\operatorname{plim}\hat\beta=\beta/(1+\sigma_w^2/\sigma_{X^*}^2)\). Non-normal: \(\bh2=\b2+\sum k\u\) still BLUE; normality only for exact small-sample tests; JB = n[S²/6 + (K − 3)²/24] ~ χ²₂.</p><p><b>Assumptions.</b> Measurement errors mean zero, uncorrelated with each other and the true values.</p><p><b>Interpretation.</b> Errors in Y cost precision; errors in X cost consistency (attenuation). Non-normality matters only for small-sample inference.</p><p><b>Numerical illustration.</b> True 25 + 0.6X*, se 0.0584; with Y error se 0.0681, same slope; with X error slope 0.583. JB for consumption residuals 0.7769 (p ≈ 0.68): normality not rejected.</p><p><b>Limitations.</b> Good instruments are hard to find; σ²_w unobservable; JB is a large-sample test.</p>`]];
+
+const NUMS=[
+[R`An auxiliary regression of wealth on income gives R² = 0.9979, while the main regression has R² = 0.9635. Find VIF and TOL, and apply Klein's rule.`,R`<ol><li>VIF = 1/(1 − 0.9979) = 1/0.0021 ≈ 476.2.</li><li>TOL = 0.0021.</li><li>VIF ≫ 10 → severe collinearity.</li><li>Klein: 0.9979 > 0.9635 → troublesome.</li></ol>`],
+[R`Consumption–income–wealth: ESS = 8565.5541 (df 2), RSS = 324.4459 (df 7). Test \(\b2=\b3=0\); also compute F from R² = 0.9635.`,R`<ol><li>MS: 4282.777 and 46.3494.</li><li>F = 4282.777/46.3494 = 92.40.</li><li>From R²: (0.9635/2)/(0.0365/7) = 0.48175/0.005214 = 92.4.</li><li>F₀.₀₅(2,7) = 4.74 → reject; jointly significant despite insignificant t's.</li></ol>`],
+[R`Test the auxiliary regression (n = 10, k = 3 in the main model, \(R_j^2=0.9979\)) for collinearity using \(F_j\).`,R`<ol><li>\(F_j=\frac{R_j^2/(k-2)}{(1-R_j^2)/(n-k+1)}=\frac{0.9979/1}{0.0021/8}\).</li><li>= 0.9979/0.0002625 = 3801.5.</li><li>F₀.₀₅(1,8) = 5.32 → wealth is collinear with income.</li></ol>`],
+[R`How many times larger is var(β̂₂) when r₂₃ = 0.95 than when r₂₃ = 0? And the se?`,R`<ol><li>VIF = 1/(1 − 0.9025) = 10.26.</li><li>The variance is 10.26 times larger.</li><li>The se is √10.26 = 3.20 times larger.</li></ol>`],
+[R`Goldfeld–Quandt: RSS₁ = 377.17, RSS₂ = 1536.8, each with 13 observations and 2 parameters. Test at 5% (F₀.₀₅(11,11) = 2.82) and 1% (4.46).`,R`<ol><li>df = 13 − 2 = 11.</li><li>λ = (1536.8/11)/(377.17/11) = 139.71/34.29 = 4.07.</li><li>4.07 > 2.82 → reject homoscedasticity at 5%.</li><li>4.07 < 4.46 → not rejected at 1%.</li></ol>`],
+[R`BPG: RSS = 2361.153 with n = 30; regression of \(p_i\) on X gives ESS = 10.4280. Compute Θ and decide.`,R`<ol><li>\(\tilde\sigma^2=2361.153/30=78.7051\).</li><li>Θ = ESS/2 = 5.2140.</li><li>df = 1: χ²₀.₀₅ = 3.8414, χ²₀.₀₁ = 6.6349.</li><li>Heteroscedastic at 5%, not at 1%.</li></ol>`],
+[R`White's test: n = 41, auxiliary R² = 0.1148 with 5 regressors. Decide at 5% (χ²₀.₀₅(5) = 11.0705).`,R`<ol><li>nR² = 41 × 0.1148 = 4.7068.</li><li>4.7068 < 11.0705.</li><li>Do not reject homoscedasticity.</li></ol>`],
+[R`Robust vs OLS: Income² coefficient 1587.04, OLS se 519.1, White se 830.0, n = 51, k = 3. Test significance at 5% (t₀.₀₂₅,₄₈ ≈ 2.011).`,R`<ol><li>OLS t = 1587.04/519.1 = 3.06 → significant.</li><li>White t = 1587.04/830.0 = 1.91 → not significant.</li><li>The heteroscedasticity correction changes the conclusion.</li></ol>`],
+[R`Runs test: N₁ = 19, N₂ = 21, R = 3. Test randomness at 95%.`,R`<ol><li>N = 40; \(\E(R)=2(19)(21)/40+1=19.95+1=20.95\).</li><li>\(\sigma_R^2=\frac{2(19)(21)[2(19)(21)-40]}{40^2(39)}=\frac{798\times758}{62400}=9.6936\); σ_R = 3.1134.</li><li>95% interval: 20.95 ± 1.96(3.1134) = 20.95 ± 6.10 → (14.85, 27.05).</li><li>R = 3 lies outside → reject randomness: too few runs, positive autocorrelation.</li></ol>`],
+[R`DW: d = 0.1229, n = 40, one regressor, d_L = 1.44, d_U = 1.54. Decide, and estimate ρ.`,R`<ol><li>d < d_L → positive first-order autocorrelation.</li><li>ρ̂ ≈ 1 − d/2 = 1 − 0.06145 = 0.9386.</li></ol>`],
+[R`Using ρ̂ = 0.9386, transform the 1960 observation of the wages data (Y₁₉₅₉ = 58.5, Y₁₉₆₀ = 59.9, X₁₉₅₉ = 47.2, X₁₉₆₀ = 48.0); also the Prais–Winsten first observation.`,R`<ol><li>Y* = 59.9 − 0.9386(58.5) = 59.9 − 54.908 = 4.992.</li><li>X* = 48.0 − 0.9386(47.2) = 48.0 − 44.302 = 3.698.</li><li>√(1 − 0.9386²) = √0.11903 = 0.3450.</li><li>Prais–Winsten 1959: Y* = 0.3450 × 58.5 = 20.18; X* = 0.3450 × 47.2 = 16.28.</li></ol>`],
+[R`BG test: AR(6) auxiliary regression with n − p = 34, R² = 0.8920. Decide (χ²₀.₀₁(6) = 16.81).`,R`<ol><li>(n − p)R² = 34 × 0.8920 = 30.328.</li><li>30.328 > 16.81 → reject no autocorrelation.</li></ol>`],
+[R`Errors in X: σ²_w = 36, σ²_X* = 3667, true β = 0.6. Find the probability limit of OLS; repeat with σ²_w = 3667.`,R`<ol><li>Factor = 1/(1 + 36/3667) = 1/1.00982 = 0.9903.</li><li>plim β̂ = 0.6 × 0.9903 = 0.594.</li><li>If σ²_w = σ²_X*: factor = 1/2, plim β̂ = 0.30, half the true effect.</li></ol>`],
+[R`JB: residuals with n = 55, S = 0.1, K = 3.2 (illustrative values). Compute JB and decide (χ²₀.₀₅(2) = 5.99).`,R`<ol><li>S²/6 = 0.01/6 = 0.001667.</li><li>(K − 3)²/24 = 0.04/24 = 0.001667.</li><li>JB = 55 × 0.003333 = 0.183.</li><li>0.183 < 5.99 → do not reject normality.</li></ol>`]];
+
+const CHECK=[
+["Overview",[["v0","What breaks under each violation"]]],
+["A · Multicollinearity",[["mc-nat","Nature: perfect and imperfect"],["mc-cause","Causes"],["mc-cons","Consequences; indeterminacy proof; VIF"],["mc-ex","Income–wealth example"],["mc-det","Detection: rules, auxiliary regressions, Klein, CI, VIF"],["mc-rem","Remedies"]]],
+["B · Heteroscedasticity",[["ht-nat","Nature"],["ht-cause","Causes"],["ht-cons","Consequences and variance formula"],["ht-gls","GLS / WLS"],["ht-det","Park, Glejser, Spearman"],["ht-gq","Goldfeld–Quandt"],["ht-bpg","Breusch–Pagan–Godfrey"],["ht-white","White's test"],["ht-rem","Remedies: WLS, robust se, transformations"]]],
+["C · Autocorrelation",[["ac-nat","Nature and AR(1) properties"],["ac-cause","Causes"],["ac-cons","Consequences"],["ac-ex","Wages–productivity example"],["ac-det","Graphs and runs test"],["ac-dw","Durbin–Watson"],["ac-bg","Breusch–Godfrey"],["ac-rem","Remedies: GLS, first differences, ρ estimation, FGLS, Newey–West"]]],
+["D · Errors in variables",[["ev-nat","Nature"],["ev-y","Errors in Y"],["ev-x","Errors in X; attenuation"],["ev-ex","Worked example"],["ev-rem","Remedies"]]],
+["E · Non-normal errors",[["nn-nat","Nature and consequences"],["nn-det","Detection: JB"],["nn-rem","Remedies"]]],
+["F · Computer exercise",[["lab","STATA workflow with robust standard errors"]]]];
+const MCY=[70,65,90,95,110,115,120,140,155,150],MCX2=[80,100,120,140,160,180,200,220,240,260],MCX3=[810,1009,1273,1425,1633,1876,2052,2201,2435,2686];
+const EV={Ys:[75.4666,74.9801,102.8242,125.7651,106.5035,131.4318,149.3693,143.8628,177.5218,182.2748],Xs:[80,100,120,140,160,180,200,220,240,260],Y:[67.6011,75.4438,109.6956,129.4159,104.2388,125.8319,153.9926,152.9208,176.3344,174.5252],X:[80.094,91.5721,112.1406,145.5969,168.5579,171.4793,203.5366,222.8533,232.9879,261.1813]};
+const chi2cdf=(x,k)=>{if(x<=0)return 0;/* regularized lower gamma */const a=k/2,z=x/2;let s=1/a,t=1/a;for(let n=1;n<300;n++){t*=z/(a+n);s+=t;if(t<1e-15*s)break}return Math.min(1,Math.exp(-z+a*Math.log(z)-lgamma(a))*s)};
+UNITS.u2={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){
+/* tables */
+$("mcTab").innerHTML="<tr><th>Y</th><th>X₂ income</th><th>X₃ wealth</th></tr>"+MCY.map((y,i)=>`<tr><td>${y}</td><td>${MCX2[i]}</td><td>${MCX3[i]}</td></tr>`).join("");
+$("evTab").innerHTML="<tr><th>Y*</th><th>X*</th><th>Y</th><th>X</th></tr>"+EV.Ys.map((y,i)=>`<tr><td>${y}</td><td>${EV.Xs[i]}</td><td>${EV.Y[i]}</td><td>${EV.X[i]}</td></tr>`).join("");
+/* MC lab */
+{function run(){const I=$("mcI").checked,W=$("mcW").checked;if(!I&&!W){$("mcOut").textContent="Pick at least one regressor.";return}
+const rows=MCY.map((_,i)=>[1].concat(I?[MCX2[i]]:[],W?[MCX3[i]]:[]));const o=ols(rows,MCY);const nm=["Intercept"].concat(I?["Income X₂"]:[],W?["Wealth X₃"]:[]);
+let h="<table><tr><th class='l'>Variable</th><th>β̂</th><th>se</th><th>t</th></tr>"+nm.map((n,i)=>`<tr><td class='l'>${n}</td><td>${o.beta[i].toFixed(4)}</td><td>${o.se[i].toFixed(4)}</td><td>${o.t[i].toFixed(3)}</td></tr>`).join("")+"</table>";
+h+=`R² = <b>${fx(o.R2)}</b> · F = ${fx(o.F,2)} · t crit 5% (df ${o.n-o.k}) = ${fx(tinv(0.975,o.n-o.k),3)}`;
+if(I&&W){const a=ols(MCX2.map(x=>[1,x]),MCX3);h+=`<br>Auxiliary: X₃ = ${a.beta[0].toFixed(4)} + ${a.beta[1].toFixed(4)}X₂, R²ⱼ = <b>${fx(a.R2)}</b> → VIF = <b>${fx(1/(1-a.R2),1)}</b>. Klein: R²ⱼ ${a.R2>o.R2?">":"<"} R² → ${a.R2>o.R2?"troublesome":"tolerable"}.<br><b>High R², yet neither slope is significant, and wealth has the wrong sign.</b>`}else h+="<br><b>Alone, the regressor is highly significant.</b>";$("mcOut").innerHTML=h}
+["mcI","mcW"].forEach(i=>$(i).addEventListener("input",run));run()}
+/* hetero scatter */
+{const svg=$("htSvg");const f=frame(svg,[70,280],[40,200],{xt:[100,150,200,250],yt:[50,100,150,200],xl:"Income X",yl:"Consumption Y"});const o=ols(GQX.map(x=>[1,x]),GQY);
+el("path",{d:`M${f.sx(75)},${f.sy(o.beta[0]+o.beta[1]*75-6)}L${f.sx(275)},${f.sy(o.beta[0]+o.beta[1]*275-28)}L${f.sx(275)},${f.sy(o.beta[0]+o.beta[1]*275+28)}L${f.sx(75)},${f.sy(o.beta[0]+o.beta[1]*75+6)}Z`,fill:"color-mix(in srgb,#ef7d00 15%,transparent)"},svg);
+el("line",{x1:f.sx(75),y1:f.sy(o.beta[0]+o.beta[1]*75),x2:f.sx(275),y2:f.sy(o.beta[0]+o.beta[1]*275),stroke:"#1f9d55","stroke-width":3},svg);GQX.forEach((x,i)=>el("circle",{cx:f.sx(x),cy:f.sy(GQY[i]),r:4.5,fill:"#2f7de1"},svg))}
+/* hetero tests lab */
+{function run(){const c=+$("gqC").value;$("gqCv").textContent=c;const n=30,idx=GQX.map((x,i)=>i).sort((a,b)=>GQX[a]-GQX[b]||a-b),m=(n-c)/2;
+const g1=idx.slice(0,m),g2=idx.slice(n-m),fit=g=>ols(g.map(i=>[1,GQX[i]]),g.map(i=>GQY[i]));const a=fit(g1),b=fit(g2),df=m-2,lam=(b.rss/df)/(a.rss/df),cr=finv(0.95,df,df),p=1-fcdf(lam,df,df);
+const o=ols(GQX.map(x=>[1,x]),GQY);const e=GQY.map((y,i)=>y-o.beta[0]-o.beta[1]*GQX[i]);const s2=e.reduce((s,v)=>s+v*v,0)/n;const pp=e.map(v=>v*v/s2);const bp=ols(GQX.map(x=>[1,x]),pp);const ess=bp.tss-bp.rss,theta=ess/2;
+const w=ols(GQX.map(x=>[1,x,x*x]),e.map(v=>v*v)),nR2=n*w.R2;
+const X=GQX,xm=X.reduce((s,v)=>s+v,0)/n,sxx=X.reduce((s,v)=>s+(v-xm)**2,0),rob=Math.sqrt(X.reduce((s,v,i)=>s+(v-xm)**2*e[i]**2,0)/sxx**2);
+$("htOut").innerHTML=`<b>Goldfeld–Quandt</b> (two groups of ${m}): RSS₁ = ${fx(a.rss,2)}, RSS₂ = ${fx(b.rss,2)}, df = ${df} → λ = <b>${fx(lam,3)}</b>; 5% critical F = ${fx(cr,3)}, p = ${fx(p,4)} → ${lam>cr?"heteroscedastic":"no evidence"}<br>
+<b>BPG</b>: σ̃² = ${fx(s2,4)}, ESS = ${fx(ess,4)} → Θ = <b>${fx(theta,4)}</b> (χ²₁ 5% = 3.841, p = ${fx(1-chi2cdf(theta,1),4)})<br>
+<b>White</b> (û² on X, X²): R² = ${fx(w.R2,4)} → nR² = <b>${fx(nR2,3)}</b> (χ²₂ 5% = 5.991, p = ${fx(1-chi2cdf(nR2,2),4)})<br>
+<b>Slope</b> ${fx(o.beta[1])}: OLS se = ${fx(o.se[1])}, White robust se = ${fx(rob)}`}
+$("gqC").addEventListener("input",run);run()}
+/* AC residual patterns */
+{const svg=$("acSvg");let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};const norm=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};const eps=Array.from({length:60},norm);
+function draw(r){const u=[eps[0]];for(let t=1;t<60;t++)u.push(r*u[t-1]+eps[t]);const mx=Math.max(...u.map(Math.abs))*1.1;const f=frame(svg,[0,60],[-mx,mx],{L:14,B:22,xl:"time"});
+el("line",{x1:f.sx(0),y1:f.sy(0),x2:f.sx(60),y2:f.sy(0),stroke:"var(--mute)"},svg);let d="";u.forEach((v,t)=>{d+=(t?"L":"M")+f.sx(t)+","+f.sy(v)});el("path",{d,fill:"none",stroke:"#e0453a","stroke-width":2},svg);
+u.forEach((v,t)=>el("circle",{cx:f.sx(t),cy:f.sy(v),r:2.5,fill:v>0?"#2f7de1":"#e0453a"},svg));let num=0,den=0;u.forEach((v,t)=>{den+=v*v;if(t)num+=(v-u[t-1])**2});txt(svg,f.W-16,f.T+12,`ρ = ${r}, d = ${(num/den).toFixed(2)}`,{"text-anchor":"end","font-weight":800})}
+[["acP",0.85],["acZ",0],["acN",-0.85]].forEach(([id,r])=>$(id).addEventListener("click",()=>{draw(r);["acP","acZ","acN"].forEach(j=>$(j).classList.toggle("on",j===id))}));draw(0.85)}
+/* DW zones */
+function dwZones(svg,dL,dU,d){svg.innerHTML="";const sx=v=>15+v/4*370;const z=[[0,dL,"#e0453a","+ autocorr."],[dL,dU,"#e0a800","?"],[dU,4-dU,"#1f9d55","no autocorr."],[4-dU,4-dL,"#e0a800","?"],[4-dL,4,"#8b5cf6","− autocorr."]];
+z.forEach(([a,b,c,l])=>{el("rect",{x:sx(a),y:30,width:Math.max(0,sx(b)-sx(a)),height:30,fill:`color-mix(in srgb,${c} 35%,transparent)`,stroke:c},svg);if(sx(b)-sx(a)>30)txt(svg,(sx(a)+sx(b))/2,50,l,{"text-anchor":"middle","font-size":11,"font-weight":800})});
+[0,dL,dU,2,4-dU,4-dL,4].forEach(v=>txt(svg,sx(v),78,(+v.toFixed(2)).toString(),{"text-anchor":"middle","font-size":10}));if(d!=null){el("line",{x1:sx(d),y1:22,x2:sx(d),y2:66,stroke:"var(--ink)","stroke-width":3},svg);txt(svg,sx(d),16,"d = "+d,{"text-anchor":"middle","font-weight":800,"font-size":12})}
+txt(svg,200,100,"0 ← d_L, d_U … 2 … 4 − d_U, 4 − d_L → 4",{"text-anchor":"middle","font-size":11})}
+{function run(){const d=+$("dwD").value,L=+$("dwL").value,U=+$("dwU").value;if(!(L>0&&U>L&&U<2)){$("dwOut").textContent="Need 0 < d_L < d_U < 2.";return}dwZones($("dwSvg"),L,U,d);
+const z=d<L?"Reject H₀: evidence of positive autocorrelation.":d<=U?"Indecisive zone: no conclusion.":d<4-U?"Do not reject: no first-order autocorrelation.":d<=4-L?"Indecisive zone: no conclusion.":"Reject H₀: evidence of negative autocorrelation.";
+$("dwOut").innerHTML=`ρ̂ ≈ 1 − d/2 = <b>${fx(1-d/2,4)}</b><br><b>${z}</b>`}["dwD","dwL","dwU"].forEach(i=>$(i).addEventListener("input",run));run()}
+/* wages lab */
+{let mode="L";const svg=$("wpSvg");function run(){const n=40;let Y=WPY,X=WPX,rows,nm,yrs;const base=ols(X.map(x=>[1,x]),Y);const e0=Y.map((y,i)=>y-base.beta[0]-base.beta[1]*X[i]);let num=0,den=0;e0.forEach((v,t)=>{den+=v*v;if(t)num+=(v-e0[t-1])**2});const d0=num/den,rho=1-d0/2;
+let o,Yy,Xx,txtx;if(mode==="L"){o=base;Yy=Y;Xx=X;rows=X.map(x=>[1,x]);txtx=`Ŷ = ${fx(o.beta[0])} + ${fx(o.beta[1])}X`}
+else if(mode==="D"){Yy=Y.slice(1).map((y,i)=>y-Y[i]);Xx=X.slice(1).map((x,i)=>x-X[i]);o=ols(Xx.map(x=>[x]),Yy);txtx=`ΔŶ = ${fx(o.beta[0])} ΔX (no intercept)`}
+else{Yy=Y.slice(1).map((y,i)=>y-rho*Y[i]);Xx=X.slice(1).map((x,i)=>x-rho*X[i]);o=ols(Xx.map(x=>[1,x]),Yy);txtx=`Ŷ* = ${fx(o.beta[0])} + ${fx(o.beta[1])}X* (ρ̂ = ${fx(rho)}; β₁ = ${fx(o.beta[0]/(1-rho),2)})`}
+const k=o.beta.length,e=Yy.map((y,i)=>y-(k===2?o.beta[0]+o.beta[1]*Xx[i]:o.beta[0]*Xx[i]));let a=0,b=0;e.forEach((v,t)=>{b+=v*v;if(t)a+=(v-e[t-1])**2});const d=a/b;
+const mx=Math.max(...e.map(Math.abs))*1.15,yr0=mode==="L"?1959:1960;const f=frame(svg,[yr0,1998],[-mx,mx],{xt:[1960,1970,1980,1990],L:34,yl:"residual"});el("line",{x1:f.sx(yr0),y1:f.sy(0),x2:f.sx(1998),y2:f.sy(0),stroke:"var(--mute)"},svg);
+let dd="";e.forEach((v,t)=>dd+=(t?"L":"M")+f.sx(yr0+t)+","+f.sy(v));el("path",{d:dd,fill:"none",stroke:"#0aa6b8","stroke-width":2},svg);e.forEach((v,t)=>el("circle",{cx:f.sx(yr0+t),cy:f.sy(v),r:3,fill:v>0?"#2f7de1":"#e0453a"},svg));
+let runs=1;for(let t=1;t<e.length;t++)if(Math.sign(e[t])!==Math.sign(e[t-1]))runs++;
+$("wpOut").innerHTML=`${txtx}<br>se: ${o.se.map(s=>fx(s)).join(", ")} · R² = ${fx(o.R2)} · <b>d = ${fx(d,4)}</b> · runs = ${runs} (of ${e.length} residuals)`}
+[["wpL","L"],["wpD","D"],["wpG","G"]].forEach(([id,m])=>$(id).addEventListener("click",()=>{mode=m;["wpL","wpD","wpG"].forEach(j=>$(j).classList.toggle("on",j===id));run()}));run()}
+/* EV lab */
+{function run(){const r=+$("evR").value;$("evRv").textContent=r.toFixed(2);const fac=1/(1+r);const svg=$("evSvg");const f=frame(svg,[0,3],[0,1],{xt:[0,1,2,3],yt:[0,0.5,1],xl:"σ²_w / σ²_X*",yl:"plim β̂ / β",L:40});
+let d="";for(let x=0;x<=3;x+=0.05)d+=(d?"L":"M")+f.sx(x)+","+f.sy(1/(1+x));el("path",{d,fill:"none",stroke:"#d6409f","stroke-width":3},svg);el("circle",{cx:f.sx(r),cy:f.sy(fac),r:6,fill:"#8b5cf6"},svg);
+$("evOut").innerHTML=`Attenuation factor 1/(1 + ${r.toFixed(2)}) = <b>${fx(fac,3)}</b>. With a true slope of 0.6, OLS converges to <b>${fx(0.6*fac,3)}</b> however large n is.`}$("evR").addEventListener("input",run);run()}
+/* JB */
+{function run(){const n=+$("jbN").value,S=+$("jbS").value,K=+$("jbK").value;const jb=n*(S*S/6+(K-3)**2/24),p=Math.exp(-jb/2);
+$("jbOut").innerHTML=`JB = ${n}[${S}²/6 + (${K} − 3)²/24] = <b class="big">${fx(jb,4)}</b><br>p-value (χ²₂) = ${fx(p,4)} · 5% critical value = 5.991 → <b>${jb>5.991?"reject normality":"do not reject normality"}</b>`}["jbN","jbS","jbK"].forEach(i=>$(i).addEventListener("input",run));run()}
+}};
+})();

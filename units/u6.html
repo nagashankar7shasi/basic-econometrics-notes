@@ -1,0 +1,268 @@
+<header class="hero"><div class="wrap">
+<span class="pill" style="--hc:var(--h7)">Basic Econometrics · Unit 6</span>
+<h1>Simultaneous Equation Models</h1>
+<p class="lead">When Y depends on X and X depends on Y at the same time, a single regression can't untangle them. This unit explains why OLS fails, how to tell whether an equation can be estimated at all (identification), and the estimators that work: ILS, IV, 2SLS, LIML, 3SLS and FIML.</p>
+<div class="key"><span style="background:var(--cY)">Blue = endogenous</span><span style="background:var(--cX)">Green = exogenous / predetermined</span><span style="background:var(--cU)">Red = u</span><span style="background:var(--cB)">Violet = parameters</span></div>
+</div></header>
+<nav class="links" aria-label="Sections">
+ <a href="#home" style="--c:var(--ink)">⌂ Units</a>
+ <a href="#se1" style="--c:var(--h7)">1 Nature</a>
+ <a href="#se2" style="--c:var(--h6)">2 Simultaneity bias</a>
+ <a href="#se3" style="--c:var(--h4)">3 Identification</a>
+ <a href="#se4" style="--c:var(--h3)">4 ILS & IV</a>
+ <a href="#se5" style="--c:var(--h2)">5 2SLS</a>
+ <a href="#se6" style="--c:var(--h10)">6 System methods</a>
+ <a href="#se7" style="--c:var(--h8)">7 Tests & STATA</a>
+ <a href="#exam" style="--c:var(--h12)">Exam bank</a>
+ <a href="#rev" style="--c:var(--h1)">Checklist</a>
+ <span id="score">Quiz 0/0</span>
+</nav>
+
+<section class="band" id="se1" style="--hc:var(--h7)"><div class="wrap">
+<span class="tag">Section 1</span>
+<h2>The nature of simultaneous equation models</h2>
+<div class="card story"><b>A short story</b>In a free market, price and quantity are settled together where supply meets demand. A higher price lowers demand, but a sudden rise in demand also pushes the price up. Price "explains" quantity and quantity "explains" price at the same moment. Treat either equation on its own and you mix up the two curves.</div>
+<h3 id="se1-nat">1.1 Simultaneous dependence</h3>
+<ul>
+ <li>OLS assumes <b>one-way causation</b> from the X's to Y. If the X's are at the same time determined by Y, the assumption \(\E(\X\u)=0\) is violated, creating <b>simultaneous-equation bias</b>; OLS gives <b>biased and inconsistent</b> estimates.</li>
+ <li>Two-way causation means the function cannot be treated in isolation as a single equation: it belongs to a wider system describing all the relevant variables, with separate equations in which Y and X both appear as endogenous.</li>
+ <li>A system describing the joint dependence of variables is a <b>system of simultaneous equations</b>.</li>
+</ul>
+<h3 id="se1-var">1.2 Classifying the variables</h3>
+<div class="grid2">
+ <div class="card concept"><b>Endogenous (jointly determined)</b>Determined within the model by the simultaneous interaction of its relations: e.g. P and Q in a market.</div>
+ <div class="card concept"><b>Exogenous</b>Determined entirely outside the model; the other variables do not influence it, nor does the outcome of Y: e.g. consumer income, input cost.</div>
+ <div class="card concept"><b>Predetermined</b>Any variable whose value is fixed and known before the current period's outcomes: exogenous variables (current and lagged) <em>and</em> lagged endogenous variables such as \(\Y_{t-1}\). All exogenous variables are predetermined, but not all predetermined variables are exogenous.</div>
+</div>
+<p>Why the classification matters: (1) a necessary condition for estimating all parameters is that the number of endogenous variables equals the number of independent equations; (2) predetermined variables are uncorrelated with the disturbances in the equations where they appear, so they can serve as instruments.</p>
+<h3 id="se1-ex">1.3 Examples</h3>
+<p><b>Demand and supply:</b></p>
+<div class="eq">\[\text{Demand: }Q=\alpha_0+\alpha_1P+\alpha_2\,\text{Income}+u_1\quad(\alpha_1\lt0,\ \alpha_2\gt0)\]</div>
+<div class="eq">\[\text{Supply: }Q=\beta_0+\beta_1P+\beta_2\,\text{Cost}+u_2\quad(\beta_1\gt0,\ \beta_2\lt0)\]</div>
+<p>Endogenous: P, Q (jointly determined). Exogenous: Income (shifts demand) and Cost, e.g. electricity or steel prices (shifts supply). A positive \(u_1\) (tastes, wealth) shifts demand up; a \(u_2\) shock (strikes, weather, import restrictions) shifts supply. Each shift moves both P and Q, so \(u_1\) and P in the demand equation, and \(u_2\) and P in the supply equation, cannot be independent.</p>
+<p><b>Keynesian model of income determination:</b></p>
+<div class="eq">\[C_t=\b0+\b1Y_t+u_t\ (0\lt\b1\lt1),\qquad Y_t=C_t+I_t\]</div>
+<p>C and Y are endogenous; investment I is exogenous. The second equation is an identity.</p>
+<h3 id="se1-form">1.4 Structural and reduced forms</h3>
+<p>The <b>structural</b> equations describe economic behaviour; their coefficients are <b>structural parameters</b>. A <b>reduced-form equation</b> expresses an endogenous variable <em>solely</em> in terms of the predetermined variables and the disturbances; its coefficients are <b>reduced-form coefficients</b> (impact multipliers).</p>
+<ol class="steps">
+ <li>Keynes: substitute C into the identity: \(Y_t=\b0+\b1Y_t+u_t+I_t\).</li>
+ <li>Solve: \(Y_t=\dfrac{\b0}{1-\b1}+\dfrac{1}{1-\b1}I_t+\dfrac{1}{1-\b1}u_t=\Pi_0+\Pi_1I_t+w_t\). \(\Pi_1=1/(1-\b1)\) is the investment multiplier.</li>
+ <li>Similarly \(C_t=\dfrac{\b0}{1-\b1}+\dfrac{\b1}{1-\b1}I_t+\dfrac{1}{1-\b1}u_t\).</li>
+</ol>
+<div class="quiz" data-quiz="q1"></div>
+</div></section>
+
+<section class="band alt" id="se2" style="--hc:var(--h6)"><div class="wrap">
+<span class="tag">Section 2</span>
+<h2>Simultaneous-equation bias: why OLS fails</h2>
+<h3 id="se2-why">2.1 Intuition</h3>
+<ol class="steps">
+ <li>A random positive supply shock (\(u_2\) rises, e.g. a factory breakdown) contracts supply.</li>
+ <li>The contraction pushes the market price P up.</li>
+ <li>So the shock changes P: P is correlated with the error.</li>
+ <li>In the demand equation P is a regressor; being correlated with unobserved shocks, it violates exogeneity. OLS can't tell whether a price change came from a demand shift or a supply shift and gives a distorted blend of both curves.</li>
+</ol>
+<div class="lab" id="lab-ds"><h4>Lab: which curve does the data trace?</h4>
+<div class="btns"><button id="dsD">Only demand shifts</button><button id="dsS">Only supply shifts</button><button id="dsB" class="on">Both shift</button></div>
+<div class="fig" style="margin:6px 0"><svg id="dsSvg" viewBox="0 0 400 260" role="img" aria-label="Equilibrium points from shifting curves"></svg></div>
+<div class="out" id="dsOut"></div></div>
+<h3 id="se2-proof">2.2 Proof of inconsistency (Keynesian model)</h3>
+<ol class="steps">
+ <li>From the reduced form, \(Y_t-\E(Y_t)=\dfrac{u_t}{1-\b1}\). So
+ <div class="eq">\[\cov(Y_t,u_t)=\E\left[\frac{u_t}{1-\b1}\cdot u_t\right]=\frac{\sig^2}{1-\b1}\ne0\]</div>
+ The regressor Y is correlated with the error.</li>
+ <li>OLS of C on Y: \(\bh1=\dfrac{\sum c_ty_t}{\sum y_t^2}=\dfrac{\sum C_ty_t}{\sum y_t^2}\). Substitute \(C_t=\b0+\b1Y_t+u_t\) and use \(\sum y_t=0\), \(\sum Y_ty_t/\sum y_t^2=1\):
+ <div class="eq">\[\bh1=\b1+\frac{\sum y_tu_t}{\sum y_t^2}\]</div></li>
+ <li>We can't take expectations of a ratio of random terms simply, and the second term is non-zero on average, so \(\bh1\) is biased. For consistency, take probability limits (dividing top and bottom by n):
+ <div class="eq">\[\operatorname{plim}\bh1=\b1+\frac{\operatorname{plim}(\sum y_tu_t/n)}{\operatorname{plim}(\sum y_t^2/n)}=\b1+\frac{\sig^2/(1-\b1)}{\sigma_Y^2}=\boxed{\b1+\frac{1}{1-\b1}\cdot\frac{\sig^2}{\sigma_Y^2}}\]</div></li>
+ <li>Since \(0\lt\b1\lt1\) and the variances are positive, plim \(\bh1\gt\b1\): OLS <b>overestimates</b> the MPC, and the bias does not disappear however large the sample.</li>
+</ol>
+<p><b>Numerical illustration</b> (generated data): \(\b0=2\), \(\b1=0.8\), \(\sig^2=0.04\); in the sample \(\sum y_tu_t=3.8\) and \(\sum y_t^2=184\). Then \(\bh1=0.8+3.8/184=0.82065\). Regressing C on Y indeed gives \(\hat C_t=1.4940+0.82065Y_t\): upward-biased by 0.02065.</p>
+<div class="lab" id="lab-bias"><h4>Lab: size of the simultaneity bias</h4>
+<div class="row"><div><label for="bB">True MPC β₁: <span id="bBv"></span></label><input type="range" id="bB" min="0.1" max="0.95" step="0.01" value="0.8"></div><div><label for="bR">σ²/σ²_Y: <span id="bRv"></span></label><input type="range" id="bR" min="0" max="0.3" step="0.005" value="0.02"></div></div>
+<div class="out" id="biasOut"></div></div>
+<div class="quiz" data-quiz="q2"></div>
+</div></section>
+
+<section class="band" id="se3" style="--hc:var(--h4)"><div class="wrap">
+<span class="tag">Section 3</span>
+<h2>The identification problem</h2>
+<div class="card story"><b>The question</b>We can always estimate the reduced form by OLS. Identification asks: can we get back the <em>structural</em> parameters from the reduced-form coefficients? If yes, uniquely, the equation is exactly identified; if yes with more than one answer, overidentified; if not, underidentified.</div>
+<h3 id="se3-cases">3.1 Under-, exact and over-identification</h3>
+<ol class="steps">
+ <li><b>Underidentified.</b> Demand \(Q=\alpha_0+\alpha_1P+u_1\), supply \(Q=\beta_0+\beta_1P+u_2\). Equating gives two reduced-form coefficients (\(\Pi_0,\Pi_1\)) but four structural parameters. Both equations contain exactly the same variables; a scatter of (P, Q) points is just a set of intersections and could belong to any pair of curves. Neither equation is identified.</li>
+ <li><b>Exactly identified.</b> Add income X to demand: \(Q=\alpha_0+\alpha_1P+\alpha_2X+u_1\). Now X shifts demand along the supply curve, tracing it out. The supply equation is exactly identified (unique estimates of \(\beta_0,\beta_1\)); demand still is not.</li>
+ <li><b>Both exactly identified.</b> Add a supply shifter too (e.g. lagged price \(P_{t-1}\), or input cost): each equation excludes a variable that appears in the other.</li>
+ <li><b>Overidentified.</b> Add wealth R to demand as well: \(Q=\alpha_0+\alpha_1P+\alpha_2X+\alpha_3R+u_1\). Now the supply parameters can be computed in more than one way from the reduced form (e.g. \(\beta_1=\Pi_6/\Pi_2\) or \(\Pi_7/\Pi_3\)): there are more restrictions than needed.</li>
+</ol>
+<p>Lesson: an equation is identified when the <em>other</em> equations contain variables it excludes. These exclusion restrictions shift the other curves and trace out this one.</p>
+<h3 id="se3-order">3.2 The order condition (necessary)</h3>
+<p>Notation: M = endogenous variables in the model (= number of equations); m = endogenous variables in the given equation; K = predetermined variables in the model (including the intercept); k = predetermined variables in the given equation.</p>
+<div class="card concept"><b>Order condition</b>In a model of M simultaneous equations, an equation is identified only if the number of predetermined variables it <em>excludes</em> is at least the number of endogenous variables it includes minus one:
+<div class="eq">\[K-k\ge m-1\]</div>
+Equality: <b>just (exactly) identified</b>. Strict inequality: <b>overidentified</b>. Equivalently, the equation must exclude at least M − 1 variables (endogenous and predetermined) appearing in the model.</div>
+<p class="muted">Another common statement: (total variables in the model) − (variables in the equation) ≥ (number of equations) − 1. If the order condition fails the equation is not identified; if it holds, check the rank condition.</p>
+<div class="lab" id="lab-order"><h4>Lab: order condition</h4>
+<div class="row"><div><label for="oK">K (predetermined in model)</label><input type="number" id="oK" value="3" min="0"></div><div><label for="ok">k (predetermined in equation)</label><input type="number" id="ok" value="1" min="0"></div><div><label for="om">m (endogenous in equation)</label><input type="number" id="om" value="2" min="1"></div></div>
+<div class="out" id="oOut"></div></div>
+<h3 id="se3-rank">3.3 The rank condition (necessary and sufficient)</h3>
+<div class="card concept"><b>Rank condition</b>In a model of M equations in M endogenous variables, an equation is identified if and only if at least one non-zero determinant of order (M − 1) × (M − 1) can be constructed from the coefficients of the variables (endogenous and predetermined) <em>excluded</em> from that equation but <em>included</em> in the other equations.</div>
+<ol class="steps">
+ <li>Write the system in a table: rows = equations, columns = all variables (with their coefficients; 0 where absent).</li>
+ <li>Strike out the row of the equation under consideration.</li>
+ <li>Strike out the columns of the variables that appear in that equation (non-zero entries in its row).</li>
+ <li>The remaining entries form a matrix A of the excluded variables' coefficients in the other equations.</li>
+ <li>If at least one (M − 1) × (M − 1) determinant from A is non-zero (rank of A = M − 1), the equation is identified; if all are zero, it is not.</li>
+</ol>
+<p><b>Example</b> (four equations, M = 4, K = 4 counting the intercept):</p>
+<div class="eq">\[\begin{aligned}&Y_1-\beta_{10}-\beta_{12}Y_2-\beta_{13}Y_3-\gamma_{11}X_1=u_1\\&Y_2-\beta_{20}-\beta_{23}Y_3-\gamma_{21}X_1-\gamma_{22}X_2=u_2\\&Y_3-\beta_{30}-\beta_{31}Y_1-\gamma_{31}X_1-\gamma_{32}X_2=u_3\\&Y_4-\beta_{40}-\beta_{41}Y_1-\beta_{42}Y_2-\gamma_{43}X_3=u_4\end{aligned}\]</div>
+<p>By the order condition each equation is exactly identified. For equation 1, the excluded variables are \(Y_4,X_2,X_3\); their coefficients in equations 2–4 give</p>
+<div class="eq">\[A=\begin{bmatrix}0&-\gamma_{22}&0\\0&-\gamma_{32}&0\\1&0&-\gamma_{43}\end{bmatrix},\qquad\det A=0\]</div>
+<p>So equation 1 fails the rank condition: it is <b>not</b> identified, even though the order condition holds. (Equations 2 and 3 are also unidentified; equation 4 is identified.) This is why the order condition is only necessary.</p>
+<div class="scroll"><table><tr><th class="l">Order</th><th class="l">Rank (\(\rho(A)\))</th><th class="l">Conclusion</th></tr>
+<tr><td class="l">\(K-k\gt m-1\)</td><td class="l">\(=M-1\)</td><td class="l">Overidentified</td></tr>
+<tr><td class="l">\(K-k=m-1\)</td><td class="l">\(=M-1\)</td><td class="l">Exactly identified</td></tr>
+<tr><td class="l">\(K-k\ge m-1\)</td><td class="l">\(\lt M-1\)</td><td class="l">Underidentified</td></tr>
+<tr><td class="l">\(K-k\lt m-1\)</td><td class="l">\(\lt M-1\)</td><td class="l">Underidentified (rank condition must fail)</td></tr></table></div>
+<p>Estimation follows identification: ILS for exactly identified equations; 2SLS, 3SLS or ML methods for overidentified ones; underidentified equations cannot be estimated.</p>
+<div class="quiz" data-quiz="q3"></div>
+</div></section>
+
+<section class="band alt" id="se4" style="--hc:var(--h3)"><div class="wrap">
+<span class="tag">Section 4</span>
+<h2>Indirect least squares and instrumental variables</h2>
+<h3 id="se4-ils">4.1 Indirect least squares (ILS)</h3>
+<p>For an <b>exactly identified</b> equation.</p>
+<ol class="steps">
+ <li>Obtain the reduced-form equations (each endogenous variable on all predetermined variables).</li>
+ <li>Estimate them by OLS. Their regressors are predetermined, hence uncorrelated with the reduced-form errors, so OLS is consistent.</li>
+ <li>Solve back from the estimated reduced-form coefficients to the structural coefficients.</li>
+</ol>
+<p><b>Demand and supply with income:</b> Demand \(Q_t=\alpha_0+\alpha_1P_t+\alpha_2X_t+u_{1t}\); supply \(Q_t=\beta_0+\beta_1P_t+u_{2t}\). Equating and solving gives the reduced forms \(P_t=\Pi_0+\Pi_1X_t+w_t\), \(Q_t=\Pi_2+\Pi_3X_t+v_t\), with</p>
+<div class="eq">\[\beta_1=\frac{\Pi_3}{\Pi_1},\qquad \beta_0=\Pi_2-\beta_1\Pi_0\]</div>
+<p><b>Example: U.S. crop production, crop prices and per capita consumption, 1970–1991.</b></p>
+<div class="eq">\[\hat P_t=72.3091+0.0043X_t\ \ (R^2=0.4930),\qquad \hat Q_t=84.0702+0.0020X_t\ \ (R^2=0.4172)\]</div>
+<ol class="steps">
+ <li>\(\hat\beta_1=\hat\Pi_3/\hat\Pi_1=0.4566\) (using unrounded values; 0.0020/0.0043 is a rounded view).</li>
+ <li>\(\hat\beta_0=84.0702-0.4566(72.3091)=51.0562\).</li>
+ <li>ILS supply function: \(\hat Q_t=51.0562+0.4566P_t\). OLS (inappropriately) gives \(\hat Q_t=65.1719+0.3272P_t\): a distorted slope.</li>
+</ol>
+<p><b>Properties:</b> reduced-form estimators are consistent (and, under appropriate assumptions, best unbiased or asymptotically efficient). ILS estimators of the structural parameters are ratios of these, so they are <b>biased in small samples but consistent</b>. The demand function here (underidentified) cannot be estimated.</p>
+<div class="lab" id="lab-ils"><h4>Lab: ILS on the crop data, live</h4><div class="scroll"><div class="out" id="ilsOut"></div></div>
+<details><summary>Show the data</summary><div class="scroll"><table id="cropTab"></table></div></details></div>
+<h3 id="se4-iv">4.2 Instrumental variables</h3>
+<p>Replace the endogenous regressor by an <b>instrument</b> Z that is (1) highly correlated with it and (2) uncorrelated with the error. With one endogenous regressor and one instrument, \(\hat\beta_{IV}=\sum z_iy_i/\sum z_ix_i\). IV estimators are consistent. In a SEM the natural instruments are the predetermined variables excluded from the equation. 2SLS is the systematic way to combine several instruments.</p>
+<div class="quiz" data-quiz="q4"></div>
+</div></section>
+
+<section class="band" id="se5" style="--hc:var(--h2)"><div class="wrap">
+<span class="tag">Section 5</span>
+<h2>Two-stage least squares (2SLS)</h2>
+<div class="card story"><b>The idea</b>The trouble is the part of the endogenous regressor that moves with the error. 2SLS first "purifies" the regressor: it keeps only the part predicted by the exogenous variables, which is uncorrelated with the error, and uses that in place of the original.</div>
+<h3 id="se5-steps">5.1 The two stages</h3>
+<p>Model (income and money supply): income \(Y_{1t}=\beta_{10}+\beta_{11}Y_{2t}+\gamma_{11}X_{1t}+\gamma_{12}X_{2t}+u_{1t}\); money supply \(Y_{2t}=\beta_{20}+\beta_{21}Y_{1t}+u_{2t}\). \(X_1\) = investment, \(X_2\) = government expenditure (exogenous). The money supply equation is overidentified.</p>
+<ol class="steps">
+ <li><b>Stage 1.</b> Regress the endogenous regressor \(Y_1\) on <em>all</em> predetermined variables in the system: \(Y_{1t}=\hat\Pi_{10}+\hat\Pi_{11}X_{1t}+\hat\Pi_{12}X_{2t}+\hat u_t\). So \(Y_{1t}=\hat Y_{1t}+\hat u_t\): \(\hat Y_1\) is a linear combination of nonstochastic X's (uncorrelated with \(u_2\)), \(\hat u\) the stochastic part.</li>
+ <li><b>Stage 2.</b> Substitute: \(Y_{2t}=\beta_{20}+\beta_{21}(\hat Y_{1t}+\hat u_t)+u_{2t}=\beta_{20}+\beta_{21}\hat Y_{1t}+u_t^*\), with \(u_t^*=u_{2t}+\beta_{21}\hat u_t\). Run OLS of \(Y_2\) on \(\hat Y_1\).</li>
+</ol>
+<p>Since \(\hat Y_1\) is asymptotically uncorrelated with \(u^*\), the 2SLS estimators are <b>consistent</b>. With several endogenous regressors, each is replaced by its stage-1 fitted value.</p>
+<h3 id="se5-feat">5.2 Features</h3>
+<ul>
+ <li>Applied to one equation at a time (a single-equation, limited-information method), so other equations' specification errors don't contaminate it.</li>
+ <li>Gives one estimate per parameter even when overidentified (unlike ILS). For an exactly identified equation, 2SLS = ILS.</li>
+ <li>Easy: two OLS runs (software does it directly and corrects the standard errors).</li>
+ <li>Standard errors from the naive second-stage OLS are wrong (based on \(u^*\)) and must be corrected; packages do this.</li>
+ <li>If the stage-1 R² is very high, \(\hat Y_1\approx Y_1\) and 2SLS ≈ OLS. If it is very low, the instruments are weak and 2SLS is unreliable.</li>
+ <li>For identification, at least one exogenous variable in the system must be excluded from the equation (more exclusions are better).</li>
+</ul>
+<h3 id="se5-ex">5.3 Example: GDP and money supply, U.S. 1970–1999</h3>
+<p>Y₁ = GDP, Y₂ = M2, X₁ = gross private domestic investment, X₂ = federal government expenditure.</p>
+<div class="eq">\[\text{Stage 1: }\hat Y_{1t}=2587.351+1.6707X_{1t}+1.9693X_{2t},\quad R^2=0.9947\]</div>
+<div class="eq">\[\text{Stage 2: }\hat Y_{2t}=-2198.297+0.7916\hat Y_{1t}\ \ (\se\ 139.0986,\ 0.0232),\quad R^2=0.9764\]</div>
+<p>With corrected standard errors: \(-2198.297+0.7915\hat Y_{1t}\), se (126.9598) (0.0212). OLS (inappropriate): \(\hat Y_{2t}=-2195.468+0.7911Y_{1t}\). Results are close because the stage-1 R² is very high; but one should not skip the check.</p>
+<div class="lab" id="lab-2sls"><h4>Lab: 2SLS and OLS on the GDP–M2 data</h4><div class="scroll"><div class="out" id="tslsOut"></div></div></div>
+<h3 id="se5-weak">5.4 Weak instruments</h3>
+<p>If the instruments correlate only weakly with the endogenous regressors, 2SLS and 3SLS estimates are biased and their standard errors unreliable. Check the <b>first-stage F statistic</b> of the excluded instruments:</p>
+<ul>
+ <li>Rule of thumb (Staiger–Stock): F should exceed <b>10</b>; below 10 signals weak instruments.</li>
+ <li>Stock–Yogo benchmarks: compare the minimum eigenvalue (≈ F with one endogenous regressor) against the critical values for maximal IV size or bias.</li>
+</ul>
+<p><b>Married women's labour supply example:</b> structural system of hours worked and log wage. Endogenous: hours, lwage. Instruments for hours (excluded from the wage equation): age, kidslt6, nwifeinc. Instruments for wage (excluded from hours): exper, expersq. First-stage F for lwage ≈ 10.35: just clears 10 and beats the 20% maximal-size threshold, so the wage instruments are moderate but acceptable. For hours, kidslt6 and age push F well above 20: strong instruments.</p>
+<div class="quiz" data-quiz="q5"></div>
+</div></section>
+
+<section class="band alt" id="se6" style="--hc:var(--h10)"><div class="wrap">
+<span class="tag">Section 6</span>
+<h2>LIML, 3SLS, FIML and SUR</h2>
+<h3 id="se6-class">6.1 Single-equation vs system methods</h3>
+<div class="grid2">
+ <div class="card concept"><b>Single-equation (limited-information)</b>Estimate each equation separately, using only the restrictions on that equation: OLS (recursive models), ILS, 2SLS, <b>LIML</b> (limited-information maximum likelihood). Robust to misspecification elsewhere in the system; less efficient.</div>
+ <div class="card concept"><b>System (full-information)</b>Estimate all equations together, using all restrictions and cross-equation error correlations: <b>3SLS</b>, <b>FIML</b> (full-information maximum likelihood). More efficient if everything is correctly specified; a misspecification anywhere spreads to all equations; computationally heavier.</div>
+</div>
+<p><b>LIML</b> maximises the likelihood of one equation together with the reduced forms of its endogenous regressors; consistent, same asymptotic distribution as 2SLS, often better behaved with weak instruments. <b>FIML</b> maximises the joint likelihood of the whole system; asymptotically efficient, same asymptotic properties as 3SLS under normality.</p>
+<h3 id="se6-3sls">6.2 Three-stage least squares (3SLS)</h3>
+<ol class="steps">
+ <li><b>Stage 1, instruments (reduced form):</b> regress every endogenous variable on all exogenous variables of the system.</li>
+ <li><b>Stage 2, 2SLS equation by equation:</b> replace endogenous regressors by their fitted values (purged of simultaneity bias) and estimate each equation; consistent estimates.</li>
+ <li><b>Stage 3, system GLS:</b> use the stage-2 residuals to estimate the cross-equation covariance matrix \(\hat\Sigma\); stack all equations into one system and apply GLS weighted by \(\hat\Sigma\), correcting for cross-equation error correlation.</li>
+</ol>
+<h4>Contemporaneous correlation</h4>
+<p>The shock in one equation is correlated with the shock in another at the same time. Example: a restaurant-revenue equation (on consumer income) and a taxi-rides equation (on fuel prices). Three weeks of heavy rain push restaurant revenue down (\(u_1\lt0\)) and taxi rides up (\(u_2\gt0\)) in the same month; weather is in neither equation, so it hides in both errors. Ignoring this (2SLS) still gives consistent estimates but inefficient ones; 3SLS uses it to tighten precision.</p>
+<div class="eq">\[\Sigma=\begin{bmatrix}\sigma_{11}&\sigma_{12}&\sigma_{13}\\\sigma_{21}&\sigma_{22}&\sigma_{23}\\\sigma_{31}&\sigma_{32}&\sigma_{33}\end{bmatrix}\]</div>
+<p>Diagonal: variances of each equation's shocks. Off-diagonal: contemporaneous covariances. If \(\sigma_{12}=0\) (all off-diagonals zero), system methods give no efficiency gain over single-equation methods; if \(\sigma_{12}\ne0\), 3SLS uses those numbers as weights. (3SLS also gains nothing if every equation is exactly identified.)</p>
+<h4>When to use 3SLS rather than 2SLS</h4>
+<ul>
+ <li><b>Strong structural confidence:</b> every equation is correctly specified.</li>
+ <li><b>Cross-equation interdependence:</b> shocks in one equation are likely tied to shocks in another (e.g. inflation and unemployment equations).</li>
+ <li>If part of the model may be imperfectly designed, 2SLS is the safer default.</li>
+</ul>
+<h3 id="se6-sur">6.3 Seemingly unrelated regressions (SUR)</h3>
+<p>Several equations that look independent (no shared endogenous regressors, no feedback), e.g. Ford's and General Motors' investment equations, but whose errors are correlated because both firms face the same economy-wide shocks. Zellner's SUR estimates them jointly by GLS using \(\hat\Sigma\). 3SLS is SUR applied to a simultaneous system; with no endogenous regressors, 3SLS collapses to SUR. A Breusch–Pagan LM test checks whether the off-diagonal elements of Σ are zero.</p>
+<h3 id="se6-mroz">6.4 Example: labour supply and wages (2SLS vs 3SLS)</h3>
+<p>Hours equation: the coefficient on lwage is strongly positive and significant: 1639.6 (se 457.06) by 2SLS, 1267.6 (se 410.87) by 3SLS. A higher hourly wage significantly increases a married woman's annual hours. The smaller 3SLS standard error shows the efficiency gain from exploiting cross-equation error correlation.</p>
+<div class="quiz" data-quiz="q6"></div>
+</div></section>
+
+<section class="band" id="se7" style="--hc:var(--h8)"><div class="wrap">
+<span class="tag">Section 7</span>
+<h2>Specification tests and STATA</h2>
+<h3 id="se7-dwh">7.1 Durbin–Wu–Hausman test of endogeneity (simultaneity)</h3>
+<p>Whether a regressor is endogenous is decided a priori by theory, but it may really be exogenous. If it is, OLS is fine (and efficient); if it is endogenous, use 2SLS or 3SLS.</p>
+<ol class="steps">
+ <li>Regress the suspect regressor (\(Y_1\)) on all predetermined variables; obtain the residuals \(\hat v_t\).</li>
+ <li>Add \(\hat v_t\) (with \(\hat Y_1\) or \(Y_1\)) to the structural equation and estimate by OLS.</li>
+ <li>Test \(H_0\): coefficient of \(\hat v_t\) = 0 (no simultaneity). If significant, \(Y_1\) is endogenous.</li>
+</ol>
+<p><b>Example (money supply):</b> \(\hat Y_{2t}=-2198.297+0.7915\hat Y_{1t}+0.6984\hat v_t\), t on \(\hat v_t\) = 2.3511: significant at 5%, so there is a simultaneity problem and OLS is inappropriate.</p>
+<h3 id="se7-haus">7.2 Hausman test: 2SLS or 3SLS?</h3>
+<ul>
+ <li>\(H_0\): all structural equations are correctly specified. Both 2SLS and 3SLS are consistent; 3SLS is asymptotically efficient; coefficient differences are sampling noise. Use 3SLS.</li>
+ <li>\(H_1\): at least one equation is misspecified. 2SLS stays consistent for the correctly specified equations, but 3SLS is inconsistent; the coefficients differ systematically. Stick with 2SLS.</li>
+ <li>Statistic: \(H=(\hat\beta_{2SLS}-\hat\beta_{3SLS})'[\widehat{\var}(\hat\beta_{2SLS})-\widehat{\var}(\hat\beta_{3SLS})]^{-1}(\hat\beta_{2SLS}-\hat\beta_{3SLS})\sim\chi^2\).</li>
+</ul>
+<p>Labour supply example: the p-value is large, so the null is not rejected: differences are noise and 3SLS is preferred for its narrower standard errors.</p>
+<h3 id="se7-stata">7.3 STATA</h3>
+<pre class="card" style="font-size:14px;line-height:1.5;white-space:pre-wrap"><code>* Single equation 2SLS: hours equation, lwage endogenous
+ivregress 2sls hours (lwage = exper expersq) age kidslt6 nwifeinc
+estat firststage            // first-stage F, Stock-Yogo values
+estat endogenous            // Durbin-Wu-Hausman test
+
+* Hausman test by hand (control-function form)
+regress lwage exper expersq age kidslt6 nwifeinc
+predict vhat, resid
+regress hours lwage age kidslt6 nwifeinc vhat   // t on vhat
+
+* System estimation
+reg3 (hours lwage age kidslt6 nwifeinc) ///
+     (lwage hours educ exper expersq), 2sls
+estimates store tsls
+reg3 (hours lwage age kidslt6 nwifeinc) ///
+     (lwage hours educ exper expersq)          // 3SLS (default)
+estimates store three
+hausman tsls three, equations(1:1)            // 2SLS vs 3SLS
+
+* SUR for seemingly unrelated equations
+sureg (inv_ford value_f cap_f) (inv_gm value_g cap_g), corr</code></pre>
+<div class="quiz" data-quiz="q7"></div>
+</div></section>

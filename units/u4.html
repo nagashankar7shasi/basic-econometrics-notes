@@ -1,0 +1,233 @@
+<header class="hero"><div class="wrap">
+<span class="pill" style="--hc:var(--h3)">Basic Econometrics · Unit 4</span>
+<h1>Regression Diagnostics and Specification Tests</h1>
+<p class="lead">Is the model right? This unit asks what goes wrong when we leave out or add variables, how to test whether the functional form is correct (RESET, LM and Rainbow tests), how to spot outliers and influential observations, and how recursive residuals and Chow's prediction failure test reveal instability.</p>
+<div class="key"><span style="background:var(--cY)">Blue = Y</span><span style="background:var(--cX)">Green = X</span><span style="background:var(--cU)">Red = u, û</span><span style="background:var(--cB)">Violet = β</span></div>
+</div></header>
+<nav class="links" aria-label="Sections">
+ <a href="#home" style="--c:var(--ink)">⌂ Units</a>
+ <a href="#sp1" style="--c:var(--h3)">1 Spec. errors</a>
+ <a href="#sp2" style="--c:var(--h4)">2 Spec. tests</a>
+ <a href="#sp3" style="--c:var(--h6)">3 Influential obs.</a>
+ <a href="#sp4" style="--c:var(--h7)">4 Recursive</a>
+ <a href="#sp5" style="--c:var(--h2)">5 STATA</a>
+ <a href="#exam" style="--c:var(--h12)">Exam bank</a>
+ <a href="#rev" style="--c:var(--h1)">Checklist</a>
+ <span id="score">Quiz 0/0</span>
+</nav>
+
+<section class="band" id="sp1" style="--hc:var(--h3)"><div class="wrap">
+<span class="tag">Section 1</span>
+<h2>Specification errors and their consequences</h2>
+<div class="card story"><b>A short story</b>In Unit 1, regressing child mortality on income alone gave a slope of −0.0114. Adding female literacy halved it to −0.0056. Which is right? The first model silently gave income the credit for literacy. A model that leaves out what matters, or adds what doesn't, or uses the wrong shape, misleads even when every t-statistic looks fine.</div>
+<h3 id="sp1-good">1.1 What makes a good model</h3>
+<p>A model chosen for empirical analysis should be:</p>
+<ol class="steps">
+ <li><b>Data admissible</b>: its predictions are logically possible (e.g. no negative prices).</li>
+ <li><b>Consistent with theory</b>: it makes economic sense.</li>
+ <li><b>Weakly exogenous regressors</b>: the X's are uncorrelated with the error.</li>
+ <li><b>Parameter constancy</b>: stable parameters, otherwise forecasting is hard.</li>
+ <li><b>Data coherency</b>: residuals are purely random (white noise); otherwise there is specification error.</li>
+ <li><b>Encompassing</b>: it explains the results of rival models; no other model is an improvement.</li>
+</ol>
+<h3 id="sp1-types">1.2 Types of specification error</h3>
+<ol class="steps">
+ <li>Omission of a relevant variable (underfitting).</li>
+ <li>Inclusion of an unnecessary or irrelevant variable (overfitting).</li>
+ <li>Wrong functional form (e.g. linear instead of log-linear, or missing a quadratic term).</li>
+ <li>Errors of measurement (Unit 2).</li>
+ <li>Incorrect specification of the stochastic error term (e.g. additive \(\u_i\) instead of multiplicative \(e^{\u_i}\)).</li>
+</ol>
+<p>Also: model mis-specification, where the true model is not known at all (a different theory).</p>
+
+<h3 id="sp1-omit">1.3 Omitting a relevant variable</h3>
+<ol class="steps">
+ <li>True model: \(\Y_i=\b1+\b2\X_{2i}+\b3\X_{3i}+\u_i\). Fitted model omits \(\X_3\): \(\Y_i=\al1+\al2\X_{2i}+v_i\).</li>
+ <li>OLS gives \(\ah2=\sum\x_2\y/\sum\x_2^2\). Substitute the true model in deviations, \(\y=\b2\x_2+\b3\x_3+(\u-\ub)\):
+ <div class="eq">\[\ah2=\b2+\b3\frac{\sum\x_2\x_3}{\sum\x_2^2}+\frac{\sum\x_2\u}{\sum\x_2^2}\]</div></li>
+ <li>Take expectations: \(\boxed{\E(\ah2)=\b2+\b3b_{32}}\), where \(b_{32}=\sum\x_2\x_3/\sum\x_2^2\) is the slope from regressing the omitted \(\X_3\) on the included \(\X_2\).</li>
+ <li>The bias \(\b3b_{32}\) is zero only if \(\b3=0\) (the variable doesn't matter) or \(b_{32}=0\) (the omitted and included variables are uncorrelated).</li>
+</ol>
+<div class="card concept"><b>Consequences of omitting a relevant variable</b>
+<ol style="margin:0;padding-left:20px">
+ <li>If \(\X_2\) and \(\X_3\) are correlated, \(\ah1\) and \(\ah2\) are <b>biased and inconsistent</b>.</li>
+ <li>Even if uncorrelated, \(\ah1\) is biased (unless \(\Xb_3=0\)).</li>
+ <li>\(\sig^2\) is incorrectly estimated (biased upward).</li>
+ <li>The conventional variance \(\sig^2/\sum\x_2^2\) is a biased estimator of the true variance of \(\bh2\).</li>
+ <li>Confidence intervals and hypothesis tests are misleading.</li>
+ <li>Forecasts are unreliable.</li>
+</ol></div>
+<div class="lab" id="lab-ovb"><h4>Lab: omitted-variable bias with the child mortality data</h4>
+<p class="muted" style="margin-top:0">Check \(\hat\alpha_2=\bh2+\bh3b_{32}\) on the 64 countries. In-sample the identity holds exactly.</p>
+<div class="out" id="ovbOut"></div></div>
+
+<h3 id="sp1-irr">1.4 Including an irrelevant variable</h3>
+<p>True model \(\Y_i=\b1+\b2\X_{2i}+\u_i\); fitted \(\Y_i=\al1+\al2\X_{2i}+\al3\X_{3i}+v_i\).</p>
+<div class="card concept"><b>Consequences of including an irrelevant variable</b>
+<ol style="margin:0;padding-left:20px">
+ <li>All OLS estimators are <b>unbiased and consistent</b>: \(\E(\ah1)=\b1\), \(\E(\ah2)=\b2\), \(\E(\ah3)=0\).</li>
+ <li>\(\sig^2\) is correctly estimated.</li>
+ <li>The usual confidence intervals and tests remain valid.</li>
+ <li>But the estimators are <b>inefficient</b>: \(\var(\ah2)=\dfrac{\sig^2}{\sum\x_2^2(1-r_{23}^2)}\ge\var(\bh2)=\dfrac{\sig^2}{\sum\x_2^2}\). The ratio is \(1/(1-r_{23}^2)\).</li>
+</ol></div>
+<div class="tip"><b>The asymmetry</b>Omitting a relevant variable costs <em>bias</em>; including an irrelevant one costs only <em>precision</em>. That doesn't license "throw everything in": irrelevant variables waste df, can cause multicollinearity, and encourage data mining.</div>
+<h3 id="sp1-mine">1.5 Data mining and the true level of significance</h3>
+<p>If a researcher tries c candidate regressors and keeps k of them, the nominal significance level α understates the true one. Lovell's estimate: \(\alpha^*=1-(1-\alpha)^{c/k}\approx(c/k)\alpha\). With c = 15, k = 5 and α = 5%, the true level is about 15%.</p>
+<div class="quiz" data-quiz="q1"></div>
+</div></section>
+
+<section class="band alt" id="sp2" style="--hc:var(--h4)"><div class="wrap">
+<span class="tag">Section 2</span>
+<h2>Tests of specification errors</h2>
+<h3 id="sp2-unnec">2.1 Detecting unnecessary variables</h3>
+<p>For a single doubtful \(\X_k\): the t test of \(\b{k}=0\). For a group: the F test (restricted vs unrestricted R², Unit 1, Section 10). Be wary of "testing down" mechanically: each t test assumes the model is otherwise correct.</p>
+<h3 id="sp2-resid">2.2 Examining residuals</h3>
+<p>Plot the residuals against \(\Yh\) or X. Systematic patterns (runs, curves) suggest an omitted variable or the wrong functional form.</p>
+<p><b>Example: a total cost function.</b> Y = total cost, X = output (10 observations):</p>
+<div class="scroll"><table id="costTab"></table></div>
+<div class="scroll"><table><tr><th class="l">Model</th><th class="l">Fitted</th><th>R²</th><th>d</th></tr>
+<tr><td class="l">Linear</td><td class="l">\(\Yh=166.467+19.933\X\)</td><td>0.8409</td><td>0.716</td></tr>
+<tr><td class="l">Quadratic</td><td class="l">\(\Yh=222.383-8.0250\X+2.542\X^2\)</td><td>0.9284</td><td>1.038</td></tr>
+<tr><td class="l">Cubic (true)</td><td class="l">\(\Yh=141.767+63.478\X-12.962\X^2+0.939\X^3\)</td><td>0.9983</td><td>2.70</td></tr></table></div>
+<p>The residuals of the linear and quadratic models show clear runs; the cubic's look random.</p>
+<h3 id="sp2-dw">2.3 The Durbin–Watson d as a test of specification</h3>
+<ol class="steps">
+ <li>Obtain residuals from the suspect model.</li>
+ <li>If the suspected omitted variable or form involves Z (here output X), order the residuals by Z.</li>
+ <li>Compute d from the ordered residuals.</li>
+ <li>A significant d (below \(d_L\)) signals specification error, not autocorrelation in the usual sense.</li>
+</ol>
+<p>Linear cost function: d = 0.716 &lt; \(d_L=0.879\) (n = 10, k′ = 1) → mis-specified. Quadratic: d = 1.038, between \(d_L=0.697\) and \(d_U=1.641\) → indecisive. Cubic: 2.70, no evidence.</p>
+
+<h3 id="sp2-reset">2.4 Ramsey's RESET test</h3>
+<p>RESET (regression specification error test) is a general test of specification error.</p>
+<ol class="steps">
+ <li>Fit the suspect model, e.g. \(\Y_i=\lambda_1+\lambda_2\X_i+u_{3i}\), and obtain \(\Yh_i\).</li>
+ <li>If the plot of residuals against \(\Yh_i\) shows a pattern, add powers of \(\Yh_i\) (e.g. \(\Yh_i^2,\Yh_i^3\)) as regressors: \(\Y_i=\b1+\b2\X_i+\b3\Yh_i^2+\b4\Yh_i^3+\u_i\).</li>
+ <li>Compute the F test of the increase in R²:
+ <div class="eq">\[F=\frac{(R^2_{\text{new}}-R^2_{\text{old}})/\text{number of new regressors}}{(1-R^2_{\text{new}})/(n-\text{number of parameters in the new model})}\]</div></li>
+ <li>If F is significant, the original model is mis-specified.</li>
+</ol>
+<p><b>Example (cost):</b> \(R^2_{\text{old}}=0.8409\) (linear); \(\Yh=2140.7223+476.6557\X-0.09187\Yh^2+0.000119\Yh^3\), \(R^2_{\text{new}}=0.9983\).</p>
+<div class="eq">\[F=\frac{(0.9983-0.8409)/2}{(1-0.9983)/(10-4)}=284.4035\]</div>
+<p>Highly significant: the linear cost function is mis-specified.</p>
+<div class="card warn"><b>Strength and weakness</b>RESET is easy and needs no specification of the alternative. But it doesn't tell you <em>what</em> the right alternative is.</div>
+
+<h3 id="sp2-lm">2.5 The Lagrange multiplier (LM) test for adding variables</h3>
+<ol class="steps">
+ <li>Estimate the restricted model (linear cost) and obtain residuals \(\uh_i\).</li>
+ <li>If the unrestricted (true) model includes \(\X^2,\X^3\), regress \(\uh_i\) on <em>all</em> regressors including the omitted ones: \(\uh_i=\alpha_1+\alpha_2\X_i+\alpha_3\X_i^2+\alpha_4\X_i^3+v_i\).</li>
+ <li>In large samples \(nR^2\sim\chi^2\) with df = number of restrictions (here 2).</li>
+ <li>If \(nR^2\) exceeds the critical value, reject the restricted model.</li>
+</ol>
+<p><b>Example:</b> R² = 0.9896, so \(nR^2=10(0.9896)=9.896\). χ²₀.₀₁(2) = 9.21: reject the linear model at 1%.</p>
+
+<h3 id="sp2-rain">2.6 Utts' Rainbow test</h3>
+<p>Idea: if the linear form is correct, a line fitted to the <em>central</em> part of the data should fit the <em>whole</em> data about as well. If the true relation is curved, the full-sample fit is much worse.</p>
+<ol class="steps">
+ <li>Fit the model to all n observations: \(\text{RSS}_{\text{full}}\).</li>
+ <li>Fit it to a central subset of m observations (e.g. the middle half by X, or by leverage): \(\text{RSS}_{\text{central}}\).</li>
+ <li>\(F=\dfrac{(\text{RSS}_{\text{full}}-\text{RSS}_{\text{central}})/(n-m)}{\text{RSS}_{\text{central}}/(m-k)}\sim F_{n-m,\;m-k}\).</li>
+ <li>A significant F means lack of fit: the functional form is wrong.</li>
+</ol>
+<div class="lab" id="lab-spec"><h4>Lab: the cost function under three tests</h4>
+<div class="btns"><button id="cfL" class="on">Linear</button><button id="cfQ">Quadratic</button><button id="cfC">Cubic</button></div>
+<div class="fig" style="margin:6px 0"><svg id="cfSvg" viewBox="0 0 400 240" role="img" aria-label="Cost data, fitted curve and residuals"></svg></div>
+<div class="out" id="cfOut"></div></div>
+<div class="quiz" data-quiz="q2"></div>
+</div></section>
+
+<section class="band" id="sp3" style="--hc:var(--h6)"><div class="wrap">
+<span class="tag">Section 3</span>
+<h2>Outliers, leverage and influential observations</h2>
+<div class="card story"><b>A short story</b>In a regression of stock-price changes on inflation across 20 countries, one country (Chile, with hyperinflation) sits far from the rest. With Chile included, the slope is positive and "highly significant"; drop it and the slope is practically zero. One observation was deciding the whole result.</div>
+<h3 id="sp3-def">3.1 Definitions</h3>
+<div class="grid2">
+ <div class="card concept"><b>Outlier</b>An observation with a <em>large residual</em> compared with the others: far from the fitted line vertically.</div>
+ <div class="card concept"><b>Leverage point</b>An observation <em>disproportionately distant from the bulk of the X values</em>. It can pull the line towards itself.</div>
+ <div class="card concept"><b>Influential point</b>A point whose removal changes the regression substantially. Influence ≈ leverage × being out of line.</div>
+</div>
+<div class="fig"><svg id="olSvg3" viewBox="0 0 400 140" role="img" aria-label="Three cases: outlier near mean, high leverage and influential, high leverage low influence"></svg><figcaption>(a) Outlier near X̄: low leverage, little influence. (b) Far from X̄ and out of line: high leverage and high influence. (c) Far from X̄ but on the line: high leverage, low influence. Solid line: all data; dashed: without the starred point.</figcaption></div>
+<h3 id="sp3-meas">3.2 Measuring leverage and outlyingness</h3>
+<ul>
+ <li><b>Leverage</b> (two-variable case): \(h_i=\dfrac1n+\dfrac{(\X_i-\Xb)^2}{\sum\x_j^2}\), between 1/n and 1; average \(k/n\). A common flag: \(h_i\gt2k/n\). (In matrix form, \(h_i\) is the i-th diagonal element of \(\Xm(\Xm'\Xm)^{-1}\Xm'\).)</li>
+ <li><b>Standardised residual</b> \(\uh_i/\sigh\); <b>studentised residual</b> \(\uh_i/(\sigh\sqrt{1-h_i})\): flag |value| &gt; 2.</li>
+ <li><b>Influence</b>: compare estimates with and without observation i (e.g. the change in \(\bh2\), DFBETA; or Cook's distance, which combines residual size and leverage).</li>
+</ul>
+<div class="lab" id="lab-out"><h4>Lab: drag a point and watch its influence</h4>
+<p class="muted" style="margin-top:0">The 10 consumption–income families plus one extra family (red). Move it.</p>
+<div class="row"><div><label for="olX">Extra point income X: <span id="olXv"></span></label><input type="range" id="olX" min="60" max="420" step="5" value="400"></div><div><label for="olY">Extra point consumption Y: <span id="olYv"></span></label><input type="range" id="olY" min="20" max="300" step="5" value="80"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="olSvg" viewBox="0 0 400 250" role="img" aria-label="Regression line with and without an extra point"></svg></div>
+<div class="out" id="olOut"></div></div>
+<h3 id="sp3-handle">3.3 What to do with them</h3>
+<p>Automatic rejection of outliers is not wise. An outlier may carry information other points cannot, arising from an unusual combination of circumstances worth investigating. Reject an outlier outright only if it can be traced to an error in recording or measurement. Otherwise investigate: check the data, report results with and without the point, consider a missing variable or a dummy for the special case, or a different functional form (logs often pull in extreme values).</p>
+<div class="quiz" data-quiz="q3"></div>
+</div></section>
+
+<section class="band alt" id="sp4" style="--hc:var(--h7)"><div class="wrap">
+<span class="tag">Section 4</span>
+<h2>Recursive least squares, recursive residuals and Chow's prediction failure test</h2>
+<h3 id="sp4-rls">4.1 Recursive least squares</h3>
+<p>The Chow test needs a known break date. If we don't know where (or whether) the structure changed, use <b>recursive least squares (RELS)</b>:</p>
+<ol class="steps">
+ <li>Estimate the model on the first few observations (e.g. 1970–1974 for U.S. savings on income).</li>
+ <li>Add one observation (1970–1975) and re-estimate; then 1970–1976; and so on to the end of the sample.</li>
+ <li>Plot each coefficient against the sample end-point.</li>
+ <li>Stable model: the estimates change little and randomly. A sharp, persistent shift signals a structural break.</li>
+</ol>
+<p>Useful for time series (naturally ordered), and for cross-sections ordered by a size variable (e.g. firm size).</p>
+<h3 id="sp4-rr">4.2 Recursive residuals</h3>
+<p>At each step, use the coefficients estimated from the first t − 1 observations to predict observation t. The standardised one-step-ahead prediction error is the <b>recursive residual</b>:</p>
+<div class="eq">\[w_t=\frac{\Y_t-\mathbf x_t'\bvh_{t-1}}{\sqrt{1+\mathbf x_t'(\Xm_{t-1}'\Xm_{t-1})^{-1}\mathbf x_t}},\qquad t=k+1,\dots,n\]</div>
+<p>Under a correct, stable model the \(w_t\) are independent \(N(0,\sig^2)\). Tests based on them include the <b>CUSUM</b> (cumulative sum of \(w_t/\sigh\), which should wander around zero inside significance bands) and CUSUM of squares. A drift outside the bands signals instability.</p>
+<div class="lab" id="lab-rec"><h4>Lab: recursive estimates for U.S. savings, 1970–1995</h4>
+<div class="btns"><button id="rcB" class="on">Recursive slope β̂₂</button><button id="rcW">Recursive residuals</button><button id="rcC">CUSUM</button></div>
+<div class="fig" style="margin:6px 0"><svg id="recSvg" viewBox="0 0 400 240" role="img" aria-label="Recursive estimates"></svg></div>
+<div class="out" id="recOut"></div></div>
+<h3 id="sp4-chow">4.3 Chow's prediction failure test</h3>
+<p>Estimate the model on the first \(n_1\) observations; use it to predict the next \(n_2\). If the structure is stable, the predictions should be close to the actual values.</p>
+<div class="eq">\[F=\frac{\left(\sum\hat u_t^{*2}-\sum\uh_t^2\right)/n_2}{\sum\uh_t^2/(n_1-k)}\sim F_{n_2,\;n_1-k}\]</div>
+<p>\(\sum\hat u_t^{*2}\) is the RSS from all \(n_1+n_2\) observations; \(\sum\uh_t^2\) the RSS from the first \(n_1\). Assumes independent, identically normal errors.</p>
+<ol class="steps">
+ <li><b>Savings example:</b> \(n_1=12\) (1970–1981), RSS = 1785.032; all 26 years RSS = 23,248.30; \(n_2=14\), k = 2.</li>
+ <li>\(F=\dfrac{(23248.30-1785.032)/14}{1785.032/10}=\dfrac{1533.09}{178.50}=8.59\).</li>
+ <li>\(F_{0.01}(14,10)\approx4.60\) → reject: the 1970–1981 equation fails to predict 1982–1995.</li>
+</ol>
+<div class="lab" id="lab-cpf"><h4>Lab: choose the split year</h4>
+<label for="cpY">First period ends in: <span id="cpYv"></span></label><input type="range" id="cpY" min="1975" max="1992" step="1" value="1981">
+<div class="out" id="cpOut"></div></div>
+<div class="quiz" data-quiz="q4"></div>
+</div></section>
+
+<section class="band" id="sp5" style="--hc:var(--h2)"><div class="wrap">
+<span class="tag">Section 5</span>
+<h2>Computer exercise: identifying outliers and testing specification in STATA</h2>
+<pre class="card" style="font-size:14px;line-height:1.5;white-space:pre-wrap"><code>regress cost output
+
+* Specification tests
+estat ovtest                 // Ramsey RESET (powers of fitted values)
+linktest                     // is yhat^2 significant?
+rvfplot, yline(0)            // residuals vs fitted: look for patterns
+* LM test by hand
+predict uhat, resid
+gen out2 = output^2
+gen out3 = output^3
+regress uhat output out2 out3
+display "nR2 = " e(N)*e(r2)
+
+* Outliers, leverage, influence
+predict lev, leverage        // h_i ; flag lev > 2k/n
+predict rstu, rstudent       // studentised residuals ; flag |rstu| > 2
+predict cook, cooksd         // Cook's distance ; flag > 4/n
+dfbeta                       // change in each coefficient
+lvr2plot                     // leverage vs squared residual
+list if lev > 2*2/_N | abs(rstu) > 2
+
+* Re-estimate without a suspect point and compare
+regress cost output if abs(rstu) <= 2
+
+* Recursive / stability (time series)
+tsset year
+rolling _b, window(10) recursive: regress sav inc</code></pre>
+<div class="tip"><b>Reading the results</b>A point with high leverage <em>and</em> a large studentised residual is the one to investigate. Always report how conclusions change with and without it.</div>
+</div></section>

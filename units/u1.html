@@ -1,0 +1,1297 @@
+<header class="hero">
+ <div class="wrap">
+  <span class="pill" style="--hc:var(--h1)">Basic Econometrics · Unit 1</span>
+  <h1>Simple and Multiple Regression Analysis</h1>
+  <p class="lead">From one family's grocery bill to a model with many explanatory variables and dummies: every formula is built step by step, worked with real data, and turned into exam answers.</p>
+  <div class="key" aria-label="Colour key for symbols">
+   <span style="background:var(--cY)">Blue = Y (dependent)</span>
+   <span style="background:var(--cX)">Green = X (explanatory)</span>
+   <span style="background:var(--cU)">Red = u, û (errors, residuals)</span>
+   <span style="background:var(--cB)">Violet = β, σ (unknown parameters)</span>
+  </div>
+  <p class="muted" style="font-size:15px">Each section has the same five steps: a story, the idea in plain words, the maths with every step, a worked example, and how it comes in the exam. A short quiz ends each section, and the bar at the top shows your progress.</p>
+ </div>
+</header>
+<nav class="links" aria-label="Sections">
+ <a href="#home" style="--c:var(--ink)">⌂ Units</a>
+ <a href="#s1" style="--c:var(--h1)">1 Intro</a>
+ <a href="#s2" style="--c:var(--h2)">2 PRF</a>
+ <a href="#s3" style="--c:var(--h3)">3 OLS</a>
+ <a href="#s4" style="--c:var(--h4)">4 CLRM</a>
+ <a href="#s5" style="--c:var(--h5)">5 BLUE</a>
+ <a href="#s6" style="--c:var(--h6)">6 t &amp; CI</a>
+ <a href="#s7" style="--c:var(--h7)">7 R² &amp; F</a>
+ <a href="#s8" style="--c:var(--h8)">8 Forms</a>
+ <a href="#s9" style="--c:var(--h9)">9 Multiple</a>
+ <a href="#s10" style="--c:var(--h10)">10 Tests</a>
+ <a href="#s11" style="--c:var(--h11)">11 Dummies</a>
+ <a href="#exam" style="--c:var(--h12)">Exam bank</a>
+ <a href="#rev" style="--c:var(--h1)">Checklist</a>
+ <span id="score">Quiz 0/0</span>
+</nav><!-- ============ 1 ============ -->
+<section class="band" id="s1" style="--hc:var(--h1)"><div class="wrap">
+<span class="tag">Section 1</span>
+<h2>What econometrics is, and where regression fits</h2>
+
+<div class="card story"><b>A short story</b>
+A district officer believes that richer households spend more on food, but not by as much as their income goes up. Theory says so, and so does common sense. But the officer needs a number: if income rises by one rupee, how many paise go to food? Is that number reliable, or could it be luck in the sample? Econometrics is the toolkit for turning a belief like this into a measured, tested number.</div>
+
+<h3 id="s1-def">1.1 The role of econometrics</h3>
+<div class="card concept"><b>Definition</b>
+Econometrics is the <em>measurement of economic relationships</em>. It combines economic theory, mathematical economics and statistics so that the parameters of an economic relationship get <em>numerical values</em>.</div>
+<p>Look at the three ingredients one at a time:</p>
+<ul>
+ <li><b>Economic theory</b> says which way the relationship runs. For example, consumption rises with income.</li>
+ <li><b>Mathematical economics</b> writes that relationship as an equation, for example \(\Y=\b1+\b2\X\). The equation is <em>exact</em>.</li>
+ <li><b>Statistics and data</b> estimate \(\b1,\b2\) from data and test them.</li>
+</ul>
+<p>The key point is that real economic behaviour is <b>random</b>. Two families with the same income do not spend exactly the same amount. Economic theory and mathematical models usually ignore this randomness. An econometric relationship builds it in on purpose, through a random <b>disturbance</b> (error) term \(\u\). Econometric tools then explain how the variables are related while allowing for that randomness.</p>
+
+<div class="grid2">
+ <div class="card concept"><b>Economic model and econometric model</b>An <em>economic model</em> is an exact theoretical statement, such as "consumption depends on income". An <em>econometric model</em> is that statement put into a usable form: a chosen functional form, a disturbance term, and assumptions about how the disturbance is distributed, so that it can be estimated from data.</div>
+ <div class="card concept"><b>Mathematical model and statistical model</b>A <em>mathematical (deterministic) model</em> says Y is exactly \(\b1+\b2X\). A <em>statistical (stochastic) model</em> says \(Y=\b1+\b2X+\u\), where \(\u\) is random. So Y has a probability distribution for each X, not one single value.</div>
+</div>
+<div class="card concept"><b>What is a model?</b>A model is a simplified representation of a real-world process. It keeps only the salient features of the thing being studied.</div>
+
+<h3 id="s1-model">1.2 What an econometric model contains</h3>
+<p>An econometric model has three parts:</p>
+<ol class="steps">
+ <li><b>A set of equations</b> describing behaviour. They come from the economic model and have two kinds of parts: <em>observed variables</em> and <em>disturbances</em>.</li>
+ <li><b>A statement about the errors</b> in the observed values of the variables.</li>
+ <li><b>A specification of the probability distribution</b> of the disturbances, for example normal with mean 0 and variance \(\sig^2\).</li>
+</ol>
+<p>And it has three aims:</p>
+<div class="grid2">
+ <div class="card"><b>1. Formulation and specification.</b> The model is derived from an economic model, but it can differ from it because of the choice of functional form, the stochastic structure of the variables, and so on.</div>
+ <div class="card"><b>2. Estimation and testing.</b> The model is estimated from the observed data and tested for suitability. Different estimation procedures give numerical values for the unknown parameters, and the most appropriate model is then selected.</div>
+ <div class="card"><b>3. Use.</b> Forecasting, and the formulation of policy.</div>
+</div>
+
+<h3 id="s1-data">1.3 Types of data</h3>
+<div class="fig"><svg viewBox="0 0 400 210" role="img" aria-label="Data types: cross-section, time series, panel">
+ <g font-size="13">
+ <rect x="8" y="10" width="120" height="150" rx="12" fill="color-mix(in srgb,#ff6b35 15%,transparent)" stroke="#ff6b35"/>
+ <text x="68" y="30" text-anchor="middle" font-weight="800">Cross-section</text>
+ <g fill="#2f7de1"><circle cx="30" cy="60" r="7"/><circle cx="55" cy="60" r="7"/><circle cx="80" cy="60" r="7"/><circle cx="105" cy="60" r="7"/></g>
+ <text x="68" y="95" text-anchor="middle">many units</text><text x="68" y="112" text-anchor="middle">one time point</text>
+ <text x="68" y="146" text-anchor="middle" font-style="italic">Yᵢ, i = 1..n</text>
+ <rect x="140" y="10" width="120" height="150" rx="12" fill="color-mix(in srgb,#2f7de1 15%,transparent)" stroke="#2f7de1"/>
+ <text x="200" y="30" text-anchor="middle" font-weight="800">Time series</text>
+ <polyline points="155,75 175,62 195,68 215,50 235,55 250,42" fill="none" stroke="#2f7de1" stroke-width="3"/>
+ <text x="200" y="95" text-anchor="middle">one unit</text><text x="200" y="112" text-anchor="middle">many periods</text>
+ <text x="200" y="146" text-anchor="middle" font-style="italic">Yₜ, t = 1..T</text>
+ <rect x="272" y="10" width="120" height="150" rx="12" fill="color-mix(in srgb,#8b5cf6 15%,transparent)" stroke="#8b5cf6"/>
+ <text x="332" y="30" text-anchor="middle" font-weight="800">Panel</text>
+ <g stroke-width="3" fill="none"><polyline points="287,70 310,60 335,64 375,48" stroke="#8b5cf6"/><polyline points="287,82 310,78 335,70 375,66" stroke="#1f9d55"/></g>
+ <text x="332" y="104" text-anchor="middle">same units</text><text x="332" y="121" text-anchor="middle">over time</text>
+ <text x="332" y="146" text-anchor="middle" font-style="italic">Yᵢₜ</text>
+ <text x="200" y="195" text-anchor="middle" font-size="13">Dummy data: qualitative, 1 = attribute present, 0 = absent</text>
+ </g></svg></div>
+<ul>
+ <li><b>Cross-section data</b> are many units (individuals, households, firms, districts) observed at one point in time.</li>
+ <li><b>Time series data</b> are one unit observed over successive periods.</li>
+ <li><b>Panel data</b> are the <em>same</em> cross-sectional units followed over time.</li>
+ <li><b>Dummy variable data</b> are qualitative. They show only whether a characteristic is present (1) or absent (0).</li>
+</ul>
+<div class="card warn"><b>Aggregation bias</b>
+Data are often aggregates: the sum of individual incomes, an index of many commodities, or totals over time and space. Aggregating can put <em>aggregation bias</em> into the estimated coefficients. Check whether such errors are possible <em>before</em> estimating the model.</div>
+
+<h3 id="s1-steps">1.4 The steps of a regression analysis</h3>
+<div class="fig"><svg viewBox="0 0 400 300" role="img" aria-label="Flowchart of regression analysis steps">
+ <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#ff6b35"/></marker></defs>
+ <g font-size="13" font-weight="700">
+ <g id="fl"></g>
+ </g></svg></div>
+<ol class="steps">
+ <li>State the problem under consideration.</li>
+ <li>Choose the relevant variables.</li>
+ <li>Collect data on those variables.</li>
+ <li>Specify the model, meaning its equation and functional form.</li>
+ <li>Choose a method for fitting it, such as ordinary least squares.</li>
+ <li>Fit the model.</li>
+ <li>Validate and criticise the model. If it fails, go back to step 4.</li>
+ <li>Use the chosen model to solve the problem that was posed.</li>
+</ol>
+
+<h3 id="s1-hyp">1.5 From research question to hypothesis</h3>
+<p>A research proposal has these parts:</p>
+<ul>
+ <li>a statement of the problem (what motivates the study?)</li>
+ <li>a review of the literature</li>
+ <li>the research gaps</li>
+ <li>objectives and hypotheses</li>
+ <li>methodology or research design, built on a theoretical or conceptual framework</li>
+</ul>
+<p>Three design questions also need answers:</p>
+<ul>
+ <li><b>scale</b>: the unit of analysis (individual, team, firm, industry) and how many units to include</li>
+ <li><b>time order</b>: a single point in time, or longitudinal</li>
+ <li><b>comparative dimensions</b></li>
+</ul>
+<p>Regression tests a <b>null hypothesis \(H_0\)</b>, which always says there is <em>no relationship</em>. Here are some examples of turning a claim into a null:</p>
+<div class="scroll"><table><tr><th class="l">Claim</th><th class="l">Null hypothesis \(H_0\)</th></tr>
+<tr><td class="l">A capitalist economy brings prosperity</td><td class="l">A capitalist economy has no relationship with prosperity</td></tr>
+<tr><td class="l">A genetically "superior" race is more intelligent</td><td class="l">A person's intelligence has no relationship with race or genes</td></tr>
+<tr><td class="l">Gender relations in hierarchical societies are cohesive and peaceful</td><td class="l">Gender relations in hierarchical societies have nothing to do with cohesiveness and peacefulness</td></tr>
+<tr><td class="l">Drug consumption causes abusive behaviour in men. Refined: drug addiction causes abusive behaviour (gender-neutral)</td><td class="l">Drug addiction has no relationship with abusive behaviour</td></tr></table></div>
+<div class="tip"><b>Tip</b>Refine a claim before testing it. "Drug consumption causes abuse in men" first becomes "...in addicts", and then the gender-neutral "addiction causes abuse". A sharper claim gives a cleaner null.</div>
+
+<div class="card exam"><b>How this comes in the exam</b>Expect 2-markers such as "Define econometrics", "Distinguish an economic model from an econometric model", "What is aggregation bias?" and "List the types of data". A 5-marker may ask for the steps of regression analysis, or the components and aims of an econometric model.</div>
+<div class="quiz" data-quiz="q1"></div>
+</div></section>
+<!-- ============ 2 ============ -->
+<section class="band alt" id="s2" style="--hc:var(--h2)"><div class="wrap">
+<span class="tag">Section 2</span>
+<h2>The population regression function, built from scratch</h2>
+
+<div class="card story"><b>A short story</b>
+Picture a small community of exactly 60 families. Each week we record two things for every family: its income \(\X\) and what it spends on consumption \(\Y\), both in dollars. Incomes come in ten levels, from 80 to 260. This whole community is our <b>population</b>. We know everything about it, so we can watch the regression line being born.</div>
+
+<h3 id="s2-meaning">2.1 What regression means and what it is for</h3>
+<p>Regression analysis describes and evaluates the relationship between variables. It looks at how one variable depends on others.</p>
+<ul>
+ <li>The variable we want to explain, \(\Y\), is called the <b>dependent</b>, response, outcome or explained variable (also the <em>regressand</em>).</li>
+ <li>The variable doing the explaining, \(\X\), is called the <b>independent</b>, explanatory or predictor variable (also the <em>regressor</em>). With several of them we write \(X_1,\dots,X_k\).</li>
+ <li>With one explanatory variable (\(k=1\)) we have a <b>simple</b> regression. With more than one (\(k>1\)) we have a <b>multiple</b> regression.</li>
+</ul>
+<p>Examples: \(\Y\) = sales and \(\X\) = advertising expenditure; \(\Y\) = consumption and \(\X\) = income.</p>
+<div class="card concept"><b>Objectives of a regression model</b>
+<ol style="margin:0;padding-left:20px">
+ <li>Estimate the effect of a change in key indicators, variables or policies on the outcome variable.</li>
+ <li>Forecast how much \(\Y\) will change for a given value of \(\X\).</li>
+</ol>
+Econometrics mostly deals with <em>stochastic (probabilistic)</em> relationships. \(\Y\) depends on \(\X\), but also on a large number of random causes, which we summarise as a stochastic disturbance.</div>
+
+<h3 id="s2-pop">2.2 Step 1: a whole population</h3>
+<p>Here is the full community. Each column is one income level, and the numbers in it are the weekly spending of every family at that income.</p>
+<div class="scroll"><table id="t21"></table></div>
+<p class="cap">Weekly family income \(\X\) (columns) and weekly consumption \(\Y\) of each family, in dollars. The population has 60 families.</p>
+
+<h3 id="s2-cond">2.3 Step 2: conditional distributions</h3>
+<p>Fix income at \(\X=80\). Five families have that income, and they spend 55, 60, 65, 70 and 75. Picking one of them at random, each has a probability of \(1/5\). This is the <b>conditional distribution</b> of \(\Y\) given \(\X=80\), written \(p(\Y\mid \X=80)\). The vertical bar "∣" reads as "given".</p>
+<div class="eq">\[p(\Y=55\mid\X=80)=p(\Y=60\mid\X=80)=\dots=p(\Y=75\mid\X=80)=\tfrac15\]</div>
+<p>Every income level has its own conditional distribution. At \(\X=140\) there are seven families, so each has probability \(1/7\).</p>
+
+<h3 id="s2-mean">2.4 Step 3: conditional means</h3>
+<p>The <b>conditional mean</b> (conditional expectation) is the average of \(\Y\) within one income group. It is each value times its probability, added up:</p>
+<div class="eq">\[\E(\Y\mid\X=X_i)=\sum_j Y_j\,p(Y_j\mid X=X_i)\]</div>
+<p>For \(\X=80\):</p>
+<div class="eq">\[\E(\Y\mid\X=80)=55\cdot\tfrac15+60\cdot\tfrac15+65\cdot\tfrac15+70\cdot\tfrac15+75\cdot\tfrac15=\frac{325}{5}=65\]</div>
+<p>Do this for every column and you get the bottom row of the table: 65, 77, 89, …, 173. Each income level has one average consumption.</p>
+
+<div class="lab" id="lab-pop"><h4>Lab: explore the population</h4>
+<p class="muted" style="margin-top:0">Tap an income level to highlight its families and their conditional mean. Then switch on the line joining the means.</p>
+<div class="btns" id="popBtns"></div>
+<div class="btns"><button id="popLine">Show the line through the means</button></div>
+<div class="fig" style="margin:6px 0"><svg id="popSvg" viewBox="0 0 400 290" role="img" aria-label="Scatter of the 60 families"></svg></div>
+<div class="out" id="popOut">Tap an income level.</div>
+</div>
+
+<h3 id="s2-line">2.5 Step 4: join the means and you have the PRF</h3>
+<p>Plot the ten conditional means and they lie on a straight line. Check it: going from \(\X=80\) to \(\X=100\) (a rise of 20), the mean rises from 65 to 77, which is 12. Every further step of 20 also adds 12. A constant rise per unit is exactly what a straight line is:</p>
+<div class="eq">\[\text{slope}=\frac{\Delta \E(\Y\mid\X)}{\Delta\X}=\frac{12}{20}=0.6,\qquad \text{intercept}=65-0.6(80)=17\]</div>
+<div class="eq">\[\boxed{\E(\Y\mid\X_i)=17+0.6\,\X_i}\]</div>
+<p>In general we write this line with unknown numbers \(\b1\) and \(\b2\):</p>
+<div class="eq">\[\E(\Y\mid\X_i)=f(\X_i)=\b1+\b2\X_i\tag{PRF}\]</div>
+<div class="card concept"><b>Population regression function (PRF)</b>The PRF is the locus of the conditional means of \(\Y\) for fixed values of \(\X\). It tells us how the <em>average</em> response of \(\Y\) varies with \(\X\). Here \(\b1\) is the <b>intercept</b>, the mean of \(\Y\) when \(\X=0\), and \(\b2\) is the <b>slope</b>, the change in mean \(\Y\) for a one-unit rise in \(\X\). They are fixed but unknown <b>parameters</b>, which is why they are violet.</div>
+
+<h4>Why a <em>linear</em> function?</h4>
+<p>"Linear" can mean two things:</p>
+<ul>
+ <li><b>linear in the variables</b>: \(\X\) appears only to the power 1. \(\b1+\b2X^2\) is not linear in this sense.</li>
+ <li><b>linear in the parameters</b>: each \(\beta\) appears only to the power 1, and no \(\beta\) is multiplied or divided by another. \(\b1+\b2X^2\) <em>is</em> linear in parameters. \(\b1+\b2^2X\) is not.</li>
+</ul>
+<p>Regression analysis means <b>linear in parameters</b>. Lines are the simplest shape, they fit our population exactly, and linearity in parameters makes estimation easy, as Section 3 shows. Curves are still allowed through transformations (Section 8).</p>
+
+<h3 id="s2-u">2.6 Step 5: where the error term \(\u\) comes from</h3>
+<p>The family at \(\X=80\) that spends 55 is <em>not</em> on the line, because the line says 65. Each family's spending is the group average plus its own deviation from that average. Call the deviation \(\u_i\):</p>
+<div class="eq">\[\u_i=\Y_i-\E(\Y\mid\X_i)\quad\Longrightarrow\quad \Y_i=\E(\Y\mid\X_i)+\u_i=\b1+\b2\X_i+\u_i\]</div>
+<p>For that family, \(\u=55-65=-10\). The term \(\u_i\) is the <b>stochastic disturbance</b>, or stochastic error term. It is a random variable that can be positive or negative. The equation \(\Y_i=\b1+\b2\X_i+\u_i\) is the <b>stochastic PRF</b>. It splits each \(\Y\) into two parts:</p>
+<ul>
+ <li>a <b>systematic (deterministic) part</b>, \(\b1+\b2\X_i\), which is the group mean</li>
+ <li>a <b>random (non-systematic) part</b>, \(\u_i\), the family's own departure from the mean</li>
+</ul>
+
+<h3 id="s2-zero">2.7 Step 6: why \(\E(\u\mid\X)=0\) follows automatically</h3>
+<p>Take the conditional expectation of both sides of \(\Y_i=\E(\Y\mid\X_i)+\u_i\), given \(\X_i\):</p>
+<ol class="steps">
+ <li>\(\E(\Y_i\mid\X_i)=\E[\E(\Y\mid\X_i)\mid\X_i]+\E(\u_i\mid\X_i)\). Expectation of a sum is the sum of expectations.</li>
+ <li>\(\E(\Y\mid\X_i)\) is already a fixed number once \(\X_i\) is known, so its expectation is itself: \(\E(\Y_i\mid\X_i)=\E(\Y\mid\X_i)+\E(\u_i\mid\X_i)\).</li>
+ <li>The left side equals the first term on the right, so they cancel: \(\boxed{\E(\u_i\mid\X_i)=0}\).</li>
+</ol>
+<p>Check it on the \(\X=80\) group: the deviations are −10, −5, 0, +5, +10, and their average is 0. Inside every group the positive and negative \(\u\)'s cancel. This is the "zero mean" assumption we will use throughout.</p>
+
+<h3 id="s2-why">2.8 Why include \(\u\) at all? Sources of the error term</h3>
+<div class="grid2">
+ <div class="card concept"><b>1. Randomness in human behaviour</b>People are unpredictable. Two identical families still behave differently.</div>
+ <div class="card concept"><b>2. Many omitted variables</b>Family size, wealth, tastes and so on each have a small effect. We leave them out and let \(\u\) carry their combined influence.</div>
+ <div class="card concept"><b>3. Measurement error in Y</b>Recorded spending may be wrong. The error ends up in \(\u\).</div>
+</div>
+<p class="muted">Other reasons: theory is vague, data are not available, peripheral variables have small effects, and a simple model is preferred (parsimony).</p>
+
+<h3 id="s2-srf">2.9 From population to sample: the SRF</h3>
+<p>In practice we never see the whole population. We see a <b>sample</b>, say one family drawn from each income level. From a sample we can only <em>estimate</em> the PRF. The estimate is the <b>sample regression function (SRF)</b>:</p>
+<div class="eq">\[\Yh_i=\bh1+\bh2\X_i\qquad\text{and}\qquad \Y_i=\bh1+\bh2\X_i+\uh_i\]</div>
+<p>Each symbol here:</p>
+<ul>
+ <li>\(\Yh_i\) ("Y-hat") estimates \(\E(\Y\mid\X_i)\).</li>
+ <li>\(\bh1,\bh2\) are <b>estimators</b> (formulas) of \(\b1,\b2\). A numerical value they produce is an <b>estimate</b>.</li>
+ <li>\(\uh_i=\Y_i-\Yh_i\) is the <b>residual</b>, the sample counterpart of \(\u_i\).</li>
+</ul>
+<p>A different sample gives a different SRF. So \(\bh2\) is itself a random variable with a <em>sampling distribution</em>. That one fact is the root of all the inference in Sections 5 and 6.</p>
+<div class="fig"><svg viewBox="0 0 400 250" role="img" aria-label="PRF and SRF lines with error and residual">
+ <line x1="40" y1="215" x2="390" y2="215" class="ax"/><line x1="40" y1="215" x2="40" y2="15" class="ax"/>
+ <line x1="50" y1="190" x2="380" y2="60" stroke="#8b5cf6" stroke-width="3"/>
+ <line x1="50" y1="170" x2="380" y2="85" stroke="#2f7de1" stroke-width="3" stroke-dasharray="7 5"/>
+ <circle cx="250" cy="70" r="7" fill="#2f7de1"/>
+ <line x1="250" y1="70" x2="250" y2="111" stroke="#e0453a" stroke-width="3"/>
+ <line x1="257" y1="70" x2="257" y2="118" stroke="#e0453a" stroke-width="2" stroke-dasharray="3 3"/>
+ <text x="262" y="92" font-size="14" fill="#e0453a" font-weight="800">uᵢ</text>
+ <text x="215" y="98" font-size="14" fill="#e0453a" font-weight="800">ûᵢ</text>
+ <text x="300" y="58" font-size="13" font-weight="800" fill="#8b5cf6">PRF: E(Y|X)=β₁+β₂X</text>
+ <text x="235" y="150" font-size="13" font-weight="800" fill="#2f7de1">SRF: Ŷ=β̂₁+β̂₂X</text>
+ <text x="210" y="236" font-size="13" text-anchor="middle">X (Xᵢ marked by the point)</text>
+ <text x="16" y="110" font-size="13" transform="rotate(-90 16 110)" text-anchor="middle">Y</text>
+</svg><figcaption>The true line (violet) is unknown. The sample line (dashed blue) estimates it. For the same point, the residual ûᵢ (gap to the SRF) estimates the error uᵢ (gap to the PRF).</figcaption></div>
+
+<div class="card exam"><b>How this comes in the exam</b>2-markers: "Distinguish PRF and SRF", "What is a stochastic error term? Give its sources", "What does linear mean in regression?" A 10-mark question on the simple regression model usually opens with this construction, so be ready to draw the scatter, the conditional means and the line.</div>
+<div class="quiz" data-quiz="q2"></div>
+</div></section>
+<!-- ============ 3 ============ -->
+<section class="band" id="s3" style="--hc:var(--h3)"><div class="wrap">
+<span class="tag">Section 3</span>
+<h2>Ordinary least squares: finding the best line</h2>
+
+<div class="card story"><b>A short story</b>
+From our community we draw a sample of 10 families, one at each income level. You and a friend each draw a line by eye through the 10 points, and the two lines differ. Whose line is "best"? We need a rule that everyone agrees on and that gives a single answer. Least squares is that rule.</div>
+
+<h3 id="s3-idea">3.1 The idea in plain words</h3>
+<p>Through any scatter of points you can draw many possible regression lines. Every line leaves a set of <b>residuals</b>, the vertical gaps \(\uh_i=\Y_i-\Yh_i\) between each point and the line. A good line keeps the residuals small. We cannot just add them up, because positive and negative gaps cancel: a terrible line can have \(\sum\uh_i=0\). So we <b>square</b> them first. Squaring makes every gap positive and penalises big misses heavily. Then we choose the line with the <b>smallest residual sum of squares (RSS)</b>. That is ordinary least squares (OLS).</p>
+
+<div class="lab" id="lab-rss"><h4>Lab: hunt for the minimum RSS yourself</h4>
+<p class="muted" style="margin-top:0">These are the 10 sample families. Move the intercept and slope and watch the red residual squares. The OLS line is the one that makes RSS as small as it can be.</p>
+<div class="row"><div><label for="rssA">Intercept: <span id="rssAv"></span></label><input type="range" id="rssA" min="-20" max="70" step="0.5" value="45"></div>
+<div><label for="rssB">Slope: <span id="rssBv"></span></label><input type="range" id="rssB" min="0.2" max="0.8" step="0.005" value="0.4"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="rssSvg" viewBox="0 0 400 280" role="img" aria-label="Trial regression line with residual squares"></svg></div>
+<div class="out" id="rssOut"></div>
+<div class="btns"><button id="rssSnap">Snap to the OLS line</button></div>
+</div>
+
+<h3 id="s3-deriv">3.2 Deriving the OLS estimators: every step</h3>
+<p>We pick \(\bh1,\bh2\) to make this function as small as possible:</p>
+<div class="eq">\[\text{RSS}(\bh1,\bh2)=\sum_{i=1}^{n}\uh_i^{\,2}=\sum_{i=1}^{n}\left(\Y_i-\bh1-\bh2\X_i\right)^2\]</div>
+<p>A smooth function is at its minimum where its slope in every direction is zero. So we take the partial derivative with respect to each unknown and set it to zero. By the chain rule, the derivative of \((\text{stuff})^2\) is \(2(\text{stuff})\times\) the derivative of the stuff.</p>
+<ol class="steps">
+ <li><b>Differentiate with respect to \(\bh1\).</b> The inside derivative is \(-1\):
+ <div class="eq">\[\frac{\partial\,\text{RSS}}{\partial\bh1}=\sum 2(\Y_i-\bh1-\bh2\X_i)(-1)=-2\sum(\Y_i-\bh1-\bh2\X_i)=0\]</div></li>
+ <li><b>Differentiate with respect to \(\bh2\).</b> The inside derivative is \(-\X_i\):
+ <div class="eq">\[\frac{\partial\,\text{RSS}}{\partial\bh2}=-2\sum(\Y_i-\bh1-\bh2\X_i)\X_i=0\]</div></li>
+ <li><b>Divide each equation by −2.</b> Then spread the sums, remembering that \(\sum\bh1=n\bh1\) because \(\bh1\) is the same for every \(i\). This gives the two <b>normal equations</b>:
+ <div class="eq">\[\textstyle\sum\Y_i=n\bh1+\bh2\sum\X_i\tag{N1}\]</div>
+ <div class="eq">\[\textstyle\sum\Y_i\X_i=\bh1\sum\X_i+\bh2\sum\X_i^2\tag{N2}\]</div></li>
+ <li><b>Solve (N1) for \(\bh1\).</b> Divide by \(n\) and rearrange. Since \(\sum\Y_i/n=\Yb\) and \(\sum\X_i/n=\Xb\):
+ <div class="eq">\[\Yb=\bh1+\bh2\Xb\quad\Longrightarrow\quad\boxed{\bh1=\Yb-\bh2\Xb}\]</div></li>
+ <li><b>Substitute into (N2).</b>
+ <div class="eq">\[\textstyle\sum\Y_i\X_i=(\Yb-\bh2\Xb)\sum\X_i+\bh2\sum\X_i^2 = \Yb\sum\X_i+\bh2\left(\sum\X_i^2-\Xb\sum\X_i\right)\]</div>
+ Use \(\sum\X_i=n\Xb\):
+ <div class="eq">\[\bh2=\frac{\sum\X_i\Y_i-n\Xb\Yb}{\sum\X_i^2-n\Xb^{\,2}}\]</div></li>
+ <li><b>"But how does this become the deviation formula?"</b> Define deviations from the mean: \(\x_i=\X_i-\Xb\) and \(\y_i=\Y_i-\Yb\). Lowercase always means a deviation. Expand:
+ <div class="eq">\[\textstyle\sum\x_i\y_i=\sum(\X_i-\Xb)(\Y_i-\Yb)=\sum\X_i\Y_i-\Yb\sum\X_i-\Xb\sum\Y_i+n\Xb\Yb\]</div>
+ <div class="eq">\[\textstyle=\sum\X_i\Y_i-n\Xb\Yb-n\Xb\Yb+n\Xb\Yb=\sum\X_i\Y_i-n\Xb\Yb\]</div>
+ In the same way, \(\sum\x_i^2=\sum\X_i^2-n\Xb^{\,2}\). So the numerator and denominator above are just deviation sums:
+ <div class="eq">\[\boxed{\bh2=\frac{\sum\x_i\y_i}{\sum\x_i^2}}\]</div></li>
+ <li><b>Is it a minimum, not a maximum?</b> The second derivatives are \(2n>0\) and \(2\sum\X_i^2>0\). The Hessian determinant is \(4n\sum\x_i^2>0\) as long as the \(\X\)'s are not all equal. So the function curves upward and we really have a minimum.</li>
+</ol>
+<div class="tip"><b>Tip</b>Read \(\bh2=\sum\x\y/\sum\x^2\) as "the sample covariance of X and Y divided by the sample variance of X". Divide top and bottom by \(n-1\) and you can see it.</div>
+
+<h3 id="s3-num">3.3 Worked example: weekly consumption and income</h3>
+<div class="scroll"><table id="t33"></table></div>
+<p class="cap">\(\x=\X-\Xb\), \(\y=\Y-\Yb\). The last two columns use the fitted line found below.</p>
+<ol class="steps">
+ <li>Means: \(\Yb=1110/10=111\) and \(\Xb=1700/10=170\).</li>
+ <li>Deviation sums from the table: \(\sum\x_i\y_i=16{,}800\) and \(\sum\x_i^2=33{,}000\).</li>
+ <li>Slope: \(\bh2=16800/33000=0.5091\).</li>
+ <li>Intercept: \(\bh1=111-0.5091(170)=24.4545\).</li>
+ <li>Fitted line: \(\Yh_i=24.4545+0.5091\X_i\).</li>
+</ol>
+<div class="card concept"><b>Interpretation</b>Within the sample income range of 80 to 260 dollars, a 1-dollar rise in weekly income raises <em>mean</em> weekly consumption by about 51 cents. That is the estimated marginal propensity to consume, and it lies between 0 and 1 as Keynes expected. The intercept of 24.45 is the mean consumption when income is zero. Read it mechanically and with care, because \(\X=0\) lies outside the data.</div>
+<p>A second example, <b>food expenditure in India</b>: 55 rural households, with food spending regressed on total spending (a proxy for income), both in rupees:</p>
+<div class="eq">\[\widehat{\text{FoodExp}}_i=94.2087+0.4368\,\text{TotalExp}_i,\qquad r^2=0.3698\]</div>
+<p>Each extra rupee of total spending raises food spending by about 44 paise on average. A low \(r^2\) like this is typical of cross-section data, where households differ a lot.</p>
+
+<h3 id="s3-props">3.4 Numerical properties of the OLS line</h3>
+<p>These hold in <em>every</em> sample, whatever the assumptions, because they follow from the normal equations.</p>
+<ol class="steps">
+ <li><b>The line passes through the means \((\Xb,\Yb)\).</b> Shown by \(\Yb=\bh1+\bh2\Xb\) in step 4.</li>
+ <li><b>The residuals sum to zero.</b> (N1) is \(\sum(\Y_i-\bh1-\bh2\X_i)=\sum\uh_i=0\), so the mean residual \(\bar{\uh}=0\).</li>
+ <li><b>The mean of the fitted values equals the mean of the actual values.</b> \(\Yh_i=\Y_i-\uh_i\), so \(\bar{\Yh}=\Yb-\bar{\uh}=\Yb\).</li>
+ <li><b>The residuals are uncorrelated with \(\X\).</b> (N2) is \(\sum\uh_i\X_i=0\).</li>
+ <li><b>The residuals are uncorrelated with the fitted values.</b> \(\sum\Yh_i\uh_i=\bh1\sum\uh_i+\bh2\sum\X_i\uh_i=0+0=0\). Check the last column of the table: it sums to almost 0.</li>
+</ol>
+<p>In deviation form the SRF reads \(\y_i=\bh2\x_i+\uh_i\), with \(\yh_i=\bh2\x_i\). The intercept disappears because the line passes through the means.</p>
+
+<div class="lab" id="lab-ols"><h4>Lab: your own regression calculator</h4>
+<p class="muted" style="margin-top:0">Paste or edit pairs (X, Y), one pair per line. It opens with the 10 consumption–income families. Everything recomputes as you type: the coefficients, standard errors, t, r², F and the 95% intervals.</p>
+<label for="olsData">Data (X, Y)</label>
+<textarea id="olsData" rows="7"></textarea>
+<div class="btns"><button id="olsReset">Reset to the consumption data</button></div>
+<div class="fig" style="margin:6px 0"><svg id="olsSvg" viewBox="0 0 400 260" role="img" aria-label="Scatter with fitted OLS line"></svg></div>
+<div class="out" id="olsOut"></div>
+</div>
+
+<div class="card exam"><b>How this comes in the exam</b>"Derive the OLS estimators of the two-variable model" is a classic 10-marker: the RSS, two derivatives, normal equations, solution, the deviation form, and the second-order condition. Numericals give you \(\sum\x\y\), \(\sum\x^2\) and the means, and ask for \(\bh1,\bh2\) and an interpretation.</div>
+<div class="quiz" data-quiz="q3"></div>
+</div></section>
+<!-- ============ 4 ============ -->
+<section class="band alt" id="s4" style="--hc:var(--h4)"><div class="wrap">
+<span class="tag">Section 4</span>
+<h2>The classical linear regression model: its assumptions</h2>
+
+<div class="card story"><b>A short story</b>
+OLS will always hand you a line, even for nonsense data. To say how close \(\bh2=0.5091\) is likely to be to the true \(\b2\), or how close \(\Yh\) is to \(\E(\Y\mid\X)\), we must be specific about how the \(\X\)'s and the \(\u\)'s were generated. The CLRM assumptions are that specification.</div>
+
+<h3 id="s4-why">4.1 Why the assumptions matter</h3>
+<p>The model \(\Y_i=\b1+\b2\X_i+\u_i\) says \(\Y_i\) depends on <em>both</em> \(\X_i\) and \(\u_i\). Unless we state how \(\X_i\) and \(\u_i\) arise, no statistical inference about \(\Y_i\), \(\b1\) or \(\b2\) is possible. So the assumptions about the regressor(s) and the error term are critical to a valid interpretation of the estimates.</p>
+
+<h3 id="s4-a1">Assumption 1: the model is linear in the parameters</h3>
+<p>The model may or may not be linear in the variables, but it must be linear in the \(\beta\)'s.</p>
+<div class="card concept"><b>Formal test</b>Take the partial derivative of \(\Y\) with respect to each parameter. If <em>all</em> of these derivatives are independent of the parameters, the model is linear (in parameters). If any one depends on a parameter, the model is nonlinear. Equivalently, each parameter appears only to the first power and is not multiplied or divided by another parameter.</div>
+<div class="scroll"><table>
+<tr><th class="l">Model</th><th class="l">\(\partial Y/\partial\b2\)</th><th class="l">Linear in parameters?</th></tr>
+<tr><td class="l">\(\Y=\b1+\b2\X^2\)</td><td class="l">\(\X^2\): free of β</td><td class="l">Yes (though not linear in X)</td></tr>
+<tr><td class="l">\(\Y=\b1+\b2\ln\X\)</td><td class="l">\(\ln\X\)</td><td class="l">Yes</td></tr>
+<tr><td class="l">\(\Y=\b1+\b2^2\X\)</td><td class="l">\(2\b2\X\): contains β</td><td class="l">No</td></tr>
+<tr><td class="l">\(\Y=\b1+\b2\X^{\b3}\)</td><td class="l">\(\X^{\b3}\): contains β₃</td><td class="l">No</td></tr></table></div>
+<p class="muted">Whether a model is linear is <em>not</em> decided by whether the explanatory variables enter linearly.</p>
+
+<h3 id="s4-a2">Assumption 2: the X values are independent of the error term</h3>
+<p>The \(\X\)'s can be <b>fixed in repeated samples</b>: we keep the same 10 income levels and redraw only the \(\Y\)'s. Or they can be <b>stochastic</b>, sampled along with \(\Y\). The CLRM assumes fixed \(\X\). If \(\X\) is random, we assume \(\cov(\X_i,\u_i)=0\), meaning \(\X\) and \(\u\) are uncorrelated.</p>
+<p><b>Why a zero conditional mean gives zero covariance (proof):</b></p>
+<ol class="steps">
+ <li>\(\cov(\X,\u)=\E(\X\u)-\E(\X)\E(\u)\).</li>
+ <li>By the law of iterated expectations, \(\E(\u)=\E[\E(\u\mid\X)]=\E[0]=0\).</li>
+ <li>Likewise, \(\E(\X\u)=\E[\E(\X\u\mid\X)]=\E[\X\,\E(\u\mid\X)]=\E[\X\cdot0]=0\).</li>
+ <li>So \(\cov(\X,\u)=0-\E(\X)\cdot0=0\). The two are uncorrelated.</li>
+</ol>
+<p><b>Why it matters:</b> we assumed \(\X\) and \(\u\), which stands for all the omitted influences, have <em>separate and additive</em> effects on \(\Y\). If they were correlated, a change in \(\X\) would come with a change in \(\u\), and we could not separate their individual effects.</p>
+
+<h3 id="s4-a3">Assumption 3: zero mean of the disturbance, \(\E(\u_i\mid\X_i)=0\)</h3>
+<p>The factors left out of the model and lumped into \(\u_i\) do not <em>systematically</em> affect the mean of \(\Y\). Positive \(\u\)'s cancel negative ones, so their average effect on \(\Y\) is zero. Section 2.7 showed that this holds by construction. It also implies there is <b>no specification bias</b> (no specification error) in the model: if an important variable were omitted, its effect would move the mean of \(\u\) away from zero.</p>
+
+<h3 id="s4-a4">Assumption 4: constant variance (homoscedasticity)</h3>
+<div class="eq">\[\var(\u_i\mid\X_i)=\E[\u_i-\E(\u_i\mid\X_i)]^2=\E(\u_i^2\mid\X_i)=\sig^2\quad\text{for every }i\]</div>
+<p>The first equality is the definition of variance. The second uses \(\E(\u_i\mid\X_i)=0\). The spread of the points around the line is the <em>same</em> at every \(\X\), neither growing nor shrinking as \(\X\) changes. Since \(\Y_i=\b1+\b2\X_i+\u_i\) and \(\X_i\) is fixed, \(\var(\Y_i\mid\X_i)=\sig^2\) too.</p>
+<div class="fig"><svg id="homoSvg" viewBox="0 0 400 250" role="img" aria-label="Homoscedastic versus heteroscedastic error distributions"></svg>
+<div class="btns" style="padding:0 6px"><button id="homoBtn" class="on" style="--hc:var(--h4)">Equal spread (homoscedastic)</button><button id="heteroBtn" style="--hc:var(--h4)">Funnel (heteroscedastic)</button></div>
+<figcaption>Toggle the two cases. Under the CLRM, every conditional distribution of Y has the same width. A funnel, where the spread grows with X, breaks Assumption 4.</figcaption></div>
+<p><b>Normality</b> is added for inference: \(\u_i\sim N(0,\sig^2)\) for all \(i\). The CLRM with normality is called the <b>classical normal linear regression model (CNLRM)</b>. Why normal? \(\u\) is the sum of many small independent influences, and by the central limit theorem such a sum tends to a normal distribution.</p>
+
+<h3 id="s4-a5">Assumption 5: no autocorrelation between the disturbances</h3>
+<div class="eq">\[\cov(\u_i,\u_j\mid\X_i,\X_j)=\E(\u_i\u_j)=0\qquad i\neq j\]</div>
+<p>Given the \(\X\)'s, the deviations of any two \(\Y\)'s from their means show no systematic pattern. A positive \(\u\) today does not make a positive \(\u\) tomorrow more likely. If it did, \(\Y_t\) would depend on \(\u_{t-1}\) as well as on \(\X_t\).</p>
+
+<h3 id="s4-other">Other assumptions</h3>
+<div class="grid2">
+ <div class="card concept"><b>6. More observations than parameters (n &gt; k)</b>With two parameters we need at least 3 observations. With only 2 points the line passes through both exactly, every residual is 0, and \(\sigh^2=\text{RSS}/(n-2)\) cannot be computed.</div>
+ <div class="card concept"><b>7. Enough variability in the X values</b>Not all \(\X\)'s can be equal. If they were, \(\sum\x_i^2=0\) and \(\bh2=\sum\x\y/\sum\x^2\) would mean dividing by zero. No outliers should dominate either.</div>
+ <div class="card concept"><b>Correct specification</b>The model is correctly specified: the right variables and the right functional form.</div>
+ <div class="card concept"><b>No perfect multicollinearity</b>Needed once there are several X's (Section 9): no exact linear relation among the regressors.</div>
+</div>
+
+<h3 id="s4-road">4.2 What if the assumptions fail?</h3>
+<div class="scroll"><table><tr><th class="l">Assumption</th><th class="l">If it fails</th><th class="l">Covered in</th></tr>
+<tr><td class="l">Linear in parameters</td><td class="l">Nonlinear model needed</td><td class="l">Non-linear least squares unit</td></tr>
+<tr><td class="l">Constant variance</td><td class="l">Heteroscedasticity: OLS is still unbiased but no longer best</td><td class="l">Violations unit</td></tr>
+<tr><td class="l">No autocorrelation</td><td class="l">Serial correlation</td><td class="l">Violations unit</td></tr>
+<tr><td class="l">No exact collinearity</td><td class="l">Multicollinearity</td><td class="l">Violations unit</td></tr>
+<tr><td class="l">X uncorrelated with u</td><td class="l">OLS biased: simultaneity, errors in variables</td><td class="l">Simultaneous equations unit</td></tr>
+<tr><td class="l">Correct specification</td><td class="l">Specification bias</td><td class="l">Diagnostics unit</td></tr></table></div>
+
+<div class="card exam"><b>How this comes in the exam</b>"State and explain the assumptions of the CLRM" is very common at 5 and 10 marks. For each assumption, write it in symbols, give its meaning in one line, and say why it is needed. 2-markers: "What is homoscedasticity?", "What does linear in parameters mean?", "Why must n exceed the number of parameters?"</div>
+<div class="quiz" data-quiz="q4"></div>
+</div></section>
+<!-- ============ 5 ============ -->
+<section class="band" id="s5" style="--hc:var(--h5)"><div class="wrap">
+<span class="tag">Section 5</span>
+<h2>Properties of OLS: linear, unbiased, best (BLUE)</h2>
+
+<div class="card story"><b>A short story</b>
+Suppose the officer could send 1,000 survey teams. Each team draws its own sample of 10 families and computes its own \(\bh2\). The 1,000 slopes will differ. Do they centre on the true 0.6? How widely do they scatter? And could some other formula scatter less? The Gauss–Markov theorem answers all three questions.</div>
+
+<div class="lab" id="lab-samp"><h4>Lab: draw repeated samples from the population</h4>
+<p class="muted" style="margin-top:0">Each draw takes one family at random from each of the 10 income levels and fits OLS. The true slope in this population is 0.6.</p>
+<div class="btns"><button id="sampOne">Draw 1 sample</button><button id="sampMany">Draw 500 samples</button><button id="sampClear">Clear</button></div>
+<div class="fig" style="margin:6px 0"><svg id="sampSvg" viewBox="0 0 400 220" role="img" aria-label="Histogram of estimated slopes"></svg></div>
+<div class="out" id="sampOut">No samples yet.</div>
+</div>
+
+<h3 id="s5-gm">5.1 The Gauss–Markov theorem</h3>
+<div class="card concept"><b>Statement</b>Given the assumptions of the classical linear regression model, the least-squares estimators have <b>minimum variance</b> within the class of <b>linear unbiased</b> estimators. In short, they are <b>BLUE</b>: Best Linear Unbiased Estimators. An estimator such as \(\bh2\) is BLUE if:
+<ol style="margin:4px 0 0;padding-left:20px">
+ <li>it is <b>linear</b>: a linear function of a random variable such as the dependent variable \(\Y\);</li>
+ <li>it is <b>unbiased</b>: its expected value equals the true value, \(\E(\bh2)=\b2\);</li>
+ <li>it has <b>minimum variance</b> in the class of all linear unbiased estimators. An unbiased estimator with the least variance is called <b>efficient</b>.</li>
+</ol></div>
+<div class="fig"><svg id="gmSvg" viewBox="0 0 400 210" role="img" aria-label="Sampling distributions of OLS and an alternative unbiased estimator"></svg><figcaption>Both curves centre on the true β₂, so both estimators are unbiased. The OLS estimator β̂₂ (violet) is taller and narrower, so it has the least variance. The alternative β*₂ (orange) is linear and unbiased but more spread out.</figcaption></div>
+
+<h3 id="s5-lin">5.2 Proof of linearity</h3>
+<ol class="steps">
+ <li>Start from \(\bh2=\sum\x_i\y_i/\sum\x_i^2\), and write \(\y_i=\Y_i-\Yb\).</li>
+ <li>\(\sum\x_i\y_i=\sum\x_i\Y_i-\Yb\sum\x_i=\sum\x_i\Y_i\), because deviations from a mean always sum to zero: \(\sum\x_i=\sum\X_i-n\Xb=0\).</li>
+ <li>So \(\bh2=\sum k_i\Y_i\) with weights \(k_i=\dfrac{\x_i}{\sum\x_i^2}\). The weights depend only on the fixed \(\X\)'s, so \(\bh2\) is a weighted sum of the \(\Y\)'s, which makes it <b>linear in Y</b>.</li>
+</ol>
+<p><b>Four facts about the weights</b>, used again and again:</p>
+<div class="eq">\[\textstyle\sum k_i=\frac{\sum\x_i}{\sum\x_i^2}=0,\qquad \sum k_i\x_i=\frac{\sum\x_i^2}{\sum\x_i^2}=1,\qquad \sum k_i\X_i=\sum k_i(\x_i+\Xb)=1+\Xb\cdot0=1,\qquad \sum k_i^2=\frac{\sum\x_i^2}{(\sum\x_i^2)^2}=\frac{1}{\sum\x_i^2}\]</div>
+
+<h3 id="s5-unb">5.3 Proof of unbiasedness</h3>
+<ol class="steps">
+ <li>Substitute the true model \(\Y_i=\b1+\b2\X_i+\u_i\) into \(\bh2=\sum k_i\Y_i\):
+ <div class="eq">\[\bh2=\b1\textstyle\sum k_i+\b2\sum k_i\X_i+\sum k_i\u_i=\b1(0)+\b2(1)+\sum k_i\u_i\]</div></li>
+ <li>So \(\boxed{\bh2=\b2+\sum k_i\u_i}\). The estimator is the truth plus a weighted sum of errors.</li>
+ <li>Take expectations. The \(k_i\) are fixed, and \(\E(\u_i)=0\):
+ <div class="eq">\[\E(\bh2)=\b2+\textstyle\sum k_i\E(\u_i)=\b2\]</div></li>
+ <li>For the intercept: \(\bh1=\Yb-\bh2\Xb\), and averaging the true model gives \(\Yb=\b1+\b2\Xb+\ub\). So
+ <div class="eq">\[\bh1=\b1-(\bh2-\b2)\Xb+\ub\quad\Rightarrow\quad\E(\bh1)=\b1-0+0=\b1\]</div></li>
+</ol>
+<p class="muted">Unbiasedness is a <em>repeated-sampling</em> property. Keep the sample size fixed, draw many samples, and the average of the estimates equals the true value. Your lab histogram centres on 0.6 for exactly this reason.</p>
+
+<h3 id="s5-var">5.4 Variances and standard errors: every step</h3>
+<ol class="steps">
+ <li>From step 2 of the last proof, \(\bh2-\b2=\sum k_i\u_i\). So
+ <div class="eq">\[\var(\bh2)=\E(\bh2-\b2)^2=\E\Big(\textstyle\sum k_i\u_i\Big)^2\]</div></li>
+ <li>Square the sum. Each term \(k_i^2\u_i^2\) appears once, and each cross product \(k_ik_j\u_i\u_j\) appears twice:
+ <div class="eq">\[\E\Big(\textstyle\sum k_i^2\u_i^2+2\sum_{i\lt j}k_ik_j\u_i\u_j\Big)=\sum k_i^2\E(\u_i^2)+2\sum_{i\lt j}k_ik_j\E(\u_i\u_j)\]</div></li>
+ <li>Homoscedasticity gives \(\E(\u_i^2)=\sig^2\), and no autocorrelation gives \(\E(\u_i\u_j)=0\):
+ <div class="eq">\[\var(\bh2)=\sig^2\textstyle\sum k_i^2=\boxed{\dfrac{\sig^2}{\sum\x_i^2}}\qquad \se(\bh2)=\dfrac{\sig}{\sqrt{\sum\x_i^2}}\]</div></li>
+ <li>For the intercept, \(\bh1=\sum w_i\Y_i\) with \(w_i=\tfrac1n-\Xb k_i\). Then
+ <div class="eq">\[\var(\bh1)=\sig^2\textstyle\sum w_i^2=\sig^2\left(\frac1n+\frac{\Xb^2}{\sum\x_i^2}\right)=\boxed{\sig^2\dfrac{\sum\X_i^2}{n\sum\x_i^2}}\]</div>
+ The middle term of \(\sum w_i^2\) vanishes because \(\sum k_i=0\). The last step uses \(\sum\X_i^2=\sum\x_i^2+n\Xb^2\).</li>
+ <li>Covariance: \(\cov(\bh1,\bh2)=-\Xb\,\var(\bh2)\). If \(\Xb>0\), an overestimated slope comes with an underestimated intercept.</li>
+</ol>
+<p><b>What the formulas tell us.</b> The precision of \(\bh2\) improves (its variance falls) when:</p>
+<ul>
+ <li>\(\sig^2\) is smaller, meaning less noise around the line;</li>
+ <li>\(\sum\x_i^2\) is larger, meaning more spread in \(\X\) or more observations.</li>
+</ul>
+<p>This is Assumption 7 at work.</p>
+
+<h3 id="s5-sig">5.5 Estimating \(\sig^2\): why divide by \(n-2\)?</h3>
+<p>\(\sig^2\) is unknown, so we estimate it from the residuals: \(\sigh^2=\dfrac{\sum\uh_i^2}{n-2}\). Here is the proof that this is unbiased.</p>
+<ol class="steps">
+ <li>Write the residual in terms of the true errors. In deviation form, \(\y_i=\b2\x_i+(\u_i-\ub)\) and \(\uh_i=\y_i-\bh2\x_i\), so
+ <div class="eq">\[\uh_i=(\u_i-\ub)-(\bh2-\b2)\x_i\]</div></li>
+ <li>Square and sum:
+ <div class="eq">\[\textstyle\sum\uh_i^2=\sum(\u_i-\ub)^2+(\bh2-\b2)^2\sum\x_i^2-2(\bh2-\b2)\sum\x_i(\u_i-\ub)\]</div></li>
+ <li>First term: \(\E\sum(\u_i-\ub)^2=\E\big[\sum\u_i^2-n\ub^2\big]=n\sig^2-n\cdot\frac{\sig^2}{n}=(n-1)\sig^2\).</li>
+ <li>Second term: \(\E(\bh2-\b2)^2\sum\x_i^2=\frac{\sig^2}{\sum\x_i^2}\cdot\sum\x_i^2=\sig^2\).</li>
+ <li>Third term: \(\sum\x_i(\u_i-\ub)=\sum\x_i\u_i=(\bh2-\b2)\sum\x_i^2\), since \(\sum k_i\u_i=\sum\x_i\u_i/\sum\x_i^2\). So it equals \(-2\E(\bh2-\b2)^2\sum\x_i^2=-2\sig^2\).</li>
+ <li>Add them: \(\E\sum\uh_i^2=(n-1)\sig^2+\sig^2-2\sig^2=(n-2)\sig^2\). Hence \(\E(\sigh^2)=\sig^2\).</li>
+</ol>
+<p>The "2" is the number of parameters estimated. Estimating \(\bh1\) and \(\bh2\) imposes two restrictions on the residuals, \(\sum\uh_i=0\) and \(\sum\uh_i\X_i=0\), so only \(n-2\) residuals are free. These are the <b>degrees of freedom</b>. \(\sigh\) is called the <b>standard error of the regression</b>.</p>
+
+<h3 id="s5-best">5.6 Proof that OLS is "best" (minimum variance)</h3>
+<ol class="steps">
+ <li>Take any other linear estimator \(\bs2=\sum w_i\Y_i\).</li>
+ <li>Then \(\E(\bs2)=\b1\sum w_i+\b2\sum w_i\X_i\). For it to be unbiased we need \(\sum w_i=0\) and \(\sum w_i\x_i=\sum w_i\X_i=1\).</li>
+ <li>Its variance is \(\var(\bs2)=\sig^2\sum w_i^2\). Write \(w_i=k_i+(w_i-k_i)\):
+ <div class="eq">\[\textstyle\sum w_i^2=\sum k_i^2+\sum(w_i-k_i)^2+2\sum k_i(w_i-k_i)\]</div></li>
+ <li>The cross term is zero: \(\sum k_iw_i=\sum\x_iw_i/\sum\x_i^2=1/\sum\x_i^2=\sum k_i^2\).</li>
+ <li>So \(\var(\bs2)=\dfrac{\sig^2}{\sum\x_i^2}+\sig^2\textstyle\sum(w_i-k_i)^2\ \ge\ \var(\bh2)\), with equality only when \(w_i=k_i\), that is, when \(\bs2\) <em>is</em> OLS. ∎</li>
+</ol>
+
+<h3 id="s5-num">5.7 Worked example: precision of the consumption estimates</h3>
+<ol class="steps">
+ <li>RSS: \(\sum\uh_i^2=337.27\). With \(n-2=8\): \(\sigh^2=337.27/8=42.1591\), so \(\sigh=6.493\).</li>
+ <li>\(\var(\bh2)=42.1591/33000=0.0013\), so \(\se(\bh2)=0.0357\).</li>
+ <li>\(\sum\X_i^2=322000\). \(\var(\bh1)=42.1591\times\dfrac{322000}{10\times33000}=41.1370\), so \(\se(\bh1)=6.4138\).</li>
+ <li>\(\cov(\bh1,\bh2)=-170\times0.0012775=-0.2172\).</li>
+</ol>
+<div class="card concept"><b>Unbiased and consistent are different ideas</b>An estimator is <b>unbiased</b> if its average over repeated samples of a fixed size equals the true value. It is <b>consistent</b> if it gets closer and closer to the true value as the sample size grows. OLS under the CLRM has both properties.</div>
+
+<div class="card exam"><b>How this comes in the exam</b>"State and prove the Gauss–Markov theorem" (10 marks) needs linearity, unbiasedness, the variance and minimum variance, in that order. Shorter asks: "Prove that \(\bh2\) is unbiased", "Derive \(\var(\bh2)\)", "Why is \(\sigh^2\) computed with \(n-2\)?"</div>
+<div class="quiz" data-quiz="q5"></div>
+</div></section>
+<!-- ============ 6 ============ -->
+<section class="band alt" id="s6" style="--hc:var(--h6)"><div class="wrap">
+<span class="tag">Section 6</span>
+<h2>Statistical inference: t-tests and confidence intervals</h2>
+
+<div class="card story"><b>A short story</b>
+Our sample gave an MPC of 0.5091. A sceptic says the true MPC might be 0.3, and our number came from a lucky sample. Another says income has no effect at all, so \(\b2=0\). With the sampling distribution of \(\bh2\) we can put a probability on each claim. That lets us accept or reject them on evidence, not opinion.</div>
+
+<h3 id="s6-aim">6.1 What we want from inference</h3>
+<p>Our research question is "is there a linear association between \(\X\) and \(\Y\)?" We translate it into a statistical procedure. There are two:</p>
+<ul>
+ <li>a <b>hypothesis test</b> on the slope (the t-test);</li>
+ <li>an <b>analysis of variance (ANOVA) F-test</b>, covered in Section 7.</li>
+</ul>
+<p>With them we build confidence intervals and test hypotheses about the population intercept and slope. The aim is to draw research conclusions about \(\b1\) and \(\b2\), and especially to learn whether a linear relationship exists at all.</p>
+
+<h3 id="s6-dist">6.2 The sampling distribution of \(\bh2\)</h3>
+<ol class="steps">
+ <li>Section 5 gave \(\bh2=\b2+\sum k_i\u_i\). Under normality each \(\u_i\sim N(0,\sig^2)\), and a linear combination of normal variables is itself normal.</li>
+ <li>Its mean is \(\b2\) and its variance is \(\sig^2/\sum\x_i^2\), so
+ <div class="eq">\[\bh2\sim N\!\left(\b2,\ \frac{\sig^2}{\sum\x_i^2}\right),\qquad \bh1\sim N\!\left(\b1,\ \frac{\sig^2\sum\X_i^2}{n\sum\x_i^2}\right)\]</div></li>
+ <li>Standardise: subtract the mean and divide by the standard deviation:
+ <div class="eq">\[Z=\frac{\bh2-\b2}{\sig/\sqrt{\sum\x_i^2}}\sim N(0,1)\]</div></li>
+ <li>But \(\sig\) is unknown. We replace it with \(\sigh=\sqrt{\text{RSS}/(n-2)}\). It can be shown that \((n-2)\sigh^2/\sig^2\sim\chi^2_{n-2}\), independently of \(\bh2\). A standard normal divided by \(\sqrt{\chi^2_{df}/df}\) follows Student's t:
+ <div class="eq">\[t=\frac{Z}{\sqrt{\dfrac{(n-2)\sigh^2/\sig^2}{n-2}}}=\frac{\bh2-\b2}{\sigh/\sqrt{\sum\x_i^2}}=\boxed{\frac{\bh2-\b2}{\se(\bh2)}\sim t_{n-2}}\]</div>
+ The unknown \(\sig\) cancels. That is why the t statistic can be computed.</li>
+</ol>
+
+<h3 id="s6-ci">6.3 Confidence intervals, derived</h3>
+<ol class="steps">
+ <li>For a chosen level of significance \(\alpha\), say 5%, look up the critical value \(t_{\alpha/2}\) with \(n-2\) df. Then
+ <div class="eq">\[\Pr\!\left[-t_{\alpha/2}\le\frac{\bh2-\b2}{\se(\bh2)}\le t_{\alpha/2}\right]=1-\alpha\]</div></li>
+ <li>Multiply through by \(\se(\bh2)\), subtract \(\bh2\), and multiply by −1, which reverses the inequalities:
+ <div class="eq">\[\Pr\!\left[\bh2-t_{\alpha/2}\se(\bh2)\le\b2\le\bh2+t_{\alpha/2}\se(\bh2)\right]=1-\alpha\]</div></li>
+ <li>So the \(100(1-\alpha)\%\) confidence interval is \(\boxed{\bh2\pm t_{\alpha/2}\,\se(\bh2)}\), and likewise \(\bh1\pm t_{\alpha/2}\,\se(\bh1)\).</li>
+</ol>
+<p>The width of the interval is proportional to the standard error. A larger standard error means a wider interval and more uncertainty. That is why the standard error measures the <b>precision</b> of an estimator.</p>
+<div class="card warn"><b>Correct interpretation</b>The interval is random and \(\b2\) is fixed. In repeated sampling, 95 out of 100 intervals built this way will contain the true \(\b2\). You may <em>not</em> say "there is a 95% probability that \(\b2\) lies in 0.4268–0.5914". Once a specific interval is computed, \(\b2\) either lies in it or it does not.</div>
+
+<h3 id="s6-num">6.4 Worked example: intervals for the consumption function</h3>
+<ol class="steps">
+ <li>We have \(\bh2=0.5091\), \(\se=0.0357\), df = 8, and the 5% two-tail critical value \(t_{0.025,8}=2.306\).</li>
+ <li>Margin: \(2.306\times0.0357=0.0823\).</li>
+ <li>95% interval for \(\b2\): \(0.5091\pm0.0823\), that is, \(0.4268\le\b2\le0.5914\).</li>
+ <li>For \(\b1\): \(24.4545\pm2.306(6.4138)\), that is, \(9.6643\le\b1\le39.2448\).</li>
+</ol>
+<div class="fig"><svg id="ciSvg" viewBox="0 0 400 110" role="img" aria-label="Number line showing confidence interval for beta 2"></svg><figcaption>A hypothesised value of 0.3 lies outside the interval, so we reject it. Any value inside, such as 0.5, is not rejected.</figcaption></div>
+
+<h3 id="s6-test">6.5 Hypothesis testing: the two approaches</h3>
+<p>Write the <b>null hypothesis</b> \(H_0:\b2=\beta_2^*\) and the <b>alternative</b> \(H_1:\b2\ne\beta_2^*\) (two-sided) or \(H_1:\b2>\beta_2^*\) (one-sided).</p>
+<div class="grid2">
+ <div class="card concept"><b>A. Confidence-interval approach</b>Build the \(100(1-\alpha)\%\) interval. If \(\beta_2^*\) lies <em>outside</em> it, reject \(H_0\). If it lies inside, do not reject. The interval is the <em>acceptance region</em>, and everything outside is the <em>critical (rejection) region</em>.</div>
+ <div class="card concept"><b>B. Test-of-significance approach</b>Compute \(t=\dfrac{\bh2-\beta_2^*}{\se(\bh2)}\). If \(|t|>t_{\alpha/2,\,df}\), the result is <em>statistically significant</em>: reject \(H_0\). Otherwise it is not significant.</div>
+</div>
+<p>Some vocabulary:</p>
+<ul>
+ <li><b>Type I error</b>: rejecting a true \(H_0\). Its probability is \(\alpha\).</li>
+ <li><b>Type II error</b>: accepting a false \(H_0\).</li>
+ <li><b>p-value</b>: the exact significance level, meaning the smallest \(\alpha\) at which \(H_0\) can be rejected.</li>
+</ul>
+<p>The <b>"2-t" rule of thumb</b>: with df of about 20 or more and \(\alpha=5\%\), \(H_0:\b2=0\) is rejected when \(|t|\) exceeds 2.</p>
+
+<div class="lab" id="lab-t"><h4>Lab: the t-test machine</h4>
+<div class="row">
+ <div><label for="tB">Estimate \(\hat\beta\)</label><input type="number" id="tB" value="0.5091" step="any"></div>
+ <div><label for="tH">Hypothesised value \(\beta^*\)</label><input type="number" id="tH" value="0.3" step="any"></div>
+ <div><label for="tS">Standard error</label><input type="number" id="tS" value="0.0357" step="any"></div>
+ <div><label for="tD">Degrees of freedom</label><input type="number" id="tD" value="8" step="1" min="1"></div>
+ <div><label for="tA">Significance level α</label><select id="tA"><option value="0.10">10%</option><option value="0.05" selected>5%</option><option value="0.01">1%</option></select></div>
+ <div><label for="tT">Test</label><select id="tT"><option value="2">Two-tail</option><option value="1">One-tail (right)</option></select></div>
+</div>
+<div class="fig" style="margin:8px 0"><svg id="tSvg" viewBox="0 0 400 200" role="img" aria-label="t distribution with rejection regions"></svg></div>
+<div class="out" id="tOut"></div>
+<div class="btns"><button id="tP1">Consumption, H₀: β₂ = 0</button><button id="tP2">India food, H₀: β₂ = 0.5</button><button id="tP3">Child mortality, FLR</button></div>
+</div>
+
+<h3 id="s6-ex">6.6 Worked tests</h3>
+<ol class="steps">
+ <li><b>Is the MPC 0.3?</b> \(t=(0.5091-0.3)/0.0357=5.86\). This exceeds 2.306 (5%, 8 df), so reject \(H_0\). It agrees with the interval approach, since 0.3 lies outside 0.4268–0.5914.</li>
+ <li><b>Does income matter at all?</b> \(H_0:\b2=0\): \(t=0.5091/0.0357=14.26\), far beyond 2.306. Income is highly significant.</li>
+ <li><b>India food:</b> \(\bh2=0.4368\), \(\se=0.0783\), df = 53. For \(H_0:\b2=0\), \(t=5.5770\): reject. For \(H_0:\b2=0.5\), \(t=(0.4368-0.5)/0.0783=-0.8071\). Since \(|t|\lt 2.006\), do not reject. The data are consistent with an MPC for food of one half.</li>
+</ol>
+<div class="tip"><b>Tip</b>"Accept \(H_0\)" really means "do not reject". Many different nulls (0.45, 0.5, 0.55, …) would all survive the same data, so we never prove a null true.</div>
+
+<div class="card exam"><b>How this comes in the exam</b>Numericals almost always ask you to "test the significance of the slope at 5%" or to "construct a 95% CI for \(\b2\)". Show the formula, substitute, compare with the table value, and state your conclusion in words. The theory question is "Derive the t statistic and a confidence interval for \(\b2\)".</div>
+<div class="quiz" data-quiz="q6"></div>
+</div></section>
+<!-- ============ 7 ============ -->
+<section class="band" id="s7" style="--hc:var(--h7)"><div class="wrap">
+<span class="tag">Section 7</span>
+<h2>Goodness of fit, ANOVA F-test and prediction</h2>
+
+<div class="card story"><b>A short story</b>
+Spending varies a lot from family to family. How much of that variation does income account for, and how much is left to everything else? If income explained nothing, the best guess for any family would simply be the average, \(\Yb\). \(R^2\) measures how much better the regression line does than that "no relationship" guess.</div>
+
+<h3 id="s7-decomp">7.1 Splitting the total variation: TSS = ESS + RSS</h3>
+<div class="fig"><svg viewBox="0 0 400 240" role="img" aria-label="Decomposition of a deviation into explained and residual parts">
+ <line x1="40" y1="215" x2="390" y2="215" class="ax"/><line x1="40" y1="215" x2="40" y2="15" class="ax"/>
+ <line x1="40" y1="140" x2="390" y2="140" stroke="var(--mute)" stroke-dasharray="6 5" stroke-width="2"/>
+ <text x="385" y="133" font-size="13" text-anchor="end">Ȳ (no-relationship line)</text>
+ <line x1="50" y1="200" x2="380" y2="50" stroke="#0aa6b8" stroke-width="3"/>
+ <text x="300" y="68" font-size="13" font-weight="800" fill="#0aa6b8">SRF Ŷ</text>
+ <circle cx="290" cy="40" r="7" fill="#2f7de1"/>
+ <line x1="290" y1="140" x2="290" y2="91" stroke="#1f9d55" stroke-width="5"/>
+ <line x1="290" y1="91" x2="290" y2="40" stroke="#e0453a" stroke-width="5"/>
+ <line x1="270" y1="140" x2="270" y2="40" stroke="#2f7de1" stroke-width="3"/>
+ <text x="262" y="95" font-size="13" text-anchor="end" fill="#2f7de1" font-weight="800">yᵢ = Yᵢ − Ȳ</text>
+ <text x="298" y="70" font-size="13" fill="#e0453a" font-weight="800">ûᵢ (residual)</text>
+ <text x="298" y="122" font-size="13" fill="#1f9d55" font-weight="800">ŷᵢ = Ŷᵢ − Ȳ (explained)</text>
+ <text x="210" y="234" font-size="13" text-anchor="middle">X</text>
+</svg><figcaption>Each point's distance from the mean splits into a part the line explains and a part it leaves as residual.</figcaption></div>
+<ol class="steps">
+ <li>For each observation, \(\y_i=\yh_i+\uh_i\), the deviation identity in the figure.</li>
+ <li>Square both sides and sum over \(i\):
+ <div class="eq">\[\textstyle\sum\y_i^2=\sum\yh_i^2+\sum\uh_i^2+2\sum\yh_i\uh_i\]</div></li>
+ <li>The cross term is zero: \(\sum\yh_i\uh_i=\bh2\sum\x_i\uh_i=0\) by the normal equations. Therefore
+ <div class="eq">\[\underbrace{\textstyle\sum\y_i^2}_{\text{TSS}}=\underbrace{\textstyle\sum\yh_i^2}_{\text{ESS}}+\underbrace{\textstyle\sum\uh_i^2}_{\text{RSS}}\qquad\text{and}\qquad \text{ESS}=\bh2^{\,2}\textstyle\sum\x_i^2\]</div></li>
+</ol>
+<div class="grid2">
+ <div class="card concept"><b>TSS (total sum of squares)</b>How much the data points \(\Y_i\) vary around their mean \(\Yb\).</div>
+ <div class="card concept"><b>ESS (explained sum of squares)</b>How far the fitted regression line \(\Yh\) is from the horizontal "no relationship" line \(\Yb\).</div>
+ <div class="card concept"><b>RSS (residual sum of squares)</b>How much the data points vary around the fitted line \(\Yh\).</div>
+</div>
+
+<h3 id="s7-r2">7.2 The coefficient of determination \(r^2\)</h3>
+<p>Divide the identity by TSS: \(1=\dfrac{\text{ESS}}{\text{TSS}}+\dfrac{\text{RSS}}{\text{TSS}}\). Define</p>
+<div class="eq">\[\boxed{r^2=\frac{\text{ESS}}{\text{TSS}}=1-\frac{\text{RSS}}{\text{TSS}}=\frac{\bh2^{\,2}\sum\x_i^2}{\sum\y_i^2}}\]</div>
+<p>\(r^2\) is the share of the variation in \(\Y\) explained by \(\X\). It is never negative, and it lies between 0 and 1:</p>
+<ul>
+ <li>\(r^2=1\) is a perfect fit (all \(\uh=0\));</li>
+ <li>\(r^2=0\) means no linear relation (\(\bh2=0\));</li>
+ <li>a value close to 1 means \(\X\) explains most of the variation in \(\Y\).</li>
+</ul>
+<div class="fig"><svg viewBox="0 0 400 160" role="img" aria-label="Overlapping circles showing r squared">
+ <circle cx="160" cy="80" r="62" fill="color-mix(in srgb,#2f7de1 30%,transparent)" stroke="#2f7de1" stroke-width="2"/>
+ <circle cx="240" cy="80" r="62" fill="color-mix(in srgb,#1f9d55 30%,transparent)" stroke="#1f9d55" stroke-width="2"/>
+ <text x="120" y="84" font-size="16" font-weight="800" fill="#2f7de1">Y</text><text x="270" y="84" font-size="16" font-weight="800" fill="#1f9d55">X</text>
+ <text x="200" y="84" font-size="13" text-anchor="middle" font-weight="800">r²</text>
+ <text x="200" y="155" font-size="13" text-anchor="middle">Larger overlap → more of Y's variation explained by X</text>
+</svg></div>
+
+<h3 id="s7-r">7.3 The correlation coefficient \(r\)</h3>
+<div class="eq">\[r=\pm\sqrt{r^2}=\frac{\sum\x_i\y_i}{\sqrt{\sum\x_i^2\sum\y_i^2}}\]</div>
+<p>\(r\) measures the degree of <em>linear</em> association between X and Y. Its properties:</p>
+<ul>
+ <li>It lies between −1 and +1, and its sign is the sign of \(\bh2\).</li>
+ <li>It is symmetric: \(r_{XY}=r_{YX}\).</li>
+ <li>It does not depend on the origin or the scale of measurement.</li>
+ <li>If X and Y are independent, \(r=0\). But \(r=0\) does not imply independence: \(\Y=\X^2\) gives \(r=0\).</li>
+ <li>It measures linear association only, and it implies nothing about cause and effect.</li>
+</ul>
+<p>In regression, \(r^2\) is the more meaningful of the two.</p>
+<p><b>Consumption example:</b> \(\sum\y_i^2=8890\), so \(r^2=0.5091^2\times33000/8890=0.9621\) and \(r=0.9809\). Income explains about 96% of the variation in consumption.</p>
+
+<h3 id="s7-anova">7.4 The analysis of variance (ANOVA) F-test</h3>
+<p>A <b>mean square</b> is a sum of squares divided by its degrees of freedom:</p>
+<ul>
+ <li>TSS has \(n-1\) df, since one df is used up by \(\Yb\).</li>
+ <li>ESS has 1 df, one slope.</li>
+ <li>RSS has \(n-2\) df.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th class="l">Source of variation</th><th>Sum of squares</th><th>df</th><th>Mean square</th><th class="l">F</th></tr>
+<tr><td class="l">Regression (ESS)</td><td>\(\bh2^{\,2}\sum\x_i^2=r^2\sum\y_i^2\)</td><td>1</td><td>MSReg = ESS/1</td><td class="l" rowspan="2">\(F=\dfrac{\text{MSReg}}{\text{MSE}}\)</td></tr>
+<tr><td class="l">Residual (RSS)</td><td>\(\sum\y_i^2-\bh2^{\,2}\sum\x_i^2=(1-r^2)\sum\y_i^2\)</td><td>\(n-2\)</td><td>MSE = RSS/(n−2)</td></tr>
+<tr><td class="l">Total (TSS)</td><td>\(\sum\y_i^2\)</td><td>\(n-1\)</td><td></td><td></td></tr></table></div>
+<div class="grid2">
+ <div class="card concept"><b>MSReg</b>The average variation in \(\Y\) explained by the regression model. A higher MSReg means more of the total variance is accounted for.</div>
+ <div class="card concept"><b>MSE</b>The average size of the model's errors. A larger MSE means poorer performance. It equals \(\sigh^2\).</div>
+</div>
+<p><b>Why the ratio MSReg/MSE? The expected mean squares:</b></p>
+<div class="eq">\[\E(\text{MSReg})=\E\big(\bh2^{\,2}\textstyle\sum\x_i^2\big)=\sig^2+\b2^{\,2}\sum\x_i^2,\qquad \E(\text{MSE})=\E(\sigh^2)=\sig^2\]</div>
+<p>(The first comes from \(\E(\bh2^{\,2})=\var(\bh2)+[\E(\bh2)]^2=\sig^2/\sum\x^2+\b2^{\,2}\).) If \(H_0:\b2=0\) is true, both mean squares estimate the same \(\sig^2\), and the ratio is near 1. If \(\b2\ne0\), the numerator is inflated. So a large ratio is evidence against \(H_0\). Under \(H_0\), and with normal errors:</p>
+<div class="eq">\[F=\frac{\text{ESS}/1}{\text{RSS}/(n-2)}=\frac{\bh2^{\,2}\sum\x_i^2}{\sum\uh_i^2/(n-2)}\sim F_{1,\,n-2}\qquad\text{and, dividing by TSS,}\qquad F=\frac{r^2}{(1-r^2)/(n-2)}\]</div>
+<p>A larger F means the model fits better than a model with no explanatory variable. That signals a statistically significant relationship.</p>
+
+<h4>Worked example: ANOVA for consumption and income</h4>
+<div class="scroll"><table>
+<tr><th class="l">Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr>
+<tr><td class="l">Regression</td><td>8552.73</td><td>1</td><td>8552.73</td><td rowspan="2">8552.73/42.159 = <b>202.87</b></td></tr>
+<tr><td class="l">Residual</td><td>337.27</td><td>8</td><td>42.159</td></tr>
+<tr><td class="l">Total</td><td>8890.00</td><td>9</td><td></td><td></td></tr></table></div>
+<p>The 1% critical value \(F_{1,8}\) is 11.26, and 202.87 is far beyond it, so reject \(H_0:\b2=0\). Check against the t-test: \(t^2=14.24^2\approx202.8=F\), with the difference due to rounding.</p>
+
+<h3 id="s7-tf">7.5 The t-test and the F-test: similarities and differences</h3>
+<ul>
+ <li><b>Same answer for one slope.</b> The square of a t variable with \(k\) df is an F variable with (1, k) df. So with one regressor, \(t^2=F\), and both tests of \(H_0:\b2=0\) give identical conclusions.</li>
+ <li><b>Direction.</b> The t-test allows one-tailed tests and gives the sign of the effect. The F-test is always two-sided.</li>
+ <li><b>Other hypotheses.</b> The t-test can test \(\b2=\beta^*\ne0\). The F-test from ANOVA here tests only \(\b2=0\).</li>
+ <li><b>When to report which.</b> In simple regression, report the t. In multiple regression the F-test becomes essential: it tests all the slopes jointly, which the t-test cannot (Section 10).</li>
+</ul>
+
+<h3 id="s7-lof">7.6 The F-test for lack of linear fit</h3>
+<p>When several observations share the same \(\X\) value (replicates), the residual sum of squares can be split further into two parts:</p>
+<ul>
+ <li><b>pure error</b>: the variation of the \(\Y\)'s around their own group mean, which no line could remove;</li>
+ <li><b>lack of fit</b>: the distance of those group means from the fitted line.</li>
+</ul>
+<div class="eq">\[\underbrace{\textstyle\sum_{j}\sum_{i}(Y_{ij}-\hat Y_{j})^2}_{\text{SSE}}=\underbrace{\textstyle\sum_j\sum_i(Y_{ij}-\bar Y_j)^2}_{\text{SSPE (pure error)}}+\underbrace{\textstyle\sum_j n_j(\bar Y_j-\hat Y_j)^2}_{\text{SSLF (lack of fit)}}\]</div>
+<p>With \(c\) distinct X levels and \(n\) observations, the mean squares are \(\text{MSLF}=\text{SSLF}/(c-2)\) and \(\text{MSPE}=\text{SSPE}/(n-c)\). Under \(H_0\) (the true relation is linear), both estimate \(\sig^2\), so</p>
+<div class="eq">\[F=\frac{\text{MSLF}}{\text{MSPE}}\sim F_{c-2,\;n-c}\]</div>
+<p><b>Example with the 60-family community:</b> there are \(c=10\) income levels and \(n=60\) families. The group means (65, 77, …, 173) lie <em>exactly</em> on \(17+0.6\X\). So SSLF = 0 and F = 0: no evidence at all against linearity. SSPE = SSE = 7432.</p>
+<div class="warn"><b>Caution</b>The lack-of-fit test only gives evidence <em>against</em> linearity. If you reject the null and conclude there is a lack of linear fit, the test does not tell you which nonlinear function would work instead.</div>
+
+<h3 id="s7-pred">7.7 Prediction</h3>
+<p>Given a new value \(\X_0\), the point prediction is \(\Yh_0=\bh1+\bh2\X_0\). There are two different targets.</p>
+<p><b>Mean prediction</b>, of \(\E(\Y\mid\X_0)\). Its variance is derived with the variance of a sum:</p>
+<ol class="steps">
+ <li>\(\var(\Yh_0)=\var(\bh1)+\X_0^2\var(\bh2)+2\X_0\cov(\bh1,\bh2)\).</li>
+ <li>Substitute the three results from Section 5:
+ <div class="eq">\[\sig^2\left[\frac{\sum\X_i^2}{n\sum\x_i^2}+\frac{\X_0^2}{\sum\x_i^2}-\frac{2\X_0\Xb}{\sum\x_i^2}\right]\]</div></li>
+ <li>Write \(\sum\X_i^2=\sum\x_i^2+n\Xb^2\) and complete the square:
+ <div class="eq">\[\boxed{\var(\Yh_0)=\sig^2\left[\frac1n+\frac{(\X_0-\Xb)^2}{\sum\x_i^2}\right]}\]</div></li>
+</ol>
+<p><b>Individual prediction</b>, of a single \(\Y_0=\b1+\b2\X_0+\u_0\). The error is \(\Y_0-\Yh_0\), and the new \(\u_0\) adds one more \(\sig^2\):</p>
+<div class="eq">\[\var(\Y_0-\Yh_0)=\sig^2\left[1+\frac1n+\frac{(\X_0-\Xb)^2}{\sum\x_i^2}\right]\]</div>
+<p>Both prediction intervals are narrowest at \(\X_0=\Xb\) and widen as \(\X_0\) moves away from it. That is why forecasts far outside the sample range are risky.</p>
+<ol class="steps">
+ <li>At \(\X_0=100\): \(\Yh_0=24.4545+0.5091(100)=75.3645\).</li>
+ <li>\(\var(\Yh_0)=42.159\,[0.1+4900/33000]=10.4759\), so se = 3.2366. The 95% interval for the <em>mean</em> is \(75.3645\pm2.306(3.2366)\), giving <b>67.9010 to 82.8381</b>.</li>
+ <li>The individual variance is 52.6349, so se = 7.2550. The 95% interval for an <em>individual</em> family is <b>58.6345 to 92.0945</b>. It is wider, as it should be.</li>
+</ol>
+<div class="lab" id="lab-pred"><h4>Lab: confidence bands</h4>
+<label for="pX">New income \(X_0\): <span id="pXv"></span></label><input type="range" id="pX" min="60" max="280" step="1" value="100">
+<div class="fig" style="margin:6px 0"><svg id="predSvg" viewBox="0 0 400 260" role="img" aria-label="Confidence bands for mean and individual prediction"></svg></div>
+<div class="out" id="predOut"></div></div>
+
+<h3 id="s7-report">7.8 Reporting a regression</h3>
+<div class="eq">\[\begin{aligned}\Yh_i&=24.4545+0.5091\X_i\\ \se&=\ (6.4138)\quad\ (0.0357)\qquad r^2=0.9621\\ t&=\ (3.8128)\quad(14.2605)\qquad df=8\\ p&=\ (0.0026)\quad(0.0000)\qquad F_{1,8}=202.87\end{aligned}\]</div>
+
+<div class="card exam"><b>How this comes in the exam</b>"Show that TSS = ESS + RSS and define \(r^2\)." "Construct the ANOVA table and test the overall significance." "Show that \(F=t^2\) in the two-variable model." "Distinguish mean and individual prediction." Numericals give you \(\sum\y^2\), \(\bh2\) and \(\sum\x^2\) and ask for \(r^2\) and F.</div>
+<div class="quiz" data-quiz="q7"></div>
+</div></section>
+<!-- ============ 8 ============ -->
+<section class="band alt" id="s8" style="--hc:var(--h8)"><div class="wrap">
+<span class="tag">Section 8</span>
+<h2>Extensions: through the origin, units, standardised variables and functional forms</h2>
+
+<div class="card story"><b>A short story</b>
+Real relationships are not always straight lines that start somewhere above zero. A mutual fund's return should be zero when the market's return is zero. Spending on durable goods responds in percentages, not rupees. Child mortality falls fast at first and then levels off. This section adapts the simple model to each of these cases, while keeping it linear in the parameters.</div>
+
+<h3 id="s8-origin">8.1 Regression through the origin</h3>
+<p>A model with no intercept, \(\Y_i=\b2\X_i+\u_i\), is called a <b>no-intercept model</b> or <b>regression through the origin</b>. Theory sometimes calls for it:</p>
+<ul>
+ <li>a production relation where output is proportional to variable cost;</li>
+ <li>the theory of money and inflation, where the rate of change of prices is proportional to the rate of change of the money supply;</li>
+ <li>the characteristic line of portfolio theory, with a zero intercept (example below).</li>
+</ul>
+<p><b>Derivation.</b> Minimise \(\sum(\Y_i-\tilde\beta_2\X_i)^2\). Differentiating gives \(-2\sum(\Y_i-\tilde\beta_2\X_i)\X_i=0\), so</p>
+<div class="eq">\[\tilde\beta_2=\frac{\sum\X_i\Y_i}{\sum\X_i^2},\qquad \var(\tilde\beta_2)=\frac{\sig^2}{\sum\X_i^2},\qquad \tilde\sigma^2=\frac{\sum\tilde u_i^2}{n-1}\]</div>
+<div class="grid2">
+ <div class="card concept"><b>What is strikingly different</b>1. The no-intercept model uses <em>raw</em> sums of squares and cross products. The intercept model uses sums <em>adjusted from the mean</em>. 2. The df for \(\hat\sigma^2\) is \(n-1\) instead of \(n-2\), since only one parameter is estimated.</div>
+ <div class="card concept"><b>Implications of dropping the intercept</b>
+ <ul style="margin:0;padding-left:18px">
+  <li>The slope is biased if the true intercept is not zero.</li>
+  <li>\(\sum\tilde u_i\) need not be zero. The residuals can be skewed around the zero line, a sign that the model does not fit the data.</li>
+  <li>The usual \(r^2\) can come out negative or artificially high. A <b>raw \(r^2=\dfrac{(\sum\X\Y)^2}{\sum\X^2\sum\Y^2}\)</b> is used instead, and it is not comparable with an ordinary \(r^2\).</li>
+  <li>The slope has no "mean correction". The formulas for \(\hat\sigma^2\), \(\var(\tilde\beta_2)\) and \(r^2\) all change.</li>
+ </ul></div>
+</div>
+<p><b>Why the slope is biased if the true intercept is not zero.</b> Suppose the truth is \(\Y_i=\b1+\b2\X_i+\u_i\). Then</p>
+<div class="eq">\[\tilde\beta_2=\frac{\sum\X_i(\b1+\b2\X_i+\u_i)}{\sum\X_i^2}=\b2+\b1\frac{\sum\X_i}{\sum\X_i^2}+\frac{\sum\X_i\u_i}{\sum\X_i^2}\ \Rightarrow\ \E(\tilde\beta_2)=\b2+\b1\frac{\sum\X_i}{\sum\X_i^2}\ne\b2\]</div>
+<p>The estimator is unbiased only when \(\b1=0\). The second numerator is also why \(\sum\tilde u_i\ne0\): without (N1), nothing forces the residuals to sum to zero.</p>
+<div class="tip"><b>Remedy and practice</b>Keep the intercept unless theory strongly says otherwise. If the intercept is included and turns out statistically insignificant, then for practical purposes we have a regression through the origin. Leaving it out when it truly exists is a specification error.</div>
+<h4>Worked example: a mutual fund's characteristic line, 1971–1980</h4>
+<p>Y is the annual return (%) on a capital-gains mutual fund, and X is the return on the market portfolio. With 10 years of data, \(\sum\X\Y=11344.28\) and \(\sum\X^2=10408.44\):</p>
+<div class="eq">\[\tilde\beta_2=\frac{11344.28}{10408.44}=1.0899,\quad \se=0.1916,\quad t=5.6884,\quad\text{raw }r^2=0.7825\]</div>
+<p>A 1% rise in the market return raises the fund's return by about 1.09% on average. With an intercept: \(\Yh=1.2797+1.0691\X\), with se (7.6886) and (0.2383) and \(r^2=0.7155\). The intercept's t of 0.1664 is insignificant, which supports dropping it. The 95% interval for the slope is narrower without the intercept (0.6566 to 1.5232) than with it (0.5195 to 1.6186): if the intercept really is zero, the slope is measured more precisely.</p>
+
+<h3 id="s8-scale">8.2 Scale and units of measurement</h3>
+<p>Changing units changes the numbers but not the relationship. Let \(\Y^*=w_1\Y\) and \(\X^*=w_2\X\), and rerun OLS:</p>
+<ol class="steps">
+ <li>Deviations scale too: \(\y^*=w_1\y\) and \(\x^*=w_2\x\).</li>
+ <li>\(\bs2=\dfrac{\sum\x^*\y^*}{\sum\x^{*2}}=\dfrac{w_1w_2\sum\x\y}{w_2^2\sum\x^2}=\dfrac{w_1}{w_2}\bh2\).</li>
+ <li>\(\bs1=\Yb^*-\bs2\Xb^*=w_1\Yb-\frac{w_1}{w_2}\bh2\,w_2\Xb=w_1\bh1\).</li>
+ <li>Residuals scale by \(w_1\), so \(\hat\sigma^{*2}=w_1^2\sigh^2\). The standard errors scale like their coefficients. The t-ratios and \(r^2\) are <b>unchanged</b>.</li>
+</ol>
+<div class="card concept"><b>Rules</b>
+<ul style="margin:0;padding-left:18px">
+ <li>Multiply \(\Y\) by \(c\): all coefficients, intercept included, and their standard errors are multiplied by \(c\).</li>
+ <li>Multiply \(\X\) by \(c\): its slope and standard error are <em>divided</em> by \(c\). The intercept is unchanged.</li>
+ <li>The direction and general strength of the relationship (t, \(r^2\)) stay the same.</li>
+</ul></div>
+<p><b>Example: investment and GDP.</b> With both in billions of dollars: \(\widehat{\text{GPDI}}=-1026.498+0.3016\,\text{GDP}\), \(r^2=0.8772\). With GDP in millions and GPDI in billions, the slope becomes 0.000301, divided by 1000. With GPDI in millions and GDP in billions, the intercept becomes −1,026,498 and the slope 301.58, both multiplied by 1000. The \(r^2\) stays at 0.8772 throughout.</p>
+<div class="lab" id="lab-scale"><h4>Lab: change the units (before and after)</h4>
+<p class="muted" style="margin-top:0">This uses the consumption–income data. Rescale Y or X and see what moves.</p>
+<div class="row"><div><label for="w1">Multiply Y by w₁</label><select id="w1"><option>1</option><option>10</option><option>100</option><option>0.01</option></select></div>
+<div><label for="w2">Multiply X by w₂</label><select id="w2"><option>1</option><option>10</option><option>100</option><option>0.01</option></select></div></div>
+<div class="out" id="scaleOut"></div></div>
+
+<h3 id="s8-std">8.3 Regression on standardised variables</h3>
+<p>Standardise each variable: subtract its mean and divide by its standard deviation, \(\Y_i^*=(\Y_i-\Yb)/S_Y\) and \(\X_i^*=(\X_i-\Xb)/S_X\). Each standardised variable has mean 0 and variance 1. Run \(\Y_i^*=\bs1+\bs2\X_i^*+\u_i^*\).</p>
+<ol class="steps">
+ <li>Both means are zero, so \(\bs1=0-\bs2\cdot0=0\). <b>The intercept is always zero.</b></li>
+ <li>By the scaling rules with \(w_1=1/S_Y\) and \(w_2=1/S_X\), \(\bs2=\bh2\,\dfrac{S_X}{S_Y}\). This is the <b>beta coefficient</b>. In the two-variable case it equals \(r\).</li>
+ <li>Interpretation: a one-<em>standard-deviation</em> rise in X changes Y by \(\bs2\) standard deviations.</li>
+</ol>
+<p><b>Advantages:</b></p>
+<ul>
+ <li>All regressors are on an equal footing in scale and measurement.</li>
+ <li>If one standardised regressor has a larger coefficient than another in the same model, it contributes relatively <em>more</em> to explaining the regressand.</li>
+</ul>
+<p><b>Example:</b> \(\widehat{\text{GPDI}^*}=0.9387\,\text{GDP}^*\) (se 0.1149). A one-standard-deviation rise in GDP raises investment by about 0.94 standard deviations.</p>
+
+<h3 id="s8-forms">8.4 Functional forms</h3>
+<p>All of the following are nonlinear in the variables but linear in the parameters, so OLS still works after transforming the variables.</p>
+
+<h4 id="s8-loglog">(a) The log-linear (log-log, double-log) model</h4>
+<ol class="steps">
+ <li>Start from the exponential (constant-elasticity) form \(\Y_i=\b1\X_i^{\b2}e^{\u_i}\).</li>
+ <li>Take natural logs: \(\ln\Y_i=\ln\b1+\b2\ln\X_i+\u_i\). Write \(\al{}=\ln\b1\):
+ <div class="eq">\[\ln\Y_i=\al{}+\b2\ln\X_i+\u_i\]</div>
+ This is linear in \(\al{},\b2\), and linear in the logs of the variables.</li>
+ <li>Why \(\b2\) is the elasticity: \(d(\ln\Y)=d\Y/\Y\) and \(d(\ln\X)=d\X/\X\), so
+ <div class="eq">\[\b2=\frac{d\ln\Y}{d\ln\X}=\frac{d\Y/\Y}{d\X/\X}=\frac{\%\Delta\Y}{\%\Delta\X}\]</div></li>
+</ol>
+<div class="card concept"><b>Attractive features</b>The slope is the elasticity of Y with respect to X: the percentage change in Y for a small percentage change in X. In a demand curve, \(-\b2\) is the price elasticity. It stays the same along the whole curve, so this is also called the <b>constant elasticity model</b>. One caution: \(\ah{}\) and \(\bh2\) are unbiased, but \(\bh1=\text{antilog}(\ah{})\) is a <em>biased</em> estimator of \(\b1\).</div>
+<p><b>Example: durable goods spending and total consumption</b> (quarterly, 1993–1998):</p>
+<div class="eq">\[\widehat{\ln\text{EXPDUR}}_t=-9.6971+1.9056\ln\text{PCEX}_t,\qquad \se=(0.4341)\ (0.0514),\quad r^2=0.9849\]</div>
+<p>A 1% rise in total personal spending raises spending on durables by about 1.9%. Durables are very responsive.</p>
+
+<h4 id="s8-loglin">(b) The log-lin model: measuring growth</h4>
+<ol class="steps">
+ <li>Compound growth at rate \(r\): \(\Y_t=\Y_0(1+r)^t\).</li>
+ <li>Take logs: \(\ln\Y_t=\ln\Y_0+t\ln(1+r)\). Set \(\b1=\ln\Y_0\) and \(\b2=\ln(1+r)\), and add an error: \(\ln\Y_t=\b1+\b2t+\u_t\).</li>
+ <li>The slope is the relative change in Y per unit change in time:
+ <div class="eq">\[\b2=\frac{d\ln\Y}{dt}=\frac{1}{\Y}\frac{d\Y}{dt}=\frac{\text{relative change in }\Y}{\text{absolute change in }t}\]</div>
+ So \(100\times\b2\) is the percentage growth rate (the semi-elasticity).</li>
+</ol>
+<div class="card concept"><b>Instantaneous and compound growth</b>\(100\,\bh2\) is the <em>instantaneous</em> growth rate, at a point in time. The <em>compound</em> growth rate, over a period, comes from \(\b2=\ln(1+r)\): \(\hat r=\text{antilog}(\bh2)-1\).</div>
+<p><b>Example: spending on services</b> (quarterly): \(\widehat{\ln\text{EXS}}_t=7.7890+0.00743t\), se = (0.0023) (0.00017), \(r^2=0.9894\).</p>
+<ul>
+ <li>Instantaneous growth is 0.743% per quarter, roughly \(4\times0.743\approx2.97\%\) a year.</li>
+ <li>Compound growth is \(e^{0.00743}-1=0.00746\), about 0.746% per quarter, slightly higher.</li>
+ <li>A linear trend model, \(\Y_t=\b1+\b2t+\u_t\), would instead give the <em>absolute</em> change per quarter.</li>
+</ul>
+
+<h4 id="s8-linlog">(c) The lin-log model</h4>
+<p>\(\Y_i=\b1+\b2\ln\X_i+\u_i\). Here \(\b2=\dfrac{\Delta\Y}{\Delta\X/\X}\): the absolute change in Y per <em>relative</em> change in X. So a 1% rise in X changes Y by \(0.01\,\b2\) units.</p>
+<p><b>Example: food expenditure in India</b> (Engel's law: food spending rises more slowly as total spending rises):</p>
+<div class="eq">\[\widehat{\text{FoodExp}}_i=-1283.912+257.2700\ln\text{TotalExp}_i,\qquad t=(-4.3848)\ (5.6625),\quad r^2=0.3769\]</div>
+<p>A 1% rise in total expenditure raises food expenditure by about \(0.01\times257.27=2.57\) rupees.</p>
+
+<h4 id="s8-recip">(d) Reciprocal models</h4>
+<p>\(\Y_i=\b1+\b2\left(\dfrac{1}{\X_i}\right)+\u_i\). As \(\X\to\infty\), the term \(1/\X\to0\), so \(\Y\) approaches the <b>asymptote</b> \(\b1\). The slope is \(d\Y/d\X=-\b2/\X^2\).</p>
+<p><b>Example: child mortality in 64 countries.</b> CM is deaths under age 5 per 1000 live births, and PGNP is per capita GNP:</p>
+<div class="eq">\[\widehat{\text{CM}}_i=81.79436+27{,}273.17\left(\frac{1}{\text{PGNP}_i}\right),\qquad \se=(10.8321)\ (3759.999),\quad r^2=0.4590\]</div>
+<p>As income per head rises indefinitely, child mortality approaches a floor of about 82 per 1000. The positive coefficient on \(1/\text{PGNP}\) means CM <em>falls</em> as PGNP rises. Another famous reciprocal shape is the Phillips curve: wage inflation against unemployment.</p>
+
+<h4 id="s8-logrecip">(e) The logarithmic reciprocal model</h4>
+<p>\(\ln\Y_i=\b1-\b2\left(\dfrac{1}{\X_i}\right)+\u_i\). Y first rises at an increasing rate and then at a decreasing rate, approaching \(e^{\b1}\). This S-like shape suits a short-run production function, or consumption against income.</p>
+
+<div class="lab" id="lab-ff"><h4>Lab: functional form explorer</h4>
+<label for="ffSel">Model</label><select id="ffSel"><option value="lin">Linear: Y = β₁ + β₂X</option><option value="loglog">Log-log: ln Y = β₁ + β₂ ln X</option><option value="loglin">Log-lin: ln Y = β₁ + β₂X</option><option value="linlog">Lin-log: Y = β₁ + β₂ ln X</option><option value="recip">Reciprocal: Y = β₁ + β₂(1/X)</option><option value="logrecip">Log-reciprocal: ln Y = β₁ − β₂(1/X)</option></select>
+<label for="ffB">β₂: <span id="ffBv"></span></label><input type="range" id="ffB" min="-2" max="2" step="0.05" value="0.8">
+<div class="fig" style="margin:6px 0"><svg id="ffSvg" viewBox="0 0 400 240" role="img" aria-label="Shape of the chosen functional form"></svg></div>
+<div class="out" id="ffOut"></div></div>
+
+<div class="scroll"><table>
+<tr><th class="l">Model</th><th class="l">Equation</th><th class="l">Slope \(d\Y/d\X\)</th><th class="l">Elasticity \(\frac{d\Y}{d\X}\frac{\X}{\Y}\)</th></tr>
+<tr><td class="l">Linear</td><td class="l">\(\Y=\b1+\b2\X\)</td><td class="l">\(\b2\)</td><td class="l">\(\b2(\X/\Y)\)*</td></tr>
+<tr><td class="l">Log-log</td><td class="l">\(\ln\Y=\b1+\b2\ln\X\)</td><td class="l">\(\b2(\Y/\X)\)</td><td class="l">\(\b2\)</td></tr>
+<tr><td class="l">Log-lin</td><td class="l">\(\ln\Y=\b1+\b2\X\)</td><td class="l">\(\b2\Y\)</td><td class="l">\(\b2\X\)*</td></tr>
+<tr><td class="l">Lin-log</td><td class="l">\(\Y=\b1+\b2\ln\X\)</td><td class="l">\(\b2/\X\)</td><td class="l">\(\b2/\Y\)*</td></tr>
+<tr><td class="l">Reciprocal</td><td class="l">\(\Y=\b1+\b2(1/\X)\)</td><td class="l">\(-\b2/\X^2\)</td><td class="l">\(-\b2/(\X\Y)\)*</td></tr>
+<tr><td class="l">Log-reciprocal</td><td class="l">\(\ln\Y=\b1-\b2(1/\X)\)</td><td class="l">\(\b2\Y/\X^2\)</td><td class="l">\(\b2/\X\)*</td></tr></table></div>
+<p class="cap">* The elasticity varies along the curve. In practice it is evaluated at the means, \(\Xb\) and \(\Yb\).</p>
+<div class="tip"><b>Choosing a form</b>Let theory guide you: an elasticity calls for log-log, growth for log-lin, Engel curves for lin-log, a floor or ceiling for reciprocal. Look at the scatter, check that the coefficient signs make sense, and remember that \(r^2\) values are comparable only when the dependent variable is the same (Y and ln Y are not).</div>
+
+<div class="card exam"><b>How this comes in the exam</b>"Explain regression through the origin and its features." "Show that the slope of the log-log model is the elasticity." "How do you measure the compound growth rate?" Also expect a numerical asking you to convert 0.00743 into a compound rate, or to interpret the coefficient in a lin-log model.</div>
+<div class="quiz" data-quiz="q8"></div>
+</div></section>
+<!-- ============ 9 ============ -->
+<section class="band" id="s9" style="--hc:var(--h9)"><div class="wrap">
+<span class="tag">Section 9</span>
+<h2>Multiple regression: estimation and interpretation</h2>
+
+<div class="card story"><b>A short story</b>
+Across 64 countries, child mortality is lower where income per head (PGNP) is higher. But richer countries also have more literate women (FLR), and literate mothers keep children alive too. How much of the income effect is really a literacy effect? Simple regression cannot tell the two apart. Multiple regression can: it measures the effect of each variable while holding the other constant.</div>
+
+<h3 id="s9-mean">9.1 The model and the meaning of its coefficients</h3>
+<p>A multiple regression relates the dependent variable to two or more explanatory variables. With three variables:</p>
+<div class="eq">\[\E(\Y_i\mid\X_{2i},\X_{3i})=\b1+\b2\X_{2i}+\b3\X_{3i},\qquad \Y_i=\b1+\b2\X_{2i}+\b3\X_{3i}+\u_i\]</div>
+<ul>
+ <li><b>\(\E(\Y\mid\X_2,\X_3)\)</b> is the conditional mean, the average response of Y, for given (fixed) values of the regressors.</li>
+ <li><b>\(\b1\)</b> is the intercept. It gives the mean or average effect on Y of all the variables excluded from the model. Mechanically, it is the mean of Y when \(\X_2=\X_3=0\).</li>
+ <li><b>\(\b2,\b3\)</b> are <b>partial regression (partial slope) coefficients</b>. \(\b2=\partial\E(\Y)/\partial\X_2\) is the change in the mean of Y per unit change in \(\X_2\), <em>holding \(\X_3\) constant</em>. It is the "direct" or "net" effect of \(\X_2\).</li>
+</ul>
+<h4>What "holding constant" means in practice: a demonstration</h4>
+<ol class="steps">
+ <li>Regress CM on FLR and keep the residuals \(\uh_{1}\). This is the part of CM that literacy does not explain.</li>
+ <li>Regress PGNP on FLR and keep the residuals \(\uh_{2}\). This is the part of income unrelated to literacy.</li>
+ <li>Regress \(\uh_1\) on \(\uh_2\). The slope comes out as <b>−0.0056</b>, exactly the PGNP coefficient in the full multiple regression below. The partial coefficient is the effect of income after the influence of literacy has been removed from both CM and PGNP.</li>
+</ol>
+
+<h3 id="s9-ass">9.2 Assumptions</h3>
+<ol class="steps">
+ <li>The model is linear in the parameters.</li>
+ <li>The X's are uncorrelated with the error: \(\cov(\u_i,\X_{2i})=\cov(\u_i,\X_{3i})=0\).</li>
+ <li>Zero mean: \(\E(\u_i\mid\X_{2i},\X_{3i})=0\) for each \(i\).</li>
+ <li>Homoscedasticity: \(\var(\u_i)=\sig^2\).</li>
+ <li>No autocorrelation: \(\cov(\u_i,\u_j)=0\) for \(i\ne j\).</li>
+ <li>The number of observations exceeds the number of parameters.</li>
+ <li>The X values have enough variability.</li>
+ <li><b>No exact collinearity</b> between the X's: no \(\lambda_2,\lambda_3\), not both zero, with \(\lambda_2\X_{2i}+\lambda_3\X_{3i}=0\) for all \(i\).</li>
+ <li>No specification bias: the model is correctly specified.</li>
+</ol>
+<p class="muted">Why number 8 matters: if \(\X_3=2\X_2\), then \(\Y=\b1+(\b2+2\b3)\X_2+\u\). Only the combination \(\b2+2\b3\) can be estimated, not \(\b2\) and \(\b3\) separately.</p>
+
+<h3 id="s9-est">9.3 OLS estimation, every step</h3>
+<p>Minimise \(\sum\uh_i^2=\sum(\Y_i-\bh1-\bh2\X_{2i}-\bh3\X_{3i})^2\). Take the partial derivative with respect to each of the three unknowns, set it to zero, and divide by −2:</p>
+<div class="eq">\[\begin{aligned}\textstyle\sum\Y_i&=n\bh1+\bh2\textstyle\sum\X_{2i}+\bh3\sum\X_{3i}\\ \textstyle\sum\Y_i\X_{2i}&=\bh1\textstyle\sum\X_{2i}+\bh2\sum\X_{2i}^2+\bh3\sum\X_{2i}\X_{3i}\\ \textstyle\sum\Y_i\X_{3i}&=\bh1\textstyle\sum\X_{3i}+\bh2\sum\X_{2i}\X_{3i}+\bh3\sum\X_{3i}^2\end{aligned}\]</div>
+<ol class="steps">
+ <li>The first equation divided by \(n\) gives \(\bh1=\Yb-\bh2\Xb_2-\bh3\Xb_3\). The plane passes through the means.</li>
+ <li>Substitute it into the other two, and every raw sum turns into a deviation sum, as in Section 3:
+ <div class="eq">\[\textstyle\sum\y_i\x_{2i}=\bh2\sum\x_{2i}^2+\bh3\sum\x_{2i}\x_{3i},\qquad\sum\y_i\x_{3i}=\bh2\sum\x_{2i}\x_{3i}+\bh3\sum\x_{3i}^2\]</div></li>
+ <li>Solve these two equations in two unknowns by Cramer's rule:
+ <div class="eq">\[\bh2=\frac{(\sum\y\x_2)(\sum\x_3^2)-(\sum\y\x_3)(\sum\x_2\x_3)}{(\sum\x_2^2)(\sum\x_3^2)-(\sum\x_2\x_3)^2},\qquad \bh3=\frac{(\sum\y\x_3)(\sum\x_2^2)-(\sum\y\x_2)(\sum\x_2\x_3)}{(\sum\x_2^2)(\sum\x_3^2)-(\sum\x_2\x_3)^2}\]</div></li>
+ <li>The denominator equals \(\sum\x_2^2\sum\x_3^2(1-r_{23}^2)\), where \(r_{23}\) is the correlation between \(\X_2\) and \(\X_3\). If the correlation is perfect (\(r_{23}=\pm1\)), it is zero and nothing can be estimated. That is Assumption 8 again.</li>
+</ol>
+<h4>Variances and standard errors</h4>
+<div class="eq">\[\var(\bh2)=\frac{\sig^2}{\sum\x_{2i}^2(1-r_{23}^2)},\qquad \var(\bh3)=\frac{\sig^2}{\sum\x_{3i}^2(1-r_{23}^2)},\qquad \cov(\bh2,\bh3)=\frac{-r_{23}\,\sig^2}{(1-r_{23}^2)\sqrt{\sum\x_2^2}\sqrt{\sum\x_3^2}}\]</div>
+<div class="eq">\[\var(\bh1)=\left[\frac1n+\frac{\Xb_2^2\sum\x_3^2+\Xb_3^2\sum\x_2^2-2\Xb_2\Xb_3\sum\x_2\x_3}{\sum\x_2^2\sum\x_3^2-(\sum\x_2\x_3)^2}\right]\sig^2,\qquad \sigh^2=\frac{\sum\uh_i^2}{n-3}\]</div>
+<p>These assume the \(\u_i\) are homoscedastic. Three parameters are estimated, so there are \(n-3\) df. In general, with \(k\) parameters, there are \(n-k\).</p>
+<div class="lab" id="lab-vif"><h4>Lab: what correlated regressors do to precision</h4>
+<label for="r23">Correlation between X₂ and X₃, r₂₃: <span id="r23v"></span></label><input type="range" id="r23" min="0" max="0.99" step="0.01" value="0">
+<div class="out" id="vifOut"></div>
+<p class="cap">The factor \(1/(1-r_{23}^2)\) multiplies \(\var(\bh2)\). Watch it explode as \(r_{23}\to1\).</p></div>
+
+<h3 id="s9-mat">9.4 The same thing in matrix form (k variables)</h3>
+<p>Stack the n observations. \(\yv\) is \(n\times1\), \(\Xm\) is \(n\times k\) with a first column of ones, \(\bv\) is \(k\times1\), and \(\uv\) is \(n\times1\):</p>
+<div class="eq">\[\yv=\Xm\bv+\uv,\qquad \Xm=\begin{bmatrix}1&X_{21}&\cdots&X_{k1}\\ \vdots&\vdots&&\vdots\\ 1&X_{2n}&\cdots&X_{kn}\end{bmatrix}\]</div>
+<ol class="steps">
+ <li>The residual vector is \(\uvh=\yv-\Xm\bvh\), so
+ <div class="eq">\[\text{RSS}=\uvh'\uvh=\yv'\yv-2\bvh'\Xm'\yv+\bvh'\Xm'\Xm\bvh\]</div>
+ (\(\yv'\Xm\bvh\) is a scalar, so it equals its transpose \(\bvh'\Xm'\yv\).)</li>
+ <li>Differentiate with respect to \(\bvh\), using \(\partial(\mathbf a'\mathbf b)/\partial\mathbf b=\mathbf a\) and \(\partial(\mathbf b'A\mathbf b)/\partial\mathbf b=2A\mathbf b\) for symmetric \(A\):
+ <div class="eq">\[\frac{\partial\,\text{RSS}}{\partial\bvh}=-2\Xm'\yv+2\Xm'\Xm\bvh=\mathbf 0\ \Longrightarrow\ (\Xm'\Xm)\bvh=\Xm'\yv\]</div>
+ These are the normal equations in one line.</li>
+ <li>If \(\Xm'\Xm\) is invertible (no perfect collinearity), \(\boxed{\bvh=(\Xm'\Xm)^{-1}\Xm'\yv}\).</li>
+ <li>Unbiased: \(\bvh=(\Xm'\Xm)^{-1}\Xm'(\Xm\bv+\uv)=\bv+(\Xm'\Xm)^{-1}\Xm'\uv\), so \(\E(\bvh)=\bv\).</li>
+ <li>Variance–covariance matrix: \(\E[(\bvh-\bv)(\bvh-\bv)']=(\Xm'\Xm)^{-1}\Xm'\E(\uv\uv')\Xm(\Xm'\Xm)^{-1}\). With \(\E(\uv\uv')=\sig^2\mathbf I\), this is \(\boxed{\sig^2(\Xm'\Xm)^{-1}}\). Its diagonal holds the variances, and \(\sigh^2=\uvh'\uvh/(n-k)\).</li>
+</ol>
+
+<h3 id="s9-prop">9.5 Properties of the multiple OLS estimators</h3>
+<ol class="steps">
+ <li>The regression surface passes through the means \((\Yb,\Xb_2,\Xb_3)\).</li>
+ <li>The mean of the fitted \(\Yh_i\) equals the mean of the actual \(\Y_i\).</li>
+ <li>\(\sum\uh_i=0\), so the mean residual is zero.</li>
+ <li>The residuals are uncorrelated with each regressor: \(\sum\uh_i\X_{2i}=\sum\uh_i\X_{3i}=0\).</li>
+ <li>The residuals are uncorrelated with \(\Yh_i\): \(\sum\uh_i\Yh_i=0\).</li>
+ <li>As \(r_{23}\) increases towards 1, the variances of \(\bh2\) and \(\bh3\) increase, for given \(\sig^2\) and \(\sum\x^2\).</li>
+ <li>The OLS estimators of the partial coefficients are linear, unbiased, and have minimum variance in the class of linear unbiased estimators. They are BLUE (Gauss–Markov).</li>
+</ol>
+
+<h3 id="s9-r2">9.6 \(R^2\) and adjusted \(R^2\)</h3>
+<ol class="steps">
+ <li>In deviation form, \(\y_i=\bh2\x_{2i}+\bh3\x_{3i}+\uh_i\). Squaring and summing gives \(\sum\y_i^2=\sum\yh_i^2+\sum\uh_i^2\), since the cross term is 0 again.</li>
+ <li>Substitute for the residual sum of squares: \(\sum\uh_i^2=\sum\uh_i\y_i=\sum\y_i^2-\bh2\sum\y_i\x_{2i}-\bh3\sum\y_i\x_{3i}\).</li>
+ <li>Rearrange:
+ <div class="eq">\[\text{ESS}=\bh2\textstyle\sum\y_i\x_{2i}+\bh3\sum\y_i\x_{3i},\qquad \boxed{R^2=\frac{\bh2\sum\y_i\x_{2i}+\bh3\sum\y_i\x_{3i}}{\sum\y_i^2}}\]</div></li>
+</ol>
+<p><b>The problem with \(R^2\):</b> adding any regressor, even a useless one, can never raise RSS, so \(R^2\) never falls. To compare models with different numbers of regressors, divide each sum of squares by its df:</p>
+<div class="eq">\[\boxed{\bar R^2=1-\frac{\text{RSS}/(n-k)}{\text{TSS}/(n-1)}=1-(1-R^2)\frac{n-1}{n-k}}\]</div>
+<p>Properties of \(\bar R^2\):</p>
+<ul>
+ <li>For \(k>1\), \(\bar R^2\lt R^2\). As regressors are added, \(\bar R^2\) rises less than \(R^2\), and it can fall.</li>
+ <li>\(\bar R^2\) can be negative. If so, treat it as 0.</li>
+ <li>Compare \(R^2\) values only when n and the dependent variable are the same in both models.</li>
+ <li>Adding a variable raises \(\bar R^2\) only if that variable's |t| exceeds 1.</li>
+</ul>
+
+<h3 id="s9-cm">9.7 Worked example: child mortality, income and female literacy</h3>
+<div class="eq">\[\begin{aligned}\widehat{\text{CM}}_i&=263.6416-0.0056\,\text{PGNP}_i-2.2316\,\text{FLR}_i\\ \se&=\ (11.5932)\qquad(0.0019)\qquad\ (0.2099)\qquad R^2=0.7077,\ \bar R^2=0.6981\end{aligned}\]</div>
+<ul>
+ <li><b>−0.0056</b>: holding female literacy constant, a 1-dollar rise in per capita GNP lowers CM by 0.0056 deaths per 1000 live births. Put in bigger units, $1000 more lowers it by about 5.6.</li>
+ <li><b>−2.2316</b>: holding income constant, a 1-percentage-point rise in female literacy lowers CM by about 2.23 deaths per 1000.</li>
+ <li><b>263.64</b>: if both regressors were zero, CM would be about 264. This is a mechanical reading only.</li>
+ <li><b>\(R^2=0.7077\)</b>: the two variables together explain about 71% of the variation in CM. With \(n=64\) and \(k=3\): \(\bar R^2=1-(0.2923)(63/61)=0.6981\).</li>
+</ul>
+<div class="card warn"><b>Why simple regression misleads here</b>CM on PGNP alone gives \(\widehat{\text{CM}}=157.4244-0.0114\,\text{PGNP}\), with \(r^2=0.1662\). The income effect is twice as large because PGNP is picking up part of the literacy effect. Leaving out a relevant regressor biases the slope. This is <b>specification bias</b>.</div>
+
+<div class="lab" id="lab-cm"><h4>Lab: run the child mortality regression yourself (64 countries)</h4>
+<p class="muted" style="margin-top:0">Pick the regressors. OLS is solved live by \((X'X)^{-1}X'y\) on the full data set. TFR is the total fertility rate.</p>
+<div class="row"><label class="chk"><input type="checkbox" id="cmP" checked> PGNP</label><label class="chk"><input type="checkbox" id="cmF" checked> FLR</label><label class="chk"><input type="checkbox" id="cmT"> TFR</label></div>
+<div class="scroll"><div class="out" id="cmOut"></div></div>
+<details><summary>Show the data (CM, FLR, PGNP, TFR)</summary><div class="scroll"><table id="cmTab"></table></div></details></div>
+
+<h3 id="s9-cd">9.8 Worked example: a Cobb–Douglas production function</h3>
+<p>\(\Y_i=\b1\X_{2i}^{\b2}\X_{3i}^{\b3}e^{\u_i}\), where Y is output, \(\X_2\) is labour and \(\X_3\) is capital. Taking logs makes it linear: \(\ln\Y_i=\b0+\b2\ln\X_{2i}+\b3\ln\X_{3i}+\u_i\), with \(\b0=\ln\b1\). Here:</p>
+<ul>
+ <li>\(\b2\) is the partial elasticity of output with respect to labour, holding capital constant;</li>
+ <li>\(\b3\) is the partial elasticity with respect to capital, holding labour constant;</li>
+ <li>\(\b2+\b3\) measures <b>returns to scale</b>: equal to 1 means constant, below 1 decreasing, above 1 increasing.</li>
+</ul>
+<p>Data for the agricultural sector of Taiwan, 1958–1972:</p>
+<div class="eq">\[\widehat{\ln\Y}_i=-3.3384+1.4988\ln\X_{2i}+0.4899\ln\X_{3i},\quad \se=(2.4495)\ (0.5398)\ (0.1020),\quad R^2=0.8890,\ \bar R^2=0.8705,\ df=12\]</div>
+<p>A 1% rise in labour, with capital fixed, raises output by about 1.5%. A 1% rise in capital, with labour fixed, raises output by about 0.49%. The sum is 1.9887, which points to increasing returns to scale.</p>
+
+<h3 id="s9-ml">9.9 The method of maximum likelihood (ML)</h3>
+<p>Assume the \(\u_i\) are independently and identically distributed as normal with mean zero and constant variance. Then each \(\Y_i\sim N(\b1+\b2\X_i,\sig^2)\). ML chooses the unknown parameters so that the probability of observing the sample \(\Y\)'s actually seen is as large as possible.</p>
+<ol class="steps">
+ <li>The joint density of the n independent Y's is the product of the individual densities. As a function of the unknowns, with the \(\Y\)'s known, this is the <b>likelihood function</b>:
+ <div class="eq">\[L(\b1,\b2,\sig^2)=\prod_{i=1}^n\frac{1}{\sig\sqrt{2\pi}}\exp\!\left[-\frac{(\Y_i-\b1-\b2\X_i)^2}{2\sig^2}\right]\]</div></li>
+ <li>Take logs, since the log is monotone and so has the same maximiser:
+ <div class="eq">\[\ln L=-\frac n2\ln\sig^2-\frac n2\ln(2\pi)-\frac{1}{2\sig^2}\sum(\Y_i-\b1-\b2\X_i)^2\]</div></li>
+ <li>The \(\beta\)'s appear only in the last term, with a minus sign. To <em>maximise</em> ln L, we must <em>minimise</em> \(\sum(\Y_i-\b1-\b2\X_i)^2\), which is exactly the OLS problem. So the ML estimators of the \(\beta\)'s equal the OLS estimators.</li>
+ <li>Differentiate with respect to \(\sig^2\): \(-\frac{n}{2\sig^2}+\frac{1}{2\sig^4}\sum\uh_i^2=0\), giving \(\tilde\sigma^2=\sum\uh_i^2/n\). Note: this divides by \(n\), not \(n-2\), so it is <b>biased downward</b>: \(\E(\tilde\sigma^2)=\frac{n-2}{n}\sig^2\). It is consistent, since the bias vanishes as \(n\to\infty\).</li>
+</ol>
+<div class="card concept"><b>Large-sample properties of ML estimators</b>They are asymptotically unbiased, consistent, asymptotically efficient (smallest variance among consistent estimators in large samples), and asymptotically normally distributed.</div>
+<div class="grid2">
+ <div class="card"><b>Goodness of fit under ML.</b> The equivalent of \(R^2\) is the <b>pseudo-\(R^2\)</b>, \(1-\dfrac{\ln L}{\ln L_0}\). Here \(\ln L\) is the log likelihood of the model, and \(\ln L_0\) is the log likelihood with no regressors other than the intercept. A likelihood is a joint probability, so for discrete outcomes it lies between 0 and 1 and its log is negative.</div>
+ <div class="card"><b>Overall significance under ML.</b> In place of the F-test, use the <b>likelihood ratio statistic</b> \(\text{LR}=2(\ln L-\ln L_0)\). Under the null that all slope coefficients are zero, it follows \(\chi^2_{k-1}\), where \(k-1\) is the number of regressors. If it exceeds the critical chi-square value, reject the null.</div>
+</div>
+
+<div class="card exam"><b>How this comes in the exam</b>Common 10-markers: "Derive the OLS estimators of the three-variable model and interpret the partial coefficients", and "Derive \(\bvh=(X'X)^{-1}X'y\) and its variance". 5-markers: "\(R^2\) versus \(\bar R^2\)", "Show that ML and OLS give the same β's, and compare the σ² estimators". Numericals: compute \(\bar R^2\), interpret the Cobb–Douglas elasticities and returns to scale.</div>
+<div class="quiz" data-quiz="q9"></div>
+</div></section>
+<!-- ============ 10 ============ -->
+<section class="band alt" id="s10" style="--hc:var(--h10)"><div class="wrap">
+<span class="tag">Section 10</span>
+<h2>Inference in multiple regression: t, F, R² and the Chow test</h2>
+
+<div class="card story"><b>A short story</b>
+Income and literacy each look significant on their own t-tests. But a minister asks a different question: "Do these two together matter at all?" A third person asks whether the savings behaviour of Americans changed after the 1982 recession. Each question needs its own test.</div>
+
+<h3 id="s10-t">10.1 Testing an individual coefficient</h3>
+<p>Under normality, \(t=\dfrac{\bh{j}-\beta_j^*}{\se(\bh{j})}\sim t_{n-k}\). This is the same as before, except that the df are \(n-k\). You can use the t-test, its p-value, or a confidence interval \(\bh{j}\pm t_{\alpha/2,\,n-k}\se(\bh{j})\).</p>
+<p><b>Child mortality</b> (df = 61): for PGNP, \(t=-2.8187\), and for FLR, \(t=-2.2316/0.2099=-10.6293\). Both exceed the critical value of about 2.0 in absolute terms, so each regressor is significant holding the other constant. Because we expect a <em>negative</em> sign <em>a priori</em>, a one-tail test is also justified.</p>
+
+<h3 id="s10-F">10.2 Joint hypothesis: the overall F-test</h3>
+<p>The null is \(H_0:\b2=\b3=0\): all the slopes are zero together, so the regressors jointly have no effect on Y. This is <em>not</em> the same as testing each one separately. Separate tests each use their own probability of a Type I error, and the joint probability is not the same.</p>
+<ol class="steps">
+ <li>Split the total variation exactly as before: TSS = ESS + RSS, with df \(n-1=(k-1)+(n-k)\).</li>
+ <li>Under \(H_0\), \(\E[\text{ESS}/(k-1)]=\sig^2=\E[\text{RSS}/(n-k)]\).</li>
+ <li>So
+ <div class="eq">\[F=\frac{\text{ESS}/(k-1)}{\text{RSS}/(n-k)}\sim F_{k-1,\,n-k}\]</div>
+ If F exceeds the critical value, reject \(H_0\).</li>
+</ol>
+<div class="scroll"><table>
+<tr><th class="l">Source</th><th>SS</th><th>df</th><th>MSS</th></tr>
+<tr><td class="l">Due to regression (ESS)</td><td>\(\bh2\sum\y\x_2+\bh3\sum\y\x_3\)</td><td>2</td><td>ESS/2</td></tr>
+<tr><td class="l">Due to residuals (RSS)</td><td>\(\sum\uh^2\)</td><td>\(n-3\)</td><td>\(\sigh^2\)</td></tr>
+<tr><td class="l">Total</td><td>\(\sum\y^2\)</td><td>\(n-1\)</td><td></td></tr></table></div>
+<p><b>Child mortality:</b> \(F=128{,}681.2/1742.88=73.8325\). The 5% critical value for \(F_{2,61}\) is about 3.15, and the 1% value about 4.98. Reject decisively: PGNP and FLR together significantly affect CM.</p>
+
+<h3 id="s10-FR">10.3 The relation between F and \(R^2\)</h3>
+<ol class="steps">
+ <li>ESS \(=R^2\,\text{TSS}\) and RSS \(=(1-R^2)\,\text{TSS}\).</li>
+ <li>Substitute and cancel TSS:
+ <div class="eq">\[\boxed{F=\frac{R^2/(k-1)}{(1-R^2)/(n-k)}}\]</div></li>
+</ol>
+<p>F and \(R^2\) vary together: when \(R^2=0\), F = 0, and as \(R^2\to1\), \(F\to\infty\). So the F-test is also a test of the significance of \(R^2\), that is, of \(H_0:R^2=0\). Check: \((0.7077/2)/(0.2923/61)=73.84\), which matches.</p>
+
+<h3 id="s10-inc">10.4 The incremental (marginal) contribution of a variable</h3>
+<p>Should FLR be added to a model that already contains PGNP? Use the "new" and "old" \(R^2\):</p>
+<div class="eq">\[F=\frac{(R^2_{\text{new}}-R^2_{\text{old}})/\text{number of new regressors}}{(1-R^2_{\text{new}})/(n-k_{\text{new}})}\]</div>
+<ol class="steps">
+ <li>Old model, CM on PGNP: \(r^2=0.1662\). New model, with FLR added: \(R^2=0.7077\).</li>
+ <li>\(F=\dfrac{(0.7077-0.1662)/1}{(1-0.7077)/61}=\dfrac{0.5415}{0.004792}\approx113.0\).</li>
+ <li>This equals the square of FLR's t: \((-10.6293)^2=112.98\). Far above \(F_{1,61}\approx4.0\), so FLR adds significantly.</li>
+</ol>
+<div class="lab" id="lab-F"><h4>Lab: F from \(R^2\)</h4>
+<div class="row"><div><label for="fR">R²</label><input type="number" id="fR" value="0.7077" step="any"></div><div><label for="fN">n</label><input type="number" id="fN" value="64"></div><div><label for="fK">k (parameters, incl. intercept)</label><input type="number" id="fK" value="3"></div></div>
+<div class="out" id="fOut"></div></div>
+
+<h3 id="s10-chow">10.5 Testing for structural stability: the Chow test</h3>
+<div class="card story" style="margin-top:0"><b>The question</b>U.S. personal savings (Y) and disposable income (X), 1970–1995, in billions of dollars. A deep recession hit in 1982. Is one regression valid for all 26 years, or did the relationship shift?</div>
+<p>Write three regressions:</p>
+<div class="eq">\[\begin{aligned}1970\text{–}1981:&\quad \Y_t=\lambda_1+\lambda_2\X_t+u_{1t},&& n_1=12\\ 1982\text{–}1995:&\quad \Y_t=\gamma_1+\gamma_2\X_t+u_{2t},&& n_2=14\\ 1970\text{–}1995:&\quad \Y_t=\al1+\al2\X_t+u_t,&& n=26\end{aligned}\]</div>
+<p>The pooled regression assumes that the intercept and the slope stay the same over the whole period, so there is no structural change: \(\lambda_1=\gamma_1\) and \(\lambda_2=\gamma_2\).</p>
+<p><b>Assumptions:</b></p>
+<ul>
+ <li>\(u_{1t}\sim N(0,\sig^2)\) and \(u_{2t}\sim N(0,\sig^2)\): the two subperiods have the <em>same</em> error variance;</li>
+ <li>\(u_{1t}\) and \(u_{2t}\) are independently distributed.</li>
+</ul>
+<ol class="steps">
+ <li>Estimate the pooled regression, assuming no parameter instability. Its RSS, with df \(n_1+n_2-k\), is the <b>restricted</b> residual sum of squares (\(\text{RSS}_R\)), because it imposes \(\lambda_1=\gamma_1,\lambda_2=\gamma_2\).</li>
+ <li>Estimate each subperiod separately, getting \(\text{RSS}_1\) (df \(n_1-k\)) and \(\text{RSS}_2\) (df \(n_2-k\)). The subsamples are independent, so add them: \(\text{RSS}_{UR}=\text{RSS}_1+\text{RSS}_2\), with df \(n_1+n_2-2k\).</li>
+ <li>If there is no structural change, \(\text{RSS}_R\) and \(\text{RSS}_{UR}\) should not differ much. Test with
+ <div class="eq">\[F=\frac{(\text{RSS}_R-\text{RSS}_{UR})/k}{\text{RSS}_{UR}/(n_1+n_2-2k)}\sim F_{k,\;n_1+n_2-2k}\]</div></li>
+</ol>
+<h4>Worked example</h4>
+<div class="scroll"><table>
+<tr><th class="l">Period</th><th class="l">Fitted line</th><th>RSS</th><th>df</th></tr>
+<tr><td class="l">1970–1981</td><td class="l">\(\Yh=1.0161+0.0803\X\)</td><td>1785.032</td><td>10</td></tr>
+<tr><td class="l">1982–1995</td><td class="l">\(\Yh=153.4947+0.0148\X\)</td><td>10,005.22</td><td>12</td></tr>
+<tr><td class="l">1970–1995 (pooled)</td><td class="l">\(\Yh=62.4226+0.0376\X\)</td><td>23,248.30</td><td>24</td></tr></table></div>
+<ol class="steps">
+ <li>\(\text{RSS}_{UR}=1785.032+10005.22=11{,}790.252\), with df = 22.</li>
+ <li>\(F=\dfrac{(23248.30-11790.252)/2}{11790.252/22}=\dfrac{5729.024}{535.921}=10.69\).</li>
+ <li>The 1% critical value of \(F_{2,22}\) is about 5.72, and 10.69 exceeds it. Reject stability: the savings–income relation changed. The marginal propensity to save fell from about 0.08 to about 0.02.</li>
+</ol>
+<div class="lab" id="lab-chow"><h4>Lab: the Chow test machine</h4>
+<div class="row"><div><label for="cR">RSS restricted (pooled)</label><input type="number" id="cR" value="23248.30" step="any"></div><div><label for="c1">RSS₁</label><input type="number" id="c1" value="1785.032" step="any"></div><div><label for="c2">RSS₂</label><input type="number" id="c2" value="10005.22" step="any"></div></div>
+<div class="row"><div><label for="cn1">n₁</label><input type="number" id="cn1" value="12"></div><div><label for="cn2">n₂</label><input type="number" id="cn2" value="14"></div><div><label for="ck">k</label><input type="number" id="ck" value="2"></div></div>
+<div class="out" id="chowOut"></div></div>
+<div class="card warn"><b>Limitations of the Chow test</b>
+<ol style="margin:0;padding-left:20px">
+ <li>Its assumptions must hold, especially equal error variances in the two periods.</li>
+ <li>It says only <em>whether</em> the regressions differ, not whether the difference lies in the intercept, the slope, or both.</li>
+ <li>It assumes we know the break point (1982 here).</li>
+</ol>
+The dummy-variable approach in Section 11 fixes the second problem.</div>
+
+<div class="card exam"><b>How this comes in the exam</b>"Explain the Chow test with its steps and assumptions" (5 or 10 marks). "Derive the relation between F and \(R^2\)." Numericals: given \(R^2\), n and k, find F. Given the three RSS values, compute the Chow F and conclude.</div>
+<div class="quiz" data-quiz="q10"></div>
+</div></section>
+<!-- ============ 11 ============ -->
+<section class="band" id="s11" style="--hc:var(--h11)"><div class="wrap">
+<span class="tag">Section 11</span>
+<h2>Regression with dummy (qualitative) variables</h2>
+
+<div class="card story"><b>A short story</b>
+A survey records the monthly wages of 49 workers: 26 men and 23 women. Gender is not a number, but it may well affect pay. How do we put "male or female" into a regression, measure the gender pay gap, and then ask whether the gap survives once we account for experience? The answer is a variable that is simply switched on or off.</div>
+
+<h3 id="s11-nat">11.1 Nature of dummy variables</h3>
+<p>Besides quantitative regressors, a linear regression can include <b>qualitative</b> ones. Examples are gender, social or ethnic group, region or state, political affiliation, or events such as a policy change, a structural break or a disaster. We measure their impact with <b>dummy variables</b>, which take the value 1 when an attribute is present and 0 when it is absent.</p>
+<p>Other names for them: nominal-scale, indicator, categorical, binary, dichotomous, or qualitative variables. A regression whose regressors are all dummies is called an <b>Analysis of Variance (ANOVA) model</b>.</p>
+<div class="grid2">
+ <div class="card concept"><b>Temporal effects</b>A shift in a behavioural relation after a policy or an event.</div>
+ <div class="card concept"><b>Spatial effects</b>The function shifts from one region to another.</div>
+ <div class="card concept"><b>Qualitative variables</b>Factors with no well-defined scale like length or price, for example occupation or ownership.</div>
+ <div class="card concept"><b>Threshold effects</b>Sometimes broad groups of a cardinal variable, such as income or age bands, matter more than its exact value.</div>
+</div>
+<p><b>Constructing dummies</b>: the dummy is 1 for observations in the group and 0 for the rest. For example:</p>
+<ul>
+ <li>Job = 1 if the respondent works in the private sector, 0 if a government employee;</li>
+ <li>Sex = 1 if male, 0 if female;</li>
+ <li>Time = 1 for the post-policy period, 0 for the pre-policy period.</li>
+</ul>
+
+<h3 id="s11-anova">11.2 An ANOVA model: monthly wages and gender</h3>
+<p>The model is \(\Y_i=\b1+\b2\D_i+\u_i\), with \(\D=1\) for men and \(\D=0\) for women. Taking conditional expectations:</p>
+<div class="eq">\[\E(\Y_i\mid\D_i=0)=\b1\ \text{(mean wage of women, the benchmark)},\qquad \E(\Y_i\mid\D_i=1)=\b1+\b2\ \text{(mean wage of men)}\]</div>
+<p>So \(\b2=\E(\Y\mid\D=1)-\E(\Y\mid\D=0)\) is the <b>gender pay gap</b>, the <em>difference</em> in mean wages. It is not the mean wage of men.</p>
+<p><b>Proof that OLS gives the group means.</b> With a 0/1 regressor:</p>
+<ul>
+ <li>\(\sum\D_i=n_m\), the number of men;</li>
+ <li>\(\sum\D_i^2=n_m\);</li>
+ <li>\(\sum\D_i\Y_i\) = the total of men's wages.</li>
+</ul>
+<p>Then:</p>
+<div class="eq">\[\bh2=\frac{\sum\D\Y-\frac{(\sum\D)(\sum\Y)}{n}}{\sum\D^2-\frac{(\sum\D)^2}{n}}=\cdots=\bar Y_m-\bar Y_f,\qquad \bh1=\Yb-\bh2\bar D=\bar Y_f\]</div>
+<h4>Worked example: from sums alone</h4>
+<p>We have \(\sum\Y=89{,}190\), \(\sum\D\Y=54{,}260\), \(\sum\D=26\) and \(N=49\).</p>
+<ol class="steps">
+ <li>Mean male wage: \(54260/26=2086.92\). Mean female wage: \((89190-54260)/23=34930/23=1518.70\).</li>
+ <li>Via the formula: numerator \(=54260-26(89190)/49=54260-47325.31=6934.69\), and denominator \(=26-26^2/49=12.2041\).</li>
+ <li>\(\bh2=6934.69/12.2041=568.23\), which equals \(2086.92-1518.70\). And \(\bh1=89190/49-568.23(26/49)=1518.70\).</li>
+</ol>
+<div class="eq">\[\Yh_i=1518.696+568.227\,\D_i,\qquad t=(12.394)\ (3.378),\qquad R^2=0.195,\ F=11.410\]</div>
+<p>On average men earn about 568 more per month. A t of 3.378 means the gap is significant.</p>
+<details><summary>Show the 49 wage observations</summary><div class="scroll"><table id="wTab"></table></div></details>
+
+<h3 id="s11-trap">11.3 The dummy variable trap</h3>
+<div class="card concept"><b>Rule</b>If a qualitative variable has \(m\) categories, introduce only \(m-1\) dummies. The intercept stands for the excluded (base) category.</div>
+<p><b>Why.</b> Suppose we use two dummies, \(\D_1=1\) if male and \(\D_2=1\) if female, <em>and</em> an intercept. Then \(\D_1+\D_2=1\) for every observation, which is exactly the column of ones that carries the intercept. The columns of X are perfectly collinear, \(X'X\) cannot be inverted, and OLS breaks down. This is <b>perfect multicollinearity</b>, the dummy variable trap.</p>
+<ul>
+ <li>The category with no dummy (D = 0) is the <b>base</b>: benchmark, control, comparison, reference or omitted category. The intercept is its mean value.</li>
+ <li>Coefficients on dummies are <b>differential intercept coefficients</b>. They tell how much the category coded 1 differs from the base.</li>
+ <li>The choice of base is up to the researcher.</li>
+ <li><b>The other way out:</b> include all \(m\) dummies and drop the intercept. Then each coefficient is that group's own intercept, not a difference.
+ <div class="eq">\[\Yh_i=1891.899\,\D_{1i}+1366.267\,\D_{2i}+19.807\,\X_i,\qquad t=(10.759)\ (8.534)\ (1.456)\]</div>
+ These are the male and female intercepts directly, with X as experience (see the next section).</li>
+</ul>
+
+<h3 id="s11-ancova">11.4 Adding a quantitative variable: ANCOVA models</h3>
+<p>A model mixing quantitative and qualitative regressors is an <b>analysis of covariance (ANCOVA)</b> model. Wages depend on things that are easy to quantify, such as education and experience, but also on categorical ones such as gender, race or union membership. ANCOVA extends ANOVA by <em>statistically controlling</em> for the quantitative regressors, called <b>covariates</b> or control variables.</p>
+<p>Take two employees with the same experience \(\X\). The model \(\Y_i=\b1+\b2\D_i+\beta\X_i+\u_i\) gives:</p>
+<div class="eq">\[\E(\Y\mid\X,\D=0)=\b1+\beta\X\ \ \text{(women)},\qquad \E(\Y\mid\X,\D=1)=(\b1+\b2)+\beta\X\ \ \text{(men)}\]</div>
+<p>The two lines have the <b>same slope</b> and differ only in their <b>intercepts</b>: they are parallel. \(\b2\) is the vertical gap between them.</p>
+<div class="eq">\[\Yh_i=1366.267+525.632\,\D_i+19.807\,\X_i,\qquad t=(8.534)\ (3.114)\ (1.456),\quad R^2=0.48\]</div>
+<ul>
+ <li>\(\bh1=1366.267\) is the intercept for women, the base group.</li>
+ <li>\(\bh2=525.632\) is the differential intercept, the pay gap at equal experience.</li>
+ <li>\(\bh1+\bh2=1891.899\) is the intercept for men.</li>
+ <li>19.807 is the effect of one more year of experience, the same for men and women and independent of gender.</li>
+</ul>
+<p>Controlling for experience, the gap shrinks from 568 to 526 but stays significant (t = 3.114).</p>
+<div class="lab" id="lab-dum"><h4>Lab: the wage data, three models</h4>
+<p class="muted" style="margin-top:0">Blue dots are men and orange dots are women. X is experience in years. Fitted live on all 49 workers.</p>
+<div class="btns"><button id="dm1" class="on">ANOVA: D only</button><button id="dm2">ANCOVA: D + X</button><button id="dm3">Interaction: D + X + D·X</button></div>
+<div class="fig" style="margin:6px 0"><svg id="dumSvg" viewBox="0 0 400 270" role="img" aria-label="Wages against experience with male and female fitted lines"></svg></div>
+<div class="out" id="dumOut"></div></div>
+<p><b>Testing for discrimination:</b> \(H_0:\b2=0\) (no gender pay discrimination) against \(H_1:\b2\ne0\). If the t-test finds \(\bh2\) significantly different from zero, we accept the alternative that a gender pay gap exists. \(\b2\) measures how much the mean salary of men differs from that of women.</p>
+
+<h3 id="s11-many">11.5 More than one qualitative variable</h3>
+<p><b>Hourly wages, marital status and region</b> (528 persons). \(\D_2=1\) if married and \(\D_3=1\) if living in the South:</p>
+<div class="eq">\[\Yh_i=8.8148+1.0997\,\D_{2i}-1.6729\,\D_{3i},\qquad t=(21.9528)\ (2.3688)\ (-3.4462),\quad R^2=0.0322\]</div>
+<p>There are two qualitative regressors, each with two categories, so each gets a single dummy. The benchmark is <em>unmarried people not living in the South</em>, and all comparisons are made against this group:</p>
+<ul>
+ <li>the benchmark mean wage is about $8.81;</li>
+ <li>married people earn about $1.10 more, so about $9.91;</li>
+ <li>people in the South earn about $1.67 less, so about $7.14.</li>
+</ul>
+<p>Once you go beyond one qualitative variable, pay close attention to which category is the base.</p>
+<p><b>Several categories, such as seasons.</b> A quarterly consumption function uses three dummies for four quarters:</p>
+<div class="eq">\[C_t=\alpha+\beta Y_t+\gamma_1D_1+\gamma_2D_2+\gamma_3D_3+u_t\]</div>
+<p>Here \(D_j=1\) in quarter \(j\) and 0 otherwise, and the 4th quarter is the base. Or use all four dummies with no intercept: \(C_t=\beta Y_t+\gamma_1D_1+\dots+\gamma_4D_4+u_t\).</p>
+<p><b>Household consumption with several attributes:</b></p>
+<div class="eq">\[C_t=\alpha+\gamma_1D_1+\gamma_2D_2+\gamma_3D_3+\gamma_4D_4+\gamma_5D_5+\beta Y_t+u_t\]</div>
+<p>The dummies are:</p>
+<ul>
+ <li>\(D_1=1\) if the head is male;</li>
+ <li>\(D_2=1\) if the head's age is below 25;</li>
+ <li>\(D_3=1\) if the age is 25–50;</li>
+ <li>\(D_4=1\) if the head has high-school education;</li>
+ <li>\(D_5=1\) if the head has higher-secondary, a degree or above.</li>
+</ul>
+<p>The base (\(\alpha\)) is a <em>female</em> head, <em>above 50</em> years old, with education <em>below high school</em>. Each \(\gamma\) shifts the intercept relative to that base.</p>
+
+<h3 id="s11-log">11.6 Interpreting a dummy in a log-linear model</h3>
+<ol class="steps">
+ <li>\(\ln\Y=\b1+\b2\X+\b3\D+\u\). Taking antilogs, \(\Y=e^{\b1+\b2\X+\b3\D+\u}\).</li>
+ <li>Let \(\Y_1\) be Y when D = 1 and \(\Y_0\) when D = 0, with X and u the same. Then \(\Y_1/\Y_0=e^{\b3}\).</li>
+ <li>So the percentage difference between the two categories is
+ <div class="eq">\[\boxed{100\,\frac{\Y_1-\Y_0}{\Y_0}=100\,[e^{\b3}-1]}\]</div>
+ It is not simply \(100\,\b3\). The two are close only when \(\b3\) is small.</li>
+</ol>
+<p>Example: if \(\bh3=-0.25\), the group coded 1 has \(100(e^{-0.25}-1)=-22.1\%\) lower Y, not −25%.</p>
+
+<h3 id="s11-wage">11.7 A wage determination model with three dummies</h3>
+<p>Hourly wage on education and experience, plus \(\D_2=1\) if female, \(\D_3=1\) if non-white and \(\D_4=1\) if a union member. The estimated differentials are:</p>
+<ul>
+ <li>the average hourly wage of women is lower by about <b>$3.07</b> than that of men;</li>
+ <li>union workers earn about <b>$1.10</b> more than non-union workers;</li>
+ <li>non-white workers earn about <b>$1.57</b> less than white workers.</li>
+</ul>
+<p>Each figure holds the other variables constant.</p>
+
+<h3 id="s11-chow">11.8 The dummy-variable alternative to the Chow test</h3>
+<p>Pool all 26 years of U.S. savings and income into a single regression. Set \(\D_t=1\) for 1982–1995 and 0 for 1970–1981:</p>
+<div class="eq">\[\Y_t=\al1+\al2\D_t+\b1\X_t+\b2(\D_t\X_t)+u_t\]</div>
+<p>Take expectations for each period:</p>
+<div class="eq">\[\E(\Y_t\mid\D=0,\X_t)=\al1+\b1\X_t,\qquad \E(\Y_t\mid\D=1,\X_t)=(\al1+\al2)+(\b1+\b2)\X_t\]</div>
+<ul>
+ <li>\(\al2\) is the <b>differential intercept</b>.</li>
+ <li>\(\b2\) is the <b>differential slope coefficient</b> (slope drifter). It shows how much the second period's slope differs from the first.</li>
+ <li>The dummy enters in <b>interactive (multiplicative) form</b>, \(\D\times\X\), and this is what lets the two slopes differ.</li>
+</ul>
+<div class="eq">\[\Yh_t=1.0161+152.4786\,\D_t+0.0803\,\X_t-0.0655\,(\D_t\X_t),\qquad t=(0.0504)\ (4.6090)\ (5.5413)\ (-4.0963),\quad R^2=0.8819\]</div>
+<p>Both the differential intercept and the differential slope are significant, so the savings–income regressions for the two periods differ. Recover the period lines:</p>
+<ul>
+ <li>1970–1981: \(\Yh=1.0161+0.0803\X\);</li>
+ <li>1982–1995: \(\Yh=(1.0161+152.4786)+(0.0803-0.0655)\X=153.4947+0.0148\X\).</li>
+</ul>
+<p>These are exactly the separate regressions in the Chow test.</p>
+<div class="fig"><svg id="chowSvg" viewBox="0 0 400 230" role="img" aria-label="Four possible cases of two regression lines"></svg><figcaption>The four possibilities: coincident (same intercept and slope), parallel (different intercepts), concurrent (same intercept, different slopes) and dissimilar (both different).</figcaption></div>
+<div class="card concept"><b>Advantages of the dummy approach over the Chow test</b>
+<ol style="margin:0;padding-left:20px">
+ <li>Only one regression is run, not several, and that single regression tests a variety of hypotheses.</li>
+ <li>If \(\al2\) is insignificant, accept that the two regressions have the same intercept: they are <b>concurrent</b>.</li>
+ <li>If \(\b2\) is insignificant but \(\al2\) is significant, do not reject the hypothesis of the same slope: the lines are <b>parallel</b>.</li>
+ <li>Test the stability of the whole regression (\(\al2=\b2=0\) jointly) with the usual restricted-least-squares F-test. If not rejected, the lines are <b>coincident</b>.</li>
+ <li>The Chow test does not say which coefficient differs. It can be significant because only the slope differs, only the intercept, or both. The dummy approach pins down the source.</li>
+ <li>Pooling increases the df, which improves the precision of the estimates.</li>
+</ol></div>
+
+<h3 id="s11-int">11.9 Interaction effects between dummies</h3>
+<p>Take a clothing expenditure model with <em>additive</em> dummies: \(\Y=\b0+\b1\D_1+\b2\D_2+\beta\X+\u\), where \(\D_1=1\) for women and \(\D_2=1\) for a college degree or more. The intercepts are:</p>
+<ul>
+ <li>\(\b0+\b1+\b2\) for a female graduate;</li>
+ <li>\(\b0+\b2\) for a male graduate.</li>
+</ul>
+<p>This model makes <b>two implicit assumptions</b> (with positive signs on both differentials):</p>
+<ul>
+ <li>Mean spending is higher for women than for men, whether or not they are graduates.</li>
+ <li>Graduates spend more on clothing than non-graduates, whether female or male.</li>
+</ul>
+<p>In other words, the differential effect of education is the same for both sexes, and the effect of sex is the same at both education levels. That may be false: the two attributes can <em>interact</em>, so that their effect on Y is multiplicative rather than additive. Add an interaction dummy:</p>
+<div class="eq">\[\Y=\b0+\b1\D_1+\b2\D_2+\b3(\D_1\D_2)+\beta\X+\u\quad\Rightarrow\quad \E(\Y\mid\D_1=1,\D_2=1,\X)=(\b0+\b1+\b2+\b3)+\beta\X\]</div>
+<ul>
+ <li>\(\b1\) is the differential effect of being female;</li>
+ <li>\(\b2\) is the differential effect of being a college graduate;</li>
+ <li>\(\b3\) is the extra differential effect of being a female graduate.</li>
+</ul>
+<p><b>Example: hourly earnings, gender and race</b> (n = 528). \(\D_2=1\) is female, \(\D_3=1\) is non-white/non-Hispanic, and X is education in years:</p>
+<div class="eq">\[\Yh_i=-0.2610-2.3606\,\D_{2i}-1.7327\,\D_{3i}+2.1289\,(\D_{2i}\D_{3i})+0.8028\,\X_i\]</div>
+<p>The interaction's t is 1.7420, a p-value of about 8%. If that is accepted, the mean hourly wage of non-white/non-Hispanic female workers is lower by \(-2.3606-1.7327+2.1289=-1.964\), about $1.96. That lies between the gender gap alone ($2.36) and the race gap alone ($1.73).</p>
+
+<div class="card exam"><b>How this comes in the exam</b>Very frequent: "What is the dummy variable trap and how is it avoided?", "Interpret differential intercept and slope coefficients", "Explain the dummy-variable alternative to the Chow test and its advantages", "Why are interaction dummies needed?" Numericals: from \(\sum\Y,\sum\D\Y,\sum\D,N\), find \(\bh1,\bh2\). Or convert a log-model dummy coefficient into a percentage.</div>
+<div class="quiz" data-quiz="q11"></div>
+</div></section>
