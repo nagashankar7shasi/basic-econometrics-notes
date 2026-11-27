@@ -172,33 +172,80 @@ Covariance: \(\cov(\X,\Y)=\E[(\X-\E\X)(\Y-\E\Y)]=\E(\X\Y)-\E(\X)\E(\Y)\); zero i
 <p><b>Conditional expectation</b> \(\E(\Y\mid\X)\): the mean of Y among cases with a given X. Example: average spending of families earning 80 is 65. This is the heart of regression (Section 2). <b>Law of iterated expectations</b>: \(\E(\Y)=\E[\E(\Y\mid\X)]\): averaging the group means gives the overall mean.</p>
 
 <h3 id="s0-dist">0.10 The four distributions used in testing</h3>
+<div class="card story"><b>The idea in one line</b>To decide whether an estimate is "surprisingly far" from a hypothesis, we need a ruler that says how far chance alone usually takes it. These four curves are those rulers. Each one answers a different kind of question.</div>
 <div class="fig"><svg id="distSvg" viewBox="0 0 400 200" role="img" aria-label="Normal, t and chi-square shapes"></svg><figcaption>Normal (violet) vs t with 3 df (red, fatter tails) and χ² with 4 df (green, only positive values, skewed).</figcaption></div>
-<div class="grid2">
- <div class="card concept"><b>Normal \(N(\mu,\sigma^2)\)</b>Bell-shaped, symmetric about the mean μ. About 68% of values lie within 1σ, 95% within 1.96σ. <b>Standardising</b> \(Z=(\X-\mu)/\sigma\) gives the standard normal \(N(0,1)\). By the <b>central limit theorem</b>, sums of many independent small effects are close to normal.</div>
- <div class="card concept"><b>Chi-square \(\chi^2_k\)</b>The sum of squares of k independent standard normals. Only positive values, skewed right. k = degrees of freedom. Used for variances.</div>
- <div class="card concept"><b>Student's t</b>\(t=Z/\sqrt{\chi^2_k/k}\). Like the normal but with fatter tails; approaches the normal as k grows. Used when σ is estimated.</div>
- <div class="card concept"><b>F</b>\(F=\dfrac{\chi^2_{k_1}/k_1}{\chi^2_{k_2}/k_2}\), a ratio of two variances, with two df. Note \(t_k^2=F_{1,k}\).</div>
-</div>
-<p><b>Degrees of freedom</b>: the number of independent pieces of information left after estimating something. Once \(\Xb\) is known, only \(n-1\) deviations are free (because they must sum to zero), which is why the sample variance divides by \(n-1\).</p>
+<div class="scroll"><table><tr><th class="l">Curve</th><th class="l">In plain words</th><th class="l">Shape</th><th class="l">Used for</th></tr>
+<tr><td class="l"><b>Normal</b> \(N(\mu,\sigma^2)\)</td><td class="l">the bell curve of many small random influences added together</td><td class="l">symmetric; 68% within 1σ, 95% within 1.96σ</td><td class="l">the assumed shape of the errors u; large-sample tests (Z)</td></tr>
+<tr><td class="l"><b>t</b></td><td class="l">a normal that is “less sure of itself” because σ had to be estimated</td><td class="l">bell, fatter tails; becomes normal as df grow</td><td class="l">t test of one coefficient; confidence intervals</td></tr>
+<tr><td class="l"><b>Chi-square</b> \(\chi^2_k\)</td><td class="l">adding up k squared normal numbers, so never negative</td><td class="l">starts at 0, long right tail; mean = k</td><td class="l">tests about variances; LM, White, LR, Jarque–Bera tests</td></tr>
+<tr><td class="l"><b>F</b></td><td class="l">one variance divided by another, each per df</td><td class="l">positive, right-skewed; two df</td><td class="l">F test of several coefficients; comparing two variances (Goldfeld–Quandt)</td></tr></table></div>
+<p><b>How they are built from each other:</b> \(Z=(\X-\mu)/\sigma\sim N(0,1)\) → square and add k of them: \(\chi^2_k\) → divide a Z by \(\sqrt{\chi^2_k/k}\): \(t_k\) → divide one \(\chi^2/\)df by another: \(F\). Also \(t_k^2=F_{1,k}\). By the <b>central limit theorem</b>, averages of many independent effects are close to normal even when the effects are not.</p>
+<div class="lab" id="lab-dist2"><h4>Lab: each curve and its 5% cut-off</h4>
+<p class="muted">Pick a curve and its degrees of freedom. The red area is the 5% “surprising” region; a test statistic landing there leads to rejecting the null hypothesis.</p>
+<div class="btns" id="dsK"><button data-k="z" class="on">Normal Z</button><button data-k="t">t</button><button data-k="c">χ²</button><button data-k="f">F</button></div>
+<label for="dsD">degrees of freedom: <span id="dsDv"></span></label><input type="range" id="dsD" min="1" max="30" step="1" value="5">
+<div class="fig" style="margin:6px 0"><svg id="dsSvg" viewBox="0 0 360 200" role="img" aria-label="Distribution with critical region"></svg></div>
+<div class="out" id="dsOut"></div></div>
+<h4>Degrees of freedom, seen</h4>
+<p><b>Degrees of freedom</b> = how many numbers are still free to vary after we have used the data to estimate something. Deviations from the mean must add to zero, so if you know all but one, the last one is forced.</p>
+<div class="lab" id="lab-df"><h4>Lab: three deviations, only two free</h4>
+<div class="row"><div><label for="dfA">x₁: <span id="dfAv"></span></label><input type="range" id="dfA" min="-10" max="10" step="1" value="4"></div><div><label for="dfB">x₂: <span id="dfBv"></span></label><input type="range" id="dfB" min="-10" max="10" step="1" value="-1"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="dfSvg" viewBox="0 0 360 150" role="img" aria-label="Three deviation bars"></svg></div>
+<div class="out" id="dfOut"></div></div>
 
 <h3 id="s0-inf">0.11 Population, sample and estimation</h3>
+<div class="card story"><b>The idea in one line</b>We want a fact about everyone (the population) but can only measure some (a sample). Estimation is the art of guessing the population fact from the sample, and knowing how wrong the guess might be.</div>
+<div class="scroll"><table><tr><th class="l">Population (the truth)</th><th class="l">Sample (what we see)</th></tr>
+<tr><td class="l">all families in a state</td><td class="l">the 10 families we surveyed</td></tr>
+<tr><td class="l"><b>parameter</b>: μ, β₂, σ² (fixed, unknown, Greek)</td><td class="l"><b>statistic</b>: X̄, β̂₂, σ̂² (computed, changes with the sample, wears a hat)</td></tr>
+<tr><td class="l">the true average income μ</td><td class="l">our sample average X̄ = 170</td></tr></table></div>
 <div class="grid2">
- <div class="card concept"><b>Population vs sample</b>The population is the whole group of interest; a sample is the part we observe. A <b>parameter</b> describes the population (μ, β₂), a <b>statistic</b> describes the sample (X̄, β̂₂).</div>
- <div class="card concept"><b>Estimator vs estimate</b>An estimator is a formula (\(\Xb=\sum\X/n\)); an estimate is the number it gives in one sample (170). The hat ^ marks an estimator: \(\bh2\) estimates \(\b2\).</div>
- <div class="card concept"><b>Sampling distribution</b>Different samples give different estimates, so an estimator is a random variable with its own distribution. Its standard deviation is the <b>standard error</b>.</div>
- <div class="card concept"><b>Good estimators</b><b>Unbiased</b>: \(\E(\hat\theta)=\theta\). <b>Efficient</b>: smallest variance among unbiased ones. <b>Consistent</b>: closes in on the truth as n grows.</div>
+ <div class="card concept"><b>Estimator vs estimate</b>An <b>estimator</b> is the recipe (\(\Xb=\sum\X/n\)); the <b>estimate</b> is the dish it produces from one sample (170). Same recipe, different sample, different dish.</div>
+ <div class="card concept"><b>Sampling distribution and standard error</b>If we could repeat the survey many times, the estimates would scatter around. That scatter is the <b>sampling distribution</b>; its standard deviation is the <b>standard error</b>: the typical size of our mistake.</div>
 </div>
-<p><b>Hypothesis testing in one paragraph.</b> State a null \(H_0\) (e.g. "no effect": β₂ = 0) and an alternative \(H_1\). Compute a test statistic (how many standard errors the estimate is from the null value). If it falls in the unlikely tail region (with probability α, the <b>level of significance</b>, usually 5%), reject \(H_0\). The <b>p-value</b> is the probability of a result at least this extreme if \(H_0\) were true. Rejecting a true null is a <b>Type I error</b>; failing to reject a false one is a <b>Type II error</b>. A <b>confidence interval</b> is estimate ± critical value × standard error.</p>
+<div class="lab" id="lab-samp"><h4>Lab: draw samples from a population</h4>
+<p class="muted">The population is 200 families with true mean income μ (green line). Each click draws random samples and records their mean. Watch the means pile up around μ, and get tighter as n grows.</p>
+<label for="spN">sample size n: <span id="spNv"></span></label><input type="range" id="spN" min="2" max="50" step="1" value="5">
+<div class="btns"><button id="sp1">Draw 1 sample</button><button id="sp100">Draw 100 samples</button><button id="sp0">Reset</button></div>
+<div class="fig" style="margin:6px 0"><svg id="spSvg" viewBox="0 0 360 210" role="img" aria-label="Histogram of sample means"></svg></div>
+<div class="out" id="spOut"></div></div>
+<p><b>What makes a good estimator</b>: think of shots at a target, where the bullseye is the true parameter.</p>
+<div class="fig"><svg id="dartSvg" viewBox="0 0 360 120" role="img" aria-label="Four targets showing bias and variance"></svg><figcaption><b>Unbiased</b>: shots centred on the bullseye on average, \(\E(\hat\theta)=\theta\). <b>Efficient</b>: the tightest cluster among unbiased estimators (smallest variance). <b>Consistent</b>: the cluster shrinks onto the bullseye as n grows (see the lab above). OLS under the classical assumptions is the best (most efficient) linear unbiased estimator: BLUE.</figcaption></div>
+<h4>Hypothesis testing, step by step</h4>
+<ol class="steps">
+ <li><b>Null \(H_0\)</b>: the “nothing special” claim, e.g. income has no effect, β₂ = 0. <b>Alternative \(H_1\)</b>: β₂ ≠ 0.</li>
+ <li><b>Test statistic</b>: how many standard errors the estimate is from the null value: \(t=(\hat\beta_2-0)/\se(\hat\beta_2)\).</li>
+ <li><b>Ruler</b>: compare it with the right curve (t, F, χ²). The <b>level of significance</b> α (usually 5%) sets the size of the “surprising” tails.</li>
+ <li><b>Decide</b>: in the tail → reject \(H_0\). The <b>p-value</b> is the tail area beyond your statistic: the chance of something this extreme if \(H_0\) were true. Small p (below α) → reject.</li>
+ <li><b>Interval view</b>: a 95% <b>confidence interval</b> = estimate ± critical value × se. If the null value lies outside it, reject.</li>
+</ol>
+<div class="lab" id="lab-pval"><h4>Lab: from test statistic to p-value</h4>
+<label for="pvZ">test statistic (Z): <span id="pvZv"></span></label><input type="range" id="pvZ" min="0" max="4" step="0.05" value="1.2">
+<div class="fig" style="margin:6px 0"><svg id="pvSvg" viewBox="0 0 360 190" role="img" aria-label="Two-tailed p-value"></svg></div>
+<div class="out" id="pvOut"></div></div>
+<div class="scroll"><table><tr><th class="l"></th><th class="l">\(H_0\) actually true</th><th class="l">\(H_0\) actually false</th></tr>
+<tr><td class="l"><b>Reject \(H_0\)</b></td><td class="l">Type I error (probability α): convicting an innocent person</td><td class="l">correct (power)</td></tr>
+<tr><td class="l"><b>Do not reject</b></td><td class="l">correct</td><td class="l">Type II error: letting a guilty person go</td></tr></table></div>
 
 <h3 id="s0-mat">0.12 Matrix basics</h3>
-<ul>
- <li>A <b>matrix</b> is a rectangular table of numbers; an \(m\times n\) matrix has m rows and n columns. A <b>vector</b> is a single column. Bold letters: \(\yv\), \(\Xm\).</li>
- <li><b>Transpose</b> \(A'\): rows become columns. If \(A\) is \(2\times3\), \(A'\) is \(3\times2\).</li>
- <li><b>Multiplication</b> \(AB\): possible if columns of A = rows of B; entry (i, j) = row i of A times column j of B, multiplied term by term and added. Order matters: \(AB\ne BA\) in general.</li>
- <li><b>Identity</b> \(\mathbf I\): 1s on the diagonal, 0 elsewhere; \(A\mathbf I=A\). <b>Inverse</b> \(A^{-1}\): \(AA^{-1}=\mathbf I\); exists only if the determinant ≠ 0.</li>
- <li>For a 2×2 matrix: \(\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}\).</li>
-</ul>
-<p>Why we care: with a column of ones and a column of X, \(\Xm'\Xm=\begin{bmatrix}n&\sum\X\\\sum\X&\sum\X^2\end{bmatrix}\) and \(\Xm'\yv=\begin{bmatrix}\sum\Y\\\sum\X\Y\end{bmatrix}\): exactly the sums in the normal equations. For the 10 families, \(\Xm'\Xm=\begin{bmatrix}10&1700\\1700&322000\end{bmatrix}\), determinant \(=3{,}220{,}000-2{,}890{,}000=330{,}000\). If two columns of X are exact multiples, the determinant is 0 and no inverse exists (perfect collinearity).</p>
+<div class="card story"><b>The idea in one line</b>A matrix is just a table of numbers handled as one object. It lets us write a regression with any number of variables in one short line, \(\hat{\boldsymbol\beta}=(\Xm'\Xm)^{-1}\Xm'\yv\), instead of pages of sums.</div>
+<div class="grid2">
+ <div class="card concept"><b>Matrix and vector</b>An \(m\times n\) matrix has m rows and n columns, like a spreadsheet. A <b>vector</b> is one column. The data matrix \(\Xm\) has one row per family and one column per variable (a column of 1s for the intercept, then X).</div>
+ <div class="card concept"><b>Transpose \(A'\)</b>Turn rows into columns: the first row becomes the first column. A \(2\times3\) matrix becomes \(3\times2\).</div>
+ <div class="card concept"><b>Multiplication</b>Entry (i, j) of \(AB\) = row i of A “dotted” with column j of B: multiply matching numbers and add. Needs columns of A = rows of B. Order matters: \(AB\ne BA\).</div>
+ <div class="card concept"><b>Identity and inverse</b>\(\mathbf I\) (1s on the diagonal) behaves like the number 1. The inverse \(A^{-1}\) behaves like division: \(AA^{-1}=\mathbf I\). It exists only if the <b>determinant</b> is not 0.</div>
+</div>
+<div class="lab" id="lab-mul"><h4>Lab: multiply row by column</h4>
+<p class="muted">Tap a cell of the answer to see which row and column made it.</p>
+<div id="mulBox" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-size:16px"></div>
+<div class="out" id="mulOut"></div></div>
+<p>For 2×2 matrices: \(\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}\), and \(ad-bc\) is the determinant.</p>
+<div class="lab" id="lab-det"><h4>Lab: the determinant is an area</h4>
+<p class="muted">The two columns of a 2×2 matrix are two arrows. The determinant is the area of the shape they span. Drag the second column towards the first: when they point the same way, the area (and the determinant) becomes 0 and there is no inverse.</p>
+<label for="dtS">second column turns: <span id="dtSv"></span></label><input type="range" id="dtS" min="0" max="1" step="0.02" value="0.2">
+<div class="fig" style="margin:6px 0"><svg id="dtSvg" viewBox="0 0 360 200" role="img" aria-label="Parallelogram spanned by two columns"></svg></div>
+<div class="out" id="dtOut"></div></div>
+<p><b>Why we care.</b> Put the 10 families in a matrix: a column of ones and a column of X. Then \(\Xm'\Xm=\begin{bmatrix}n&\sum\X\\\sum\X&\sum\X^2\end{bmatrix}=\begin{bmatrix}10&1700\\1700&322000\end{bmatrix}\) and \(\Xm'\yv=\begin{bmatrix}\sum\Y\\\sum\X\Y\end{bmatrix}=\begin{bmatrix}1110\\205500\end{bmatrix}\): exactly the sums in the normal equations. Determinant \(=3{,}220{,}000-2{,}890{,}000=330{,}000\ne0\), so the inverse exists and \((\Xm'\Xm)^{-1}\Xm'\yv\) gives \(\hat\beta_1=24.4545\), \(\hat\beta_2=0.5091\). If two columns of \(\Xm\) were exact multiples (perfect collinearity), the determinant would be 0 and OLS would break down.</p>
 
 <div class="card exam"><b>How this helps in the exam</b>These tools are rarely asked on their own, but every derivation uses them: Σ rules and \(\sum\x=0\) in OLS proofs, E() and var() rules in unbiasedness and variance proofs, derivatives in minimising RSS, logs in functional forms, the t, χ² and F distributions in testing.</div>
 <div class="quiz" data-quiz="q0"></div>
