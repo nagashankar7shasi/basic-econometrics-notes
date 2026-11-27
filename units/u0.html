@@ -162,14 +162,48 @@ These turn products and powers into sums, which is why \(\Y=\b1\X^{\b2}\) become
 <div class="card tip"><b>Why this matters later</b>The classical regression assumptions are statements about probability: errors have mean zero <em>given</em> X (a conditional expectation), are uncorrelated with each other, and often are assumed normal (a continuous distribution). Tests use areas under t and F curves, exactly like the area lab.</div>
 
 <h3 id="s0-exp">0.9 Expected value and variance of a random variable</h3>
-<p><b>Expected value</b> (population mean): \(\E(\X)=\sum\X_jP(\X_j)\), the probability-weighted average. Die example: \(\E=(1+2+\dots+6)/6=3.5\).</p>
-<div class="card concept"><b>Rules (a, b constants)</b>
-<div class="eq">\[\E(a)=a,\quad \E(a+b\X)=a+b\E(\X),\quad \E(\X+\Y)=\E(\X)+\E(\Y),\quad \E(\X\Y)=\E(\X)\E(\Y)\text{ only if independent}\]</div></div>
-<p><b>Variance</b>: \(\var(\X)=\sig^2=\E[\X-\E(\X)]^2=\E(\X^2)-[\E(\X)]^2\).</p>
-<div class="card concept"><b>Variance rules</b>
-<div class="eq">\[\var(a)=0,\quad \var(a+b\X)=b^2\var(\X),\quad \var(\X\pm\Y)=\var(\X)+\var(\Y)\pm2\cov(\X,\Y)\]</div>
-Covariance: \(\cov(\X,\Y)=\E[(\X-\E\X)(\Y-\E\Y)]=\E(\X\Y)-\E(\X)\E(\Y)\); zero if independent (but zero covariance does not prove independence).</div>
-<p><b>Conditional expectation</b> \(\E(\Y\mid\X)\): the mean of Y among cases with a given X. Example: average spending of families earning 80 is 65. This is the heart of regression (Section 2). <b>Law of iterated expectations</b>: \(\E(\Y)=\E[\E(\Y\mid\X)]\): averaging the group means gives the overall mean.</p>
+<div class="card story"><b>The idea in one line</b>The <b>expected value</b> is the long-run average you would get if you repeated the experiment forever. The <b>variance</b> measures how far, typically, single results land from that average. They are the population versions of the sample mean and sample variance in 0.5.</div>
+<h4>Expected value: the balance point</h4>
+<p>Multiply each possible value by its probability and add: \(\E(\X)=\sum\X_jP(\X_j)\). Values that are more likely get more weight. Picture the probability bars standing on a seesaw: E(X) is where you put the pivot so it balances.</p>
+<p>The expected value need not be a value you can actually get: a die can never show 3.5, but 3.5 is its average over many rolls.</p>
+<h4>Variance: the typical squared distance</h4>
+<p>\(\var(\X)=\sigma^2=\E[\X-\E(\X)]^2\): take each value's distance from the mean, square it, weight by probability, add. Its square root σ (standard deviation) is in the original units. Shortcut: \(\var(\X)=\E(\X^2)-[\E(\X)]^2\).</p>
+<div class="scroll"><table><tr><th>Face X</th><th>P(X)</th><th>X·P</th><th>X − 3.5</th><th>(X − 3.5)²</th><th>(X − 3.5)²·P</th></tr>
+<tr><td>1</td><td>1/6</td><td>0.167</td><td>−2.5</td><td>6.25</td><td>1.042</td></tr>
+<tr><td>2</td><td>1/6</td><td>0.333</td><td>−1.5</td><td>2.25</td><td>0.375</td></tr>
+<tr><td>3</td><td>1/6</td><td>0.500</td><td>−0.5</td><td>0.25</td><td>0.042</td></tr>
+<tr><td>4</td><td>1/6</td><td>0.667</td><td>0.5</td><td>0.25</td><td>0.042</td></tr>
+<tr><td>5</td><td>1/6</td><td>0.833</td><td>1.5</td><td>2.25</td><td>0.375</td></tr>
+<tr><td>6</td><td>1/6</td><td>1.000</td><td>2.5</td><td>6.25</td><td>1.042</td></tr>
+<tr style="font-weight:800"><td>Sum</td><td>1</td><td>E(X) = 3.5</td><td>0</td><td></td><td>var(X) = 2.917</td></tr></table></div>
+<p>So a fair die has mean 3.5, variance 35/12 = 2.917 and standard deviation 1.708.</p>
+<div class="lab" id="lab-bal"><h4>Lab: balance point and spread</h4>
+<p class="muted">Choose a die. The triangle is the expected value (the balance point); the shaded band is one standard deviation either side.</p>
+<div class="btns" id="blK"><button data-k="fair" class="on">Fair die</button><button data-k="hi">Loaded towards 6</button><button data-k="mid">Loaded to the middle</button><button data-k="ends">Loaded to the ends</button></div>
+<div class="fig" style="margin:6px 0"><svg id="blSvg" viewBox="0 0 360 210" role="img" aria-label="Probability bars with balance point"></svg></div>
+<div class="out" id="blOut"></div></div>
+<h4>The rules, in plain words</h4>
+<div class="scroll"><table><tr><th class="l">Rule</th><th class="l">What it says</th><th class="l">Die example</th></tr>
+<tr><td class="l">\(\E(a)=a\), \(\var(a)=0\)</td><td class="l">a constant is always itself, so it has no spread</td><td class="l">E(5) = 5</td></tr>
+<tr><td class="l">\(\E(a+b\X)=a+b\E(\X)\)</td><td class="l">shifting and scaling move the average the same way</td><td class="l">prize = 10 + 2 × face: E = 10 + 2(3.5) = 17</td></tr>
+<tr><td class="l">\(\var(a+b\X)=b^2\var(\X)\)</td><td class="l">adding a constant does not change spread; scaling by b multiplies distances by b, so squared distances by b²</td><td class="l">var = 4 × 2.917 = 11.67</td></tr>
+<tr><td class="l">\(\E(\X+\Y)=\E(\X)+\E(\Y)\)</td><td class="l">averages always add</td><td class="l">two dice: 3.5 + 3.5 = 7</td></tr>
+<tr><td class="l">\(\var(\X+\Y)=\var\X+\var\Y+2\cov(\X,\Y)\)</td><td class="l">spreads add only if X and Y are unrelated; moving together adds extra spread</td><td class="l">two separate dice: 2.917 + 2.917 = 5.83; one die counted twice (X + X): 11.67</td></tr>
+<tr><td class="l">\(\E(\X\Y)=\E(\X)\E(\Y)\)</td><td class="l">only when X and Y are independent</td><td class="l">two separate dice: 3.5 × 3.5 = 12.25</td></tr></table></div>
+<div class="lab" id="lab-lin"><h4>Lab: shift and stretch a variable</h4>
+<p class="muted">Turn the face of a fair die into a prize: a + b × face. Watch the mean move with a and b, but the spread respond only to b.</p>
+<div class="row"><div><label for="lzA">a (add): <span id="lzAv"></span></label><input type="range" id="lzA" min="-10" max="20" step="1" value="0"></div><div><label for="lzB">b (multiply): <span id="lzBv"></span></label><input type="range" id="lzB" min="-3" max="3" step="0.5" value="1"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="lzSvg" viewBox="0 0 360 150" role="img" aria-label="Transformed die values"></svg></div>
+<div class="out" id="lzOut"></div></div>
+<p><b>Covariance</b> \(\cov(\X,\Y)=\E[(\X-\E\X)(\Y-\E\Y)]=\E(\X\Y)-\E(\X)\E(\Y)\): the population version of 0.5. It is zero if X and Y are independent, but zero covariance does not prove independence (Y = X² around 0 has zero covariance yet is fully determined by X).</p>
+<h4>Conditional expectation: the idea behind regression</h4>
+<p>\(\E(\Y\mid\X)\) is the average of Y <em>among the cases with a given X</em>. Group the population by income and average the spending in each group: those group averages, joined up, are the <b>population regression line</b>. Regression is nothing more than estimating \(\E(\Y\mid\X)\).</p>
+<div class="lab" id="lab-cond"><h4>Lab: from groups to the regression line</h4>
+<p class="muted">An illustrative population of 16 families in four income groups. Tap a group to see its average; switch on the line to join the group averages.</p>
+<div class="btns" id="cdK"><button data-g="0">Income 80</button><button data-g="1">Income 140</button><button data-g="2">Income 200</button><button data-g="3">Income 260</button><button data-g="L">Show E(Y | X) line</button></div>
+<div class="fig" style="margin:6px 0"><svg id="cdSvg" viewBox="0 0 360 220" role="img" aria-label="Groups of families and their means"></svg></div>
+<div class="out" id="cdOut"></div></div>
+<p><b>Law of iterated expectations</b>: \(\E(\Y)=\E[\E(\Y\mid\X)]\). Average the group averages (weighted by group size) and you get the overall average. In the lab: (65 + 95 + 125 + 155)/4 = 110 = the mean of all 16 families.</p>
 
 <h3 id="s0-dist">0.10 The four distributions used in testing</h3>
 <div class="card story"><b>The idea in one line</b>To decide whether an estimate is "surprisingly far" from a hypothesis, we need a ruler that says how far chance alone usually takes it. These four curves are those rulers. Each one answers a different kind of question.</div>
