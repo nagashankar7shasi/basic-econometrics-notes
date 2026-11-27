@@ -168,17 +168,9 @@ These turn products and powers into sums, which is why \(\Y=\b1\X^{\b2}\) become
 <p>The expected value need not be a value you can actually get: a die can never show 3.5, but 3.5 is its average over many rolls.</p>
 <h4>Variance: the typical squared distance</h4>
 <p>\(\var(\X)=\sigma^2=\E[\X-\E(\X)]^2\): take each value's distance from the mean, square it, weight by probability, add. Its square root σ (standard deviation) is in the original units. Shortcut: \(\var(\X)=\E(\X^2)-[\E(\X)]^2\).</p>
-<div class="scroll"><table><tr><th>Face X</th><th>P(X)</th><th>X·P</th><th>X − 3.5</th><th>(X − 3.5)²</th><th>(X − 3.5)²·P</th></tr>
-<tr><td>1</td><td>1/6</td><td>0.167</td><td>−2.5</td><td>6.25</td><td>1.042</td></tr>
-<tr><td>2</td><td>1/6</td><td>0.333</td><td>−1.5</td><td>2.25</td><td>0.375</td></tr>
-<tr><td>3</td><td>1/6</td><td>0.500</td><td>−0.5</td><td>0.25</td><td>0.042</td></tr>
-<tr><td>4</td><td>1/6</td><td>0.667</td><td>0.5</td><td>0.25</td><td>0.042</td></tr>
-<tr><td>5</td><td>1/6</td><td>0.833</td><td>1.5</td><td>2.25</td><td>0.375</td></tr>
-<tr><td>6</td><td>1/6</td><td>1.000</td><td>2.5</td><td>6.25</td><td>1.042</td></tr>
-<tr style="font-weight:800"><td>Sum</td><td>1</td><td>E(X) = 3.5</td><td>0</td><td></td><td>var(X) = 2.917</td></tr></table></div>
-<p>So a fair die has mean 3.5, variance 35/12 = 2.917 and standard deviation 1.708.</p>
+<p class="muted" id="blCap"></p><div class="scroll" id="blTab"></div><p id="blSum"></p>
 <div class="lab" id="lab-bal"><h4>Lab: balance point and spread</h4>
-<p class="muted">Choose a die. The triangle is the expected value (the balance point); the shaded band is one standard deviation either side.</p>
+<p class="muted">Choose a die: the table above and this picture both update. The triangle is the expected value (the balance point); the shaded band is one standard deviation either side.</p>
 <div class="btns" id="blK"><button data-k="fair" class="on">Fair die</button><button data-k="hi">Loaded towards 6</button><button data-k="mid">Loaded to the middle</button><button data-k="ends">Loaded to the ends</button></div>
 <div class="fig" style="margin:6px 0"><svg id="blSvg" viewBox="0 0 360 210" role="img" aria-label="Probability bars with balance point"></svg></div>
 <div class="out" id="blOut"></div></div>
