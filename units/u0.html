@@ -98,12 +98,34 @@ These turn products and powers into sums, which is why \(\Y=\b1\X^{\b2}\) become
 <p>The <b>derivative</b> \(d\Y/d\X\) is the slope of a function at a point: the instantaneous rate of change. Rules:</p>
 <div class="scroll"><table><tr><th class="l">Function</th><th class="l">Derivative</th></tr>
 <tr><td class="l">constant \(k\)</td><td class="l">0</td></tr><tr><td class="l">\(b\X\)</td><td class="l">\(b\)</td></tr><tr><td class="l">\(\X^n\)</td><td class="l">\(n\X^{n-1}\)</td></tr><tr><td class="l">\(\ln\X\)</td><td class="l">\(1/\X\)</td></tr><tr><td class="l">\(e^{\X}\)</td><td class="l">\(e^{\X}\)</td></tr><tr><td class="l">\(f+g\)</td><td class="l">\(f'+g'\)</td></tr><tr><td class="l">\([g(\X)]^2\) (chain rule)</td><td class="l">\(2g(\X)\cdot g'(\X)\)</td></tr></table></div>
-<p><b>Minimum or maximum:</b> at the bottom of a U-shaped curve the slope is zero. So set the first derivative to zero and solve (<em>first-order condition</em>). If the second derivative is positive, it is a minimum (<em>second-order condition</em>).</p>
-<p>Example: \(f(b)=(10-2b)^2\). Chain rule: \(f'(b)=2(10-2b)(-2)=-4(10-2b)\). Set to 0: \(b=5\). \(f''(b)=8>0\), so a minimum. OLS does exactly this with the sum of squared residuals.</p>
+<h4>Finding the best guess: minimum and maximum</h4>
+<div class="card story"><b>The question OLS asks</b><b>OLS = Ordinary Least Squares.</b> <em>Least squares</em>: choose the line that makes the sum of <em>squared</em> errors as small as possible. <em>Ordinary</em>: the basic version, every observation weighted equally (weighted and generalised versions, WLS and GLS, come in Unit 2). So OLS is a "find the minimum" problem, and derivatives are the tool.</div>
+<p><b>A one-observation version.</b> Suppose we observe Y = 10 when X = 2, and we predict Y by \(b\times\X\). Which b fits best? For any guess b the error is \(10-2b\). We square it so that missing below and missing above both count as bad and cannot cancel:</p>
+<div class="eq">\[f(b)=(10-2b)^2\quad\text{(the squared error for guess }b)\]</div>
+<div class="scroll"><table><tr><th>Guess b</th><th>Prediction 2b</th><th>Error 10 − 2b</th><th>Squared error f(b)</th></tr>
+<tr><td>0</td><td>0</td><td>10</td><td>100</td></tr><tr><td>2</td><td>4</td><td>6</td><td>36</td></tr><tr><td>4</td><td>8</td><td>2</td><td>4</td></tr><tr style="font-weight:800"><td>5</td><td>10</td><td>0</td><td>0</td></tr><tr><td>6</td><td>12</td><td>−2</td><td>4</td></tr><tr><td>8</td><td>16</td><td>−6</td><td>36</td></tr><tr><td>10</td><td>20</td><td>−10</td><td>100</td></tr></table></div>
+<p>The error is smallest at b = 5 and grows the same amount either side: over- and under-predicting are equally bad. Drawing f(b) for every b gives a U-shaped curve.</p>
+<p><b>Step 1: the first derivative finds the flat points (first-order condition).</b> The derivative is the slope of the curve at your guess. By the chain rule, \(f'(b)=2(10-2b)(-2)=-40+8b\).</p>
+<ul><li>At b = 0: slope −40. A small step to the right lowers the error by about 40 per unit: go right.</li>
+<li>At b = 8: slope +24. The error rises if you go right: go left.</li>
+<li>At b = 5: slope 0. The curve is flat; there is nowhere lower to go. Solve \(-40+8b=0\Rightarrow b=5\).</li></ul>
+<p>Computers use exactly this "follow the slope downhill" idea when no formula exists (Gauss–Newton in Unit 5, Newton–Raphson in Unit 7).</p>
+<p><b>Step 2: the second derivative tells a bottom from a top (second-order condition).</b> A zero slope only says "flat". The ground is flat at the bottom of a valley <em>and</em> at the top of a hill. To tell them apart, look at how the slope itself changes as you walk through the flat point. That change is the second derivative \(f''\), the bending of the curve.</p>
+<div class="scroll"><table><tr><th class="l">\(f''\) at the flat point</th><th class="l">The slope as b increases</th><th class="l">Shape</th><th class="l">Result</th></tr>
+<tr><td class="l">positive</td><td class="l">rises: − → 0 → +</td><td class="l">∪ holds water</td><td class="l"><b>minimum</b></td></tr>
+<tr><td class="l">negative</td><td class="l">falls: + → 0 → −</td><td class="l">∩ spills water</td><td class="l"><b>maximum</b></td></tr>
+<tr><td class="l">zero</td><td class="l">test cannot decide</td><td class="l">may keep rising (like \(b^3\) at 0)</td><td class="l">check further: possibly an <b>inflection point</b></td></tr></table></div>
+<p>Here \(f''(b)=8\), positive everywhere, so b = 5 is a minimum, and since the curve is a ∪ everywhere it is the lowest point of all (a global minimum).</p>
+<div class="card tip"><b>Walking in the dark</b>You feel flat ground both at the bottom of a valley and on a hilltop. Take one step each way: if the ground rises both ways you are at a minimum; if it drops both ways, a maximum. The second derivative is that test.</div>
+<p><b>Example of a maximum.</b> \(g(b)=100-(10-2b)^2\) has \(g'(b)=40-8b=0\Rightarrow b=5\), but \(g''=-8\lt0\): the top of a hill (largest value 100).</p>
+<p><b>Why OLS always finds a minimum.</b> With n observations and two unknowns, OLS minimises \(\sum(Y_i-\beta_1-\beta_2X_i)^2\): a bowl instead of a U. Setting both partial derivatives to zero gives the normal equations; the bowl's second-derivative matrix (the Hessian, \(2X'X\)) is positive definite, the many-variable version of \(f''\gt0\). For the 10 families the bottom of the bowl is at \(\hat\beta_2=0.5091\), \(\hat\beta_1=24.4545\).</p>
+<div class="card exam"><b>In the exam</b>After deriving the normal equations, add one line: "Second-order condition: \(\partial^2RSS/\partial\hat\beta_2^2=2\sum x_i^2\gt0\) (the Hessian \(2X'X\) is positive definite), so the solution is a minimum."</div>
 <p><b>Partial derivative</b> \(\partial\Y/\partial\X_2\): for a function of several variables, differentiate with respect to one while treating the others as constants. \(\Y=3\X_2+5\X_3+\X_2\X_3\) gives \(\partial\Y/\partial\X_2=3+\X_3\).</p>
-<div class="lab" id="lab-min"><h4>Lab: slide to the bottom</h4>
-<label for="mnB">b: <span id="mnBv"></span></label><input type="range" id="mnB" min="0" max="10" step="0.1" value="1.5">
-<div class="fig" style="margin:6px 0"><svg id="mnSvg" viewBox="0 0 400 230" role="img" aria-label="Parabola with tangent line"></svg></div>
+<div class="lab" id="lab-min"><h4>Lab: slope and bending, minimum vs maximum</h4>
+<p class="muted">Top panel: the curve f(b) with your guess (red dot) and its tangent (red line). Bottom panel: the slope f′(b) itself. Slide b and switch between a valley and a hill.</p>
+<div class="btns" id="mnK"><button data-k="U" class="on">Valley: (10 − 2b)²</button><button data-k="H">Hill: 100 − (10 − 2b)²</button></div>
+<label for="mnB">b: <span id="mnBv"></span></label><input type="range" id="mnB" min="0" max="10" step="0.1" value="1">
+<div class="fig" style="margin:6px 0"><svg id="mnSvg" viewBox="0 0 360 340" role="img" aria-label="Curve with tangent and its slope panel"></svg></div>
 <div class="out" id="mnOut"></div></div>
 
 <h3 id="s0-prob">0.8 Probability and random variables</h3>
