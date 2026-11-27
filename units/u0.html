@@ -129,13 +129,37 @@ These turn products and powers into sums, which is why \(\Y=\b1\X^{\b2}\) become
 <div class="out" id="mnOut"></div></div>
 
 <h3 id="s0-prob">0.8 Probability and random variables</h3>
+<div class="card story"><b>The idea in one line</b>Econometrics treats data as the outcome of chance: which family ends up in our sample, and how much it spends, is partly luck. Probability is the language for describing that luck.</div>
+<div class="grid2">
+ <div class="card concept"><b>Experiment</b>Anything whose result you cannot know in advance: tossing a coin, rolling a die, picking one of the 10 families blindfolded. Each possible result is an <em>outcome</em>.</div>
+ <div class="card concept"><b>Probability</b>How likely an outcome is, on a scale from 0 (impossible) to 1 (certain). Picking family 3 out of 10: \(P=1/10=0.1\). All the outcomes together must add to 1: <em>something</em> always happens.</div>
+ <div class="card concept"><b>Random variable</b>A number attached to each outcome by chance. Pick a family at random and record its spending: before you pick, you don't know whether it will be 65 or 155. <b>Discrete</b>: you can list the values (die: 1–6). <b>Continuous</b>: any value in a range (exact income, height).</div>
+ <div class="card concept"><b>Probability distribution</b>The full list of values and how likely each is: a bar chart for a discrete variable. For a continuous variable, a smooth <em>density curve</em>: the probability of landing between two values is the <b>area</b> under the curve there.</div>
+</div>
+<div class="lab" id="lab-dice"><h4>Lab: a distribution builds itself</h4>
+<p class="muted">Roll many times. The grey bars are the theoretical probabilities; the blue bars are how often each value actually came up. With more rolls, blue settles onto grey.</p>
+<div class="btns" id="dcK"><button data-k="1" class="on">One die</button><button data-k="2">Sum of two dice</button></div>
+<div class="btns"><button id="dc10">Roll 10</button><button id="dc100">Roll 100</button><button id="dc1000">Roll 1,000</button><button id="dc0">Reset</button></div>
+<div class="fig" style="margin:6px 0"><svg id="dcSvg" viewBox="0 0 360 220" role="img" aria-label="Bar chart of rolls"></svg></div>
+<div class="out" id="dcOut"></div></div>
+<div class="lab" id="lab-area"><h4>Lab: probability as area (continuous)</h4>
+<p class="muted">A continuous variable can take any value, so we ask about ranges. Move the two ends: the shaded area is the probability of landing between them. The whole area is 1.</p>
+<div class="row"><div><label for="arA">from: <span id="arAv"></span></label><input type="range" id="arA" min="-3" max="3" step="0.1" value="-1"></div><div><label for="arB">to: <span id="arBv"></span></label><input type="range" id="arB" min="-3" max="3" step="0.1" value="1"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="arSvg" viewBox="0 0 360 200" role="img" aria-label="Normal curve with shaded area"></svg></div>
+<div class="out" id="arOut"></div></div>
+<h4>Two events at once: joint, conditional, independent</h4>
+<p>Take the 10 families and pick one at random. Let <b>A</b> = "income above 170" and <b>B</b> = "spending above 111".</p>
 <ul>
- <li><b>Experiment</b>: a process with uncertain outcome (draw a family at random). <b>Probability</b> \(P(A)\) lies between 0 and 1; probabilities of all outcomes add to 1.</li>
- <li><b>Random variable</b>: a variable whose value is decided by chance, e.g. the spending of a randomly drawn family. <b>Discrete</b> (countable values) or <b>continuous</b>.</li>
- <li><b>Probability distribution</b>: lists each value with its probability (for continuous variables, a <em>density</em> curve; areas under it are probabilities).</li>
- <li><b>Joint probability</b> \(P(A\text{ and }B)\); <b>conditional probability</b> \(P(A\mid B)=P(A\text{ and }B)/P(B)\): the probability of A once we know B happened.</li>
- <li><b>Independence</b>: \(P(A\mid B)=P(A)\), equivalently \(P(A\text{ and }B)=P(A)P(B)\).</li>
+ <li><b>Joint probability</b> \(P(A\text{ and }B)\): the chance that <em>both</em> happen. Count families that are in both groups, divide by 10.</li>
+ <li><b>Conditional probability</b> \(P(A\mid B)\), read "A given B": we are <em>told</em> B happened, so we only look at the B families and ask what share of <em>them</em> are A. Formula: \(P(A\mid B)=\dfrac{P(A\text{ and }B)}{P(B)}\): shrink the world to B, then count.</li>
+ <li><b>Independence</b>: knowing B tells you nothing about A, so \(P(A\mid B)=P(A)\), or equivalently \(P(A\text{ and }B)=P(A)\times P(B)\). A coin toss and a family's income are independent; income and spending are not.</li>
 </ul>
+<div class="lab" id="lab-joint"><h4>Lab: count it on the families</h4>
+<p class="muted">Each tile is one equally likely outcome. Blue border = A, green fill = B. Switch B to a coin toss to see independence.</p>
+<div class="btns" id="jtK"><button data-k="sp" class="on">B = spending above 111</button><button data-k="coin">B = a coin lands heads</button></div>
+<div id="jtGrid" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0"></div>
+<div class="out" id="jtOut"></div></div>
+<div class="card tip"><b>Why this matters later</b>The classical regression assumptions are statements about probability: errors have mean zero <em>given</em> X (a conditional expectation), are uncorrelated with each other, and often are assumed normal (a continuous distribution). Tests use areas under t and F curves, exactly like the area lab.</div>
 
 <h3 id="s0-exp">0.9 Expected value and variance of a random variable</h3>
 <p><b>Expected value</b> (population mean): \(\E(\X)=\sum\X_jP(\X_j)\), the probability-weighted average. Die example: \(\E=(1+2+\dots+6)/6=3.5\).</p>
