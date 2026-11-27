@@ -64,26 +64,8 @@ if(line)$("cdOut").innerHTML="The group averages are 65, 95, 125, 155: they rise
 else if(sel!=null){const [x,ys]=G[sel],m=ys.reduce((a,b)=>a+b)/4;$("cdOut").innerHTML=`Families with income ${x} spend ${ys.join(", ")}. Their average is E(Y | X = ${x}) = (${ys.join(" + ")})/4 = <b>${m}</b> (red bar). Knowing X narrows our expectation from the overall 110 to ${m}.`}
 else $("cdOut").innerHTML="Overall, these 16 families spend 110 on average. But if you know a family's income, you can do better: tap a group."}
 document.querySelectorAll("#cdK button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.g==="L"){line=!line;sel=null}else{sel=+b.dataset.g;line=false}document.querySelectorAll("#cdK button").forEach(x=>x.classList.toggle("on",(x.dataset.g==="L"&&line)||(+x.dataset.g===sel&&x.dataset.g!=="L"&&!line)));run()}));run()}
-{const sv=$("dsSvg");let k="z";const npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
-const cpdf=(x,v)=>x<=0?0:Math.exp((v/2-1)*Math.log(x)-x/2-(v/2)*Math.log(2)-lgamma(v/2));
-const fpdf=(x,a,b)=>x<=0?0:Math.exp(0.5*(a*Math.log(a*x)+b*Math.log(b)-(a+b)*Math.log(a*x+b))-Math.log(x)-(lgamma(a/2)+lgamma(b/2)-lgamma((a+b)/2)));
-const integ=(f,a,b,n=600)=>{let s=0,h=(b-a)/n;for(let i=0;i<n;i++)s+=f(a+(i+0.5)*h)*h;return s};
-const crit=(f,lo,hi,tail)=>{let a=lo,b=hi;for(let i=0;i<50;i++){const m=(a+b)/2;integ(f,m,hi*3)>tail?a=m:b=m}return(a+b)/2};
-function run(){const d=+$("dsD").value;$("dsDv").textContent=k==="z"?"(not needed)":k==="f"?`${d} and 20`:d;sv.innerHTML="";
-let f,x0,x1,c,two,lab;if(k==="z"){f=npdf;x0=-4;x1=4;c=1.96;two=true}else if(k==="t"){f=x=>tpdf(x,d);x0=-5;x1=5;c=crit(f,0,8,0.025);two=true}else if(k==="c"){f=x=>cpdf(x,d);x0=0;x1=Math.max(12,d+4*Math.sqrt(2*d));c=crit(f,0,x1,0.05);two=false}else{f=x=>fpdf(x,d,20);x0=0;x1=6;c=crit(f,0,6,0.05);two=false}
-let ym=0;for(let x=x0;x<=x1;x+=(x1-x0)/200)ym=Math.max(ym,f(x)||0);ym=Math.min(ym*1.1,k==="c"&&d<2?1.2:ym*1.1);
-const X=x=>25+(x-x0)*320/(x1-x0),Y=y=>180-Math.min(y,ym)/ym*160;
-const shade=(a,b)=>{let p=`M${X(a)},${Y(0)}`;for(let x=a;x<=b;x+=(b-a)/60)p+=`L${X(x)},${Y(f(x))}`;p+=`L${X(b)},${Y(0)}Z`;el("path",{d:p,fill:"#e0453a","fill-opacity":0.4},sv)};
-shade(c,x1);if(two)shade(x0,-c);let p="";for(let x=x0+1e-3;x<=x1;x+=(x1-x0)/240)p+=(p?"L":"M")+X(x)+","+Y(f(x));el("path",{d:p,fill:"none",stroke:"#2f7de1","stroke-width":2.5},sv);el("line",{x1:X(x0),y1:180,x2:X(x1),y2:180,stroke:"var(--mute)"},sv);
-txt(sv,X(c),196,fx(c,2),{"text-anchor":"middle","font-size":12,fill:"#e0453a"});if(two)txt(sv,X(-c),196,fx(-c,2),{"text-anchor":"middle","font-size":12,fill:"#e0453a"});
-const msg={z:"Standard normal. 2.5% in each tail beyond ±1.96. Used when σ is known or the sample is large.",
-t:`t with ${d} df: the cut-off is ±${fx(c,3)}, wider than 1.96 because estimating σ adds uncertainty. Slide df up: the cut-off falls towards 1.96 and the tails thin out. In a regression, df = n − k.`,
-c:`χ² with ${d} df: only positive values; its centre (mean) is ${d}. The 5% cut-off is ${fx(c,3)}: a statistic bigger than this is surprising. Used for tests such as White, LM and Jarque–Bera.`,
-f:`F with ${d} and 20 df: a ratio of two variances, so it hovers around 1 when nothing is going on. The 5% cut-off is ${fx(c,3)}. Used to test several coefficients at once.`};$("dsOut").innerHTML=msg[k]}
-document.querySelectorAll("#dsK button").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;document.querySelectorAll("#dsK button").forEach(x=>x.classList.toggle("on",x===b));run()}));$("dsD").addEventListener("input",run);run()}
-{const sv=$("dfSvg");function run(){const a=+$("dfA").value,b=+$("dfB").value,c=-a-b;$("dfAv").textContent=a;$("dfBv").textContent=b;sv.innerHTML="";const Y=v=>75-v*3.2;el("line",{x1:20,y1:75,x2:340,y2:75,stroke:"var(--mute)"},sv);
-[[a,"x₁ (free)","#2f7de1"],[b,"x₂ (free)","#2f7de1"],[c,"x₃ (forced)","#e0453a"]].forEach(([v,l,col],i)=>{const x=60+i*100;el("rect",{x:x,y:Math.min(Y(v),75),width:50,height:Math.abs(Y(v)-75),fill:col,"fill-opacity":0.7},sv);txt(sv,x+25,v>=0?Y(v)-4:Y(v)+13,v,{"text-anchor":"middle","font-size":12});txt(sv,x+25,146,l,{"text-anchor":"middle","font-size":11})});
-$("dfOut").innerHTML=`x₁ + x₂ + x₃ must equal 0, so once you choose x₁ = ${a} and x₂ = ${b}, x₃ has no choice: it must be ${c}. Three numbers, but only <b>2 degrees of freedom</b>. That is why the sample variance divides by n − 1, and why a regression with k estimated coefficients leaves n − k df.`}["dfA","dfB"].forEach(i=>$(i).addEventListener("input",run));run()}
+
+
 {const pop=[];let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};for(let i=0;i<200;i++){const u=rnd(),v=rnd();pop.push(Math.round(170+60*Math.sqrt(-2*Math.log(u||1e-9))*Math.cos(2*Math.PI*v)))}
 const mu=pop.reduce((a,b)=>a+b)/200,sd=Math.sqrt(pop.reduce((a,b)=>a+(b-mu)**2,0)/200);let means=[],last=null;const sv=$("spSvg");
 function draw(){const n=+$("spN").value;$("spNv").textContent=n;sv.innerHTML="";const lo=60,hi=280,X=v=>20+(v-lo)*320/(hi-lo),bw=5,bins={};means.forEach(m=>{const b=Math.floor(m/bw)*bw;bins[b]=(bins[b]||0)+1});const mx=Math.max(5,...Object.values(bins));
@@ -203,7 +185,5 @@ $("mnOut").innerHTML=`At b = ${b.toFixed(1)}: f(b) = ${fx(y0,2)}, slope f′(b) 
 :`<b>Bending:</b> in the lower panel the slope line <b>rises</b> from − to + as b grows, so f″ = +8 (positive). The flat point at b = 5 is the <b>bottom of a valley: a minimum</b> (error 0). This is what OLS looks for.`)}
 document.querySelectorAll("#mnK button").forEach(bt=>bt.addEventListener("click",()=>{hill=bt.dataset.k==="H";document.querySelectorAll("#mnK button").forEach(x=>x.classList.toggle("on",x===bt));run()}));
 $("mnB").addEventListener("input",run);run()}
-{const svg=$("distSvg");const f=frame(svg,[-4,10],[0,0.42],{xt:[-4,-2,0,2,4,6,8,10],L:10,B:24});const plot=(g,c)=>{let d="";for(let x=-4;x<=10;x+=0.05){const y=g(x);if(Number.isFinite(y))d+=(d?"L":"M")+f.sx(x)+","+f.sy(Math.min(0.42,y))}el("path",{d,fill:"none",stroke:c,"stroke-width":3},svg)};
-plot(x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI),"#8b5cf6");plot(x=>tpdf(x,3),"#e0453a");plot(x=>x>0?x*Math.exp(-x/2)/4:NaN,"#1f9d55");
-txt(svg,f.sx(0),f.sy(0.41),"N(0,1)",{"text-anchor":"middle",fill:"#8b5cf6","font-weight":800});txt(svg,f.sx(-2.6),f.sy(0.12),"t₃",{fill:"#e0453a","font-weight":800});txt(svg,f.sx(4.5),f.sy(0.17),"χ²₄",{fill:"#1f9d55","font-weight":800})}
+
 }};})();

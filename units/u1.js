@@ -217,7 +217,25 @@ const WY=[1345, 2435, 1715, 1461, 1639, 1345, 1602, 1144, 1566, 1496, 1234, 1345
 const WD=[0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0];
 const WXg=[[2,3,20,17,9,5,14],[18,23,5,2,15,18,5],[4,15,10,15,12,1,3],[4,9,4,11,5,10,15],[3,3,1,1,14,10,13],[8,14,10,1,14,22,9],[6,16,2,2,3,3,4]];
 const WX=[];for(let c=0;c<7;c++)for(let r=0;r<7;r++)WX.push(WXg[r][c]);
-UNITS.u1={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){
+UNITS.u1={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){{const sv=$("dsSvg");let k="z";const npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const cpdf=(x,v)=>x<=0?0:Math.exp((v/2-1)*Math.log(x)-x/2-(v/2)*Math.log(2)-lgamma(v/2));
+const fpdf=(x,a,b)=>x<=0?0:Math.exp(0.5*(a*Math.log(a*x)+b*Math.log(b)-(a+b)*Math.log(a*x+b))-Math.log(x)-(lgamma(a/2)+lgamma(b/2)-lgamma((a+b)/2)));
+const integ=(f,a,b,n=600)=>{let s=0,h=(b-a)/n;for(let i=0;i<n;i++)s+=f(a+(i+0.5)*h)*h;return s};
+const crit=(f,lo,hi,tail)=>{let a=lo,b=hi;for(let i=0;i<50;i++){const m=(a+b)/2;integ(f,m,hi*3)>tail?a=m:b=m}return(a+b)/2};
+function run(){const d=+$("dsD").value;$("dsDv").textContent=k==="z"?"(not needed)":k==="f"?`${d} and 20`:d;sv.innerHTML="";
+let f,x0,x1,c,two,lab;if(k==="z"){f=npdf;x0=-4;x1=4;c=1.96;two=true}else if(k==="t"){f=x=>tpdf(x,d);x0=-5;x1=5;c=crit(f,0,8,0.025);two=true}else if(k==="c"){f=x=>cpdf(x,d);x0=0;x1=Math.max(12,d+4*Math.sqrt(2*d));c=crit(f,0,x1,0.05);two=false}else{f=x=>fpdf(x,d,20);x0=0;x1=6;c=crit(f,0,6,0.05);two=false}
+let ym=0;for(let x=x0;x<=x1;x+=(x1-x0)/200)ym=Math.max(ym,f(x)||0);ym=Math.min(ym*1.1,k==="c"&&d<2?1.2:ym*1.1);
+const X=x=>25+(x-x0)*320/(x1-x0),Y=y=>180-Math.min(y,ym)/ym*160;
+const shade=(a,b)=>{let p=`M${X(a)},${Y(0)}`;for(let x=a;x<=b;x+=(b-a)/60)p+=`L${X(x)},${Y(f(x))}`;p+=`L${X(b)},${Y(0)}Z`;el("path",{d:p,fill:"#e0453a","fill-opacity":0.4},sv)};
+shade(c,x1);if(two)shade(x0,-c);let p="";for(let x=x0+1e-3;x<=x1;x+=(x1-x0)/240)p+=(p?"L":"M")+X(x)+","+Y(f(x));el("path",{d:p,fill:"none",stroke:"#2f7de1","stroke-width":2.5},sv);el("line",{x1:X(x0),y1:180,x2:X(x1),y2:180,stroke:"var(--mute)"},sv);
+txt(sv,X(c),196,fx(c,2),{"text-anchor":"middle","font-size":12,fill:"#e0453a"});if(two)txt(sv,X(-c),196,fx(-c,2),{"text-anchor":"middle","font-size":12,fill:"#e0453a"});
+const msg={z:"Standard normal. 2.5% in each tail beyond ±1.96. Used when σ is known or the sample is large.",
+t:`t with ${d} df: the cut-off is ±${fx(c,3)}, wider than 1.96 because estimating σ adds uncertainty. Slide df up: the cut-off falls towards 1.96 and the tails thin out. In a regression, df = n − k.`,
+c:`χ² with ${d} df: only positive values; its centre (mean) is ${d}. The 5% cut-off is ${fx(c,3)}: a statistic bigger than this is surprising. Used for tests such as White, LM and Jarque–Bera.`,
+f:`F with ${d} and 20 df: a ratio of two variances, so it hovers around 1 when nothing is going on. The 5% cut-off is ${fx(c,3)}. Used to test several coefficients at once.`};$("dsOut").innerHTML=msg[k]}
+document.querySelectorAll("#dsK button").forEach(b=>b.addEventListener("click",()=>{k=b.dataset.k;document.querySelectorAll("#dsK button").forEach(x=>x.classList.toggle("on",x===b));run()}));$("dsD").addEventListener("input",run);run()}{const sv=$("dfSvg");function run(){const a=+$("dfA").value,b=+$("dfB").value,c=-a-b;$("dfAv").textContent=a;$("dfBv").textContent=b;sv.innerHTML="";const Y=v=>75-v*3.2;el("line",{x1:20,y1:75,x2:340,y2:75,stroke:"var(--mute)"},sv);
+[[a,"x₁ (free)","#2f7de1"],[b,"x₂ (free)","#2f7de1"],[c,"x₃ (forced)","#e0453a"]].forEach(([v,l,col],i)=>{const x=60+i*100;el("rect",{x:x,y:Math.min(Y(v),75),width:50,height:Math.abs(Y(v)-75),fill:col,"fill-opacity":0.7},sv);txt(sv,x+25,v>=0?Y(v)-4:Y(v)+13,v,{"text-anchor":"middle","font-size":12});txt(sv,x+25,146,l,{"text-anchor":"middle","font-size":11})});
+$("dfOut").innerHTML=`x₁ + x₂ + x₃ must equal 0, so once you choose x₁ = ${a} and x₂ = ${b}, x₃ has no choice: it must be ${c}. Three numbers, but only <b>2 degrees of freedom</b>. That is why the sample variance divides by n − 1, and why a regression with k estimated coefficients leaves n − k df.`}["dfA","dfB"].forEach(i=>$(i).addEventListener("input",run));run()}
 /* ---------- tables ---------- */
 {const keys=Object.keys(POP);let h="<tr><th class='l'>X →</th>"+keys.map(k=>`<th>${k}</th>`).join("")+"</tr>";
 for(let r=0;r<7;r++)h+="<tr><td class='l'>"+(r===0?"Y":"")+"</td>"+keys.map(k=>`<td>${POP[k][r]??"–"}</td>`).join("")+"</tr>";

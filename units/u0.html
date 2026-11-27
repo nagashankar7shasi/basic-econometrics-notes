@@ -197,27 +197,12 @@ These turn products and powers into sums, which is why \(\Y=\b1\X^{\b2}\) become
 <div class="out" id="cdOut"></div></div>
 <p><b>Law of iterated expectations</b>: \(\E(\Y)=\E[\E(\Y\mid\X)]\). Average the group averages (weighted by group size) and you get the overall average. In the lab: (65 + 95 + 125 + 155)/4 = 110 = the mean of all 16 families.</p>
 
-<h3 id="s0-dist">0.10 The four distributions used in testing</h3>
-<div class="card story"><b>The idea in one line</b>To decide whether an estimate is "surprisingly far" from a hypothesis, we need a ruler that says how far chance alone usually takes it. These four curves are those rulers. Each one answers a different kind of question.</div>
-<div class="fig"><svg id="distSvg" viewBox="0 0 400 200" role="img" aria-label="Normal, t and chi-square shapes"></svg><figcaption>Normal (violet) vs t with 3 df (red, fatter tails) and χ² with 4 df (green, only positive values, skewed).</figcaption></div>
-<div class="scroll"><table><tr><th class="l">Curve</th><th class="l">In plain words</th><th class="l">Shape</th><th class="l">Used for</th></tr>
-<tr><td class="l"><b>Normal</b> \(N(\mu,\sigma^2)\)</td><td class="l">the bell curve of many small random influences added together</td><td class="l">symmetric; 68% within 1σ, 95% within 1.96σ</td><td class="l">the assumed shape of the errors u; large-sample tests (Z)</td></tr>
-<tr><td class="l"><b>t</b></td><td class="l">a normal that is “less sure of itself” because σ had to be estimated</td><td class="l">bell, fatter tails; becomes normal as df grow</td><td class="l">t test of one coefficient; confidence intervals</td></tr>
-<tr><td class="l"><b>Chi-square</b> \(\chi^2_k\)</td><td class="l">adding up k squared normal numbers, so never negative</td><td class="l">starts at 0, long right tail; mean = k</td><td class="l">tests about variances; LM, White, LR, Jarque–Bera tests</td></tr>
-<tr><td class="l"><b>F</b></td><td class="l">one variance divided by another, each per df</td><td class="l">positive, right-skewed; two df</td><td class="l">F test of several coefficients; comparing two variances (Goldfeld–Quandt)</td></tr></table></div>
-<p><b>How they are built from each other:</b> \(Z=(\X-\mu)/\sigma\sim N(0,1)\) → square and add k of them: \(\chi^2_k\) → divide a Z by \(\sqrt{\chi^2_k/k}\): \(t_k\) → divide one \(\chi^2/\)df by another: \(F\). Also \(t_k^2=F_{1,k}\). By the <b>central limit theorem</b>, averages of many independent effects are close to normal even when the effects are not.</p>
-<div class="lab" id="lab-dist2"><h4>Lab: each curve and its 5% cut-off</h4>
-<p class="muted">Pick a curve and its degrees of freedom. The red area is the 5% “surprising” region; a test statistic landing there leads to rejecting the null hypothesis.</p>
-<div class="btns" id="dsK"><button data-k="z" class="on">Normal Z</button><button data-k="t">t</button><button data-k="c">χ²</button><button data-k="f">F</button></div>
-<label for="dsD">degrees of freedom: <span id="dsDv"></span></label><input type="range" id="dsD" min="1" max="30" step="1" value="5">
-<div class="fig" style="margin:6px 0"><svg id="dsSvg" viewBox="0 0 360 200" role="img" aria-label="Distribution with critical region"></svg></div>
-<div class="out" id="dsOut"></div></div>
-<h4>Degrees of freedom, seen</h4>
-<p><b>Degrees of freedom</b> = how many numbers are still free to vary after we have used the data to estimate something. Deviations from the mean must add to zero, so if you know all but one, the last one is forced.</p>
-<div class="lab" id="lab-df"><h4>Lab: three deviations, only two free</h4>
-<div class="row"><div><label for="dfA">x₁: <span id="dfAv"></span></label><input type="range" id="dfA" min="-10" max="10" step="1" value="4"></div><div><label for="dfB">x₂: <span id="dfBv"></span></label><input type="range" id="dfB" min="-10" max="10" step="1" value="-1"></div></div>
-<div class="fig" style="margin:6px 0"><svg id="dfSvg" viewBox="0 0 360 150" role="img" aria-label="Three deviation bars"></svg></div>
-<div class="out" id="dfOut"></div></div>
+<h3 id="s0-dist">0.10 A first look at test distributions</h3>
+<div class="card story"><b>Just the idea for now</b>When we test a hypothesis, we ask: “is this result bigger than chance alone would usually produce?” To answer, we compare it with a curve that shows how results scatter <em>when nothing is going on</em>. If our result lands far out in the tail of that curve, we say it is not just chance.</div>
+<div class="fig"><svg viewBox="0 0 360 170" role="img" aria-label="Bell curve with shaded tails"><path d="M20,140 C110,140 130,25 180,25 C230,25 250,140 340,140" fill="none" stroke="#2f7de1" stroke-width="3"/><path d="M20,140 C60,140 80,136 95,128 L95,140 Z" fill="#e0453a" fill-opacity="0.45"/><path d="M340,140 C300,140 280,136 265,128 L265,140 Z" fill="#e0453a" fill-opacity="0.45"/><line x1="20" y1="140" x2="340" y2="140" stroke="#888"/><text x="180" y="95" font-size="13" text-anchor="middle">usual results (chance)</text><text x="55" y="160" font-size="12" text-anchor="middle" fill="#e0453a">rare</text><text x="305" y="160" font-size="12" text-anchor="middle" fill="#e0453a">rare</text></svg><figcaption>Most results by pure chance fall in the middle. A result in a red tail (usually the outer 5%) is “surprising”, so we reject the idea that it is just chance.</figcaption></div>
+<p>You will meet three such curves, each when it is needed:</p>
+<ul><li><b>t</b>: testing one coefficient (Unit 1, §6).</li><li><b>F</b>: testing several coefficients together (Unit 1, §7.4 and §10).</li><li><b>χ² (chi-square)</b>: the diagnostic tests of Units 2 and 4.</li></ul>
+<p class="muted">Nothing more is needed at this stage. The details are explained in <a href="#u1">Unit 1</a> with real numbers.</p>
 
 <h3 id="s0-inf">0.11 Population, sample and estimation</h3>
 <div class="card story"><b>The idea in one line</b>We want a fact about everyone (the population) but can only measure some (a sample). Estimation is the art of guessing the population fact from the sample, and knowing how wrong the guess might be.</div>
