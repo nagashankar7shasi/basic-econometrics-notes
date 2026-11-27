@@ -236,13 +236,27 @@ Econometrics mostly deals with <em>stochastic (probabilistic)</em> relationships
 </ul>
 
 <h3 id="s2-zero">2.7 Step 6: why \(\E(\u\mid\X)=0\) follows automatically</h3>
-<p>Take the conditional expectation of both sides of \(\Y_i=\E(\Y\mid\X_i)+\u_i\), given \(\X_i\):</p>
+<div class="card story"><b>The idea in one line</b>\(\u\) is just “how far a family is from its group’s average”. Distances from an average always balance out: some above, some below, adding to zero. So the average \(\u\) in every group is zero. Nothing more mysterious than that.</div>
+<p><b>An everyday version.</b> A class scores 65 on average. Ravi scores 75 (+10 above), Meena 55 (−10 below), and so on. Add up everyone’s “distance from the class average” and you always get 0, because the average is <em>defined</em> as the balancing point. (Same fact as \(\sum x_i=0\) in Unit 0.)</p>
+<p><b>On the income-80 group of families.</b> Their average spending is \(\E(\Y\mid\X=80)=65\). Each family’s \(\u\) is its own spending minus 65:</p>
+<div class="scroll"><table><tr><th>Family</th><th>Spending Y</th><th>Group average E(Y | X = 80)</th><th>u = Y − 65</th></tr>
+<tr><td>1</td><td>55</td><td>65</td><td>−10</td></tr><tr><td>2</td><td>60</td><td>65</td><td>−5</td></tr><tr><td>3</td><td>65</td><td>65</td><td>0</td></tr><tr><td>4</td><td>70</td><td>65</td><td>+5</td></tr><tr><td>5</td><td>75</td><td>65</td><td>+10</td></tr>
+<tr style="font-weight:800"><td>Sum</td><td>325</td><td></td><td>0</td></tr></table></div>
+<p>The u’s add to 0, so their average is 0: \(\E(\u\mid\X=80)=0\). Try every other group in the lab.</p>
+<div class="lab" id="lab-u0"><h4>Lab: the errors balance in every group</h4>
+<p class="muted">Pick an income group. Blue dots are the families, the orange bar is the group average, and red bars are each family’s u (distance from the average).</p>
+<div class="btns" id="u0K"></div>
+<div class="fig" style="margin:6px 0"><svg id="u0Svg" viewBox="0 0 360 230" role="img" aria-label="Group spending, average and errors"></svg></div>
+<div class="out" id="u0Out"></div></div>
+<h4>The same argument in symbols, line by line</h4>
+<p>Every family’s spending is split into two pieces: the group average plus the family’s own deviation, \(\Y_i=\E(\Y\mid\X_i)+\u_i\). Now take the average of both sides within the group (that is what “\(\E(\cdot\mid\X_i)\)” means: average over families with this income).</p>
 <ol class="steps">
- <li>\(\E(\Y_i\mid\X_i)=\E[\E(\Y\mid\X_i)\mid\X_i]+\E(\u_i\mid\X_i)\). Expectation of a sum is the sum of expectations.</li>
- <li>\(\E(\Y\mid\X_i)\) is already a fixed number once \(\X_i\) is known, so its expectation is itself: \(\E(\Y_i\mid\X_i)=\E(\Y\mid\X_i)+\E(\u_i\mid\X_i)\).</li>
- <li>The left side equals the first term on the right, so they cancel: \(\boxed{\E(\u_i\mid\X_i)=0}\).</li>
+ <li><b>Average both sides.</b> \(\E(\Y_i\mid\X_i)=\E[\E(\Y\mid\X_i)\mid\X_i]+\E(\u_i\mid\X_i)\). <em>In words:</em> the group’s average spending = the average of the group average + the average u. (The average of a sum is the sum of the averages.)</li>
+ <li><b>The average of a fixed number is that number.</b> Inside the group, \(\E(\Y\mid\X_i)\) is one fixed value (65 for X = 80), the same for everyone, so averaging it changes nothing: \(\E(\Y_i\mid\X_i)=\E(\Y\mid\X_i)+\E(\u_i\mid\X_i)\). <em>In numbers:</em> 65 = 65 + (average u).</li>
+ <li><b>Cancel.</b> The left side is the group average (65), and so is the first term on the right (65). Subtract it from both sides: \(\boxed{\E(\u_i\mid\X_i)=0}\). <em>In numbers:</em> average u = 65 − 65 = 0.</li>
 </ol>
-<p>Check it on the \(\X=80\) group: the deviations are −10, −5, 0, +5, +10, and their average is 0. Inside every group the positive and negative \(\u\)'s cancel. This is the "zero mean" assumption we will use throughout.</p>
+<div class="card warn"><b>Automatic here, an assumption in practice</b>It comes out as zero automatically because we measured each u from the <em>true</em> group average. In real work we never see the true averages; we assume our chosen line \(\b1+\b2\X\) <em>is</em> the true average line. If the model is wrong (wrong shape, or an important variable left out that moves with X), the errors no longer average zero in each group, and OLS becomes biased. That is why “E(u | X) = 0” is listed as a key assumption of the classical model, and why Unit 4 studies specification errors.</div>
+<div class="card tip"><b>Why it matters</b>Zero-mean errors mean that, on average, the line neither over- nor under-predicts for any income level. This is the property that makes the OLS estimators unbiased (§4–5).</div>
 
 <h3 id="s2-why">2.8 Why include \(\u\) at all? Sources of the error term</h3>
 <div class="grid2">

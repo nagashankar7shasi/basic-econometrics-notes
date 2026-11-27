@@ -217,7 +217,16 @@ const WY=[1345, 2435, 1715, 1461, 1639, 1345, 1602, 1144, 1566, 1496, 1234, 1345
 const WD=[0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0];
 const WXg=[[2,3,20,17,9,5,14],[18,23,5,2,15,18,5],[4,15,10,15,12,1,3],[4,9,4,11,5,10,15],[3,3,1,1,14,10,13],[8,14,10,1,14,22,9],[6,16,2,2,3,3,4]];
 const WX=[];for(let c=0;c<7;c++)for(let r=0;r<7;r++)WX.push(WXg[r][c]);
-UNITS.u1={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){{const sv=$("dsSvg");let k="z";const npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+UNITS.u1={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){{const sv=$("u0Svg"),ks=Object.keys(POP).map(Number);let cur=80;
+$("u0K").innerHTML=ks.map(k=>`<button data-x="${k}"${k===80?' class="on"':""}>${k}</button>`).join("");
+function run(){const ys=POP[cur],n=ys.length,m=ys.reduce((a,b)=>a+b)/n,us=ys.map(y=>y-m);sv.innerHTML="";const lo=Math.min(...ys)-12,hi=Math.max(...ys)+12,Y=v=>200-(v-lo)*180/(hi-lo),X=i=>70+i*(250/Math.max(1,n-1));
+el("line",{x1:40,y1:Y(m),x2:345,y2:Y(m),stroke:"#c77d14","stroke-width":3},sv);txt(sv,44,16,"orange line: group average = "+fx(m,2),{"font-size":12,fill:"#c77d14"});
+ys.forEach((y,i)=>{el("line",{x1:X(i),y1:Y(m),x2:X(i),y2:Y(y),stroke:"#e0453a","stroke-width":3},sv);el("circle",{cx:X(i),cy:Y(y),r:6,fill:"#2f7de1"},sv);txt(sv,X(i),y>=m?Y(y)-10:Y(y)+18,y,{"text-anchor":"middle","font-size":11});txt(sv,X(i)+6,(Y(y)+Y(m))/2+4,(us[i]>0?"+":"")+fx(us[i],1).replace("-","−"),{"font-size":11,fill:"#e0453a"})});
+txt(sv,40,224,"families with income "+cur,{"font-size":11});
+const pos=us.filter(u=>u>0).reduce((a,b)=>a+b,0),neg=us.filter(u=>u<0).reduce((a,b)=>a+b,0);
+$("u0Out").innerHTML=`Group X = ${cur}: spending ${ys.join(", ")} → average E(Y | X = ${cur}) = ${ys.reduce((a,b)=>a+b)}/${n} = <b>${fx(m,2)}</b>.<br>u’s above the average add to <b>+${fx(pos,2)}</b>, below add to <b>${fx(neg,2).replace("-","−")}</b>: total <b>${fx(Math.abs(pos+neg)<1e-9?0:pos+neg,2)}</b>, so the average u is <b>0</b>. Different groups, different spreads, always balanced.`}
+document.querySelectorAll("#u0K button").forEach(b=>b.addEventListener("click",()=>{cur=+b.dataset.x;document.querySelectorAll("#u0K button").forEach(x=>x.classList.toggle("on",x===b));run()}));run()}
+{const sv=$("dsSvg");let k="z";const npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
 const cpdf=(x,v)=>x<=0?0:Math.exp((v/2-1)*Math.log(x)-x/2-(v/2)*Math.log(2)-lgamma(v/2));
 const fpdf=(x,a,b)=>x<=0?0:Math.exp(0.5*(a*Math.log(a*x)+b*Math.log(b)-(a+b)*Math.log(a*x+b))-Math.log(x)-(lgamma(a/2)+lgamma(b/2)-lgamma((a+b)/2)));
 const integ=(f,a,b,n=600)=>{let s=0,h=(b-a)/n;for(let i=0;i<n;i++)s+=f(a+(i+0.5)*h)*h;return s};
