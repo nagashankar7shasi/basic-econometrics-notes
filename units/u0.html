@@ -79,6 +79,13 @@ But \(\sum\X_i\Y_i\ne\sum\X_i\sum\Y_i\) in general.</div>
 <label for="dY">Y values</label><input type="text" id="dY" style="font:16px inherit;width:100%;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)" value="70,65,90,95,110,115,120,140,155,150">
 <div class="out" id="dOut"></div></div>
 
+<div class="lab" id="lab-meaning"><h4>Lab: what does each number mean?</h4>
+<p class="muted">Tap a measure to see it drawn on the 10 families.</p>
+<div class="btns" id="msB"><button data-m="mean" class="on">Means</button><button data-m="dev">Deviations</button><button data-m="var">Variance</button><button data-m="cov">Covariance</button><button data-m="r">Correlation r</button><button data-m="slope">Slope</button></div>
+<div class="fig" style="margin:6px 0"><svg id="msSvg" viewBox="0 0 360 300" role="img" aria-label="Scatter of ten families showing the selected measure"></svg></div>
+<div class="out" id="msOut"></div></div>
+<div class="card tip"><b>Remember the order</b>Mean = where (location) → variance and SD = how spread → covariance = which direction they move together → correlation = how strong and straight → slope = how much Y changes per unit of X.</div>
+
 <h3 id="s0-log">0.6 Exponents and logarithms</h3>
 <p>\(\X^n\) means X multiplied by itself n times. Rules: \(\X^a\X^b=\X^{a+b}\), \((\X^a)^b=\X^{ab}\), \(\X^0=1\), \(\X^{-1}=1/\X\). The number \(e\approx2.71828\) is the base of natural growth.</p>
 <p>The <b>natural log</b> \(\ln\X\) answers: "\(e\) to what power gives X?" So \(\ln e^{a}=a\) and \(e^{\ln\X}=\X\) (the "antilog").</p>
