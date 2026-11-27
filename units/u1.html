@@ -191,6 +191,29 @@ Econometrics mostly deals with <em>stochastic (probabilistic)</em> relationships
 <p>Plot the ten conditional means and they lie on a straight line. Check it: going from \(\X=80\) to \(\X=100\) (a rise of 20), the mean rises from 65 to 77, which is 12. Every further step of 20 also adds 12. A constant rise per unit is exactly what a straight line is:</p>
 <div class="eq">\[\text{slope}=\frac{\Delta \E(\Y\mid\X)}{\Delta\X}=\frac{12}{20}=0.6,\qquad \text{intercept}=65-0.6(80)=17\]</div>
 <div class="eq">\[\boxed{\E(\Y\mid\X_i)=17+0.6\,\X_i}\]</div>
+<div class="card concept"><b>How the intercept is found</b>
+<ol class="steps">
+ <li><b>Write the line with the intercept unknown.</b> The slope is already known, so \(\E(\Y\mid\X)=a+0.6\X\), where \(a\) is the value of the line at \(\X=0\).</li>
+ <li><b>Use a point we know is on the line.</b> At \(\X=80\) the mean is 65, so \(65=a+0.6\times80=a+48\).</li>
+ <li><b>Solve.</b> \(a=65-48=17\). That is all “intercept \(=65-0.6(80)\)” means: known Y minus slope × known X.</li>
+ <li><b>Check with another point.</b> At \(\X=100\): \(17+0.6\times100=77\), matching the mean of 77. Any of the ten points gives the same answer, e.g. \(77-0.6\times100=17\).</li>
+</ol></div>
+<div class="fig"><svg viewBox="0 0 360 215" role="img" aria-label="Walking back along the line from X = 80 to X = 0">
+<line x1="40" y1="180" x2="345" y2="180" stroke="#888"/><line x1="40" y1="10" x2="40" y2="180" stroke="#888"/>
+<line x1="40.0" y1="152.8" x2="340.0" y2="37.599999999999994" stroke="#c77d14" stroke-width="3"/>
+<line x1="40.0" y1="76.0" x2="240.0" y2="76.0" stroke="#888" stroke-dasharray="4 3"/>
+<line x1="240.0" y1="76.0" x2="240.0" y2="180" stroke="#888" stroke-dasharray="4 3"/>
+<line x1="45.0" y1="76.0" x2="45.0" y2="156.8" stroke="#e0453a" stroke-width="2.5"/><polygon points="45.0,152.8 40.0,144.8 50.0,144.8" fill="#e0453a"/>
+<text x="50.0" y="114.39999999999999" font-size="12" fill="#e0453a">drop 0.6 × 80 = 48</text>
+<path d="M235.0,64.8 L55.0,64.8" stroke="#7b5cd6" stroke-width="2" fill="none"/><polygon points="47.5,64.8 62.5,59.8 62.5,69.8" fill="#7b5cd6"/>
+<text x="145.0" y="60.0" font-size="12" text-anchor="middle" fill="#7b5cd6">walk back 80 units of X</text>
+<circle cx="240.0" cy="76.0" r="6" fill="#2f7de1"/><text x="237.5" y="94.0" font-size="12" text-anchor="end" fill="#2f7de1">known point (80, 65)</text>
+<circle cx="40.0" cy="152.8" r="6" fill="#e0453a"/><text x="47.5" y="168.8" font-size="12" fill="#e0453a">intercept = 65 − 48 = 17</text>
+<circle cx="290.0" cy="56.8" r="5" fill="#1f9d55"/><text x="300.0" y="90.8" font-size="12" text-anchor="middle" fill="#1f9d55">check: (100, 77)</text>
+<text x="240.0" y="196" font-size="12" text-anchor="middle">80</text><text x="40" y="196" font-size="12" text-anchor="middle">0</text><text x="290.0" y="196" font-size="12" text-anchor="middle">100</text><text x="345" y="210" font-size="12" text-anchor="end">X (income)</text><text x="36" y="80.0" font-size="12" text-anchor="end">65</text><text x="36" y="156.8" font-size="12" text-anchor="end">17</text>
+</svg><figcaption>Start at a point we know is on the line, (80, 65). Walk back to X = 0: 80 steps, each lowering the line by 0.6, a total drop of 48. The line meets the Y axis at 65 − 48 = 17.</figcaption></div>
+<div class="card tip"><b>General rule, and where you will see it again</b>A line with slope \(b\) through a known point \((\X_0,\Y_0)\) has intercept \(\Y_0-b\X_0\). The OLS line always passes through the point of means \((\Xb,\Yb)\), so its intercept is \(\bh1=\Yb-\bh2\Xb\). For the 10 sample families: \(111-0.5091\times170=24.45\).</div>
+
 <p>In general we write this line with unknown numbers \(\b1\) and \(\b2\):</p>
 <div class="eq">\[\E(\Y\mid\X_i)=f(\X_i)=\b1+\b2\X_i\tag{PRF}\]</div>
 <div class="card concept"><b>Population regression function (PRF)</b>The PRF is the locus of the conditional means of \(\Y\) for fixed values of \(\X\). It tells us how the <em>average</em> response of \(\Y\) varies with \(\X\). Here \(\b1\) is the <b>intercept</b>, the mean of \(\Y\) when \(\X=0\), and \(\b2\) is the <b>slope</b>, the change in mean \(\Y\) for a one-unit rise in \(\X\). They are fixed but unknown <b>parameters</b>, which is why they are violet.</div>
