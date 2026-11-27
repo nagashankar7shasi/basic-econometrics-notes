@@ -119,6 +119,7 @@ footer{padding:30px 16px 60px;text-align:center;color:var(--mute);font-size:14px
 .tile b{font-size:20px;line-height:1.2}.tile .tn{font-size:13px;font-weight:900;color:#fff;background:var(--hc);align-self:flex-start;padding:2px 10px;border-radius:99px}
 .tile .ts{font-size:14px;color:var(--mute)}.tile .tp{margin-top:auto;font-size:13px;font-weight:800}
 .tile.off{opacity:.55;border-style:dashed}a.tile:hover{transform:translateY(-2px)}a.tile{transition:transform .15s}
+.dlb{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--bg,#fff)!important;font-weight:800;text-decoration:none}.dlstrip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
 </style>
 <script>
 window.MathJax={
@@ -147,6 +148,11 @@ window.MathJax={
 <p class="lead">Interactive notes for every unit: stories, step-by-step derivations, worked examples on real data, live labs, quizzes and an exam bank. Start with Foundations if any symbol feels unfamiliar.</p>
 <div class="key" aria-label="Colour key for symbols"><span style="background:var(--cY)">Blue = Y</span><span style="background:var(--cX)">Green = X</span><span style="background:var(--cU)">Red = u, û</span><span style="background:var(--cB)">Violet = β, σ</span></div>
 <div class="tiles" id="tiles"></div>
+<h2 id="dl" style="margin-top:28px">Printable PDFs</h2>
+<div class="grid2">
+ <div class="card concept"><b>Full notes (all units)</b>Every section, figure, quiz answer and the exam bank in one A4 book (277 pages, about 18 MB).<p style="margin:8px 0 0"><a class="dlb" href="pdf/Basic_Econometrics_Notes.pdf" download>⬇ Download notes PDF</a></p></div>
+ <div class="card concept"><b>Learning companions (worksheets)</b>Print and work beside the notes: concept stations with graph-sheet workspaces, pointers, 2/5/10-mark questions with model answers, numericals and a formula sheet. Each unit's own companion is also linked at the top of that unit.<p style="margin:8px 0 0"><a class="dlb" href="pdf/Learning_Companion_All_Units.pdf" download>⬇ All units (202 pages)</a></p></div>
+</div>
 <p class="muted" style="font-size:14px;margin-top:20px">Your quiz scores and checklist ticks are kept on this device.</p>
 </div></section>
 <main id="main" hidden></main>
@@ -225,7 +231,7 @@ async function route(){const h=location.hash.slice(1);const m=META.find(x=>x.id=
 if(!m){if(h&&h!=="home"&&cur){return}cur=null;main.hidden=true;main.innerHTML="";home.hidden=false;drawHome();scrollTo(0,0);document.title="Basic Econometrics: Study Notes";return}
 if(cur===m.id)return;cur=m.id;home.hidden=true;main.hidden=false;main.innerHTML=`<div class="band"><div class="wrap"><p class="big">Loading ${m.t}…</p></div></div>`;scrollTo(0,0);
 try{const [html]=await Promise.all([fetch(`units/${m.id}.html`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),loadJs(m.id)]);
-if(cur!==m.id)return;main.innerHTML=html+EXAM;document.title=m.t+" · Basic Econometrics";const U=UNITS[m.id];render(m.id,U);try{U.init()}catch(e){console.error(e)}
+if(cur!==m.id)return;main.innerHTML=html+EXAM;{const f=m.id==="u0"?"Companion_0_Foundations.pdf":"Companion_Unit"+m.n+".pdf";const h=main.querySelector(".hero .wrap");if(h)h.insertAdjacentHTML("beforeend",`<div class="dlstrip"><a class="dlb" href="pdf/${f}" download>⬇ Worksheet for this unit (PDF)</a><a class="dlb" href="pdf/Basic_Econometrics_Notes.pdf" download style="opacity:.85">⬇ Full notes PDF</a></div>`)}document.title=m.t+" · Basic Econometrics";const U=UNITS[m.id];render(m.id,U);try{U.init()}catch(e){console.error(e)}
 if(window.MathJax&&MathJax.startup){await MathJax.startup.promise;MathJax.typesetClear&&MathJax.typesetClear();await MathJax.typesetPromise([main])}}
 catch(e){main.innerHTML=`<div class="band"><div class="wrap"><p>Could not load this unit. Check your connection and <a href="#${m.id}" onclick="location.reload()">try again</a>.</p></div></div>`}}
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute("href").slice(1);if(id==="home"||META.some(m=>m.id===id))return;e.preventDefault();const t=document.getElementById(id);if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
