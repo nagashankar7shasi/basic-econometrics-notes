@@ -120,6 +120,7 @@ footer{padding:30px 16px 60px;text-align:center;color:var(--mute);font-size:14px
 .tile .ts{font-size:14px;color:var(--mute)}.tile .tp{margin-top:auto;font-size:13px;font-weight:800}
 .tile.off{opacity:.55;border-style:dashed}a.tile:hover{transform:translateY(-2px)}a.tile{transition:transform .15s}
 .dlb{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--bg,#fff)!important;font-weight:800;text-decoration:none}.dlstrip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
+.mk{color:#c9a227;font-size:.75em;margin-left:.35em;vertical-align:super}
 </style>
 <script>
 window.MathJax={
@@ -193,6 +194,7 @@ if(o.yl)txt(svg,12,(T+H-B)/2,o.yl,{"text-anchor":"middle","font-size":12,"font-w
 return{sx,sy,W,H,L,B,T,R:Rr}}
 
 const R=String.raw;const UNITS={};
+const PPT={"u1": ["s1-def", "s1-hyp", "s1-model", "s1-steps", "s1-data", "s2-meaning", "s2-line", "s2-srf", "s3-idea", "s3-deriv", "s3-props", "s4-why", "s4-a1", "s4-a2", "s4-a3", "s4-a4", "s4-a5", "s4-other", "s5-gm", "s5-lin", "s5-unb", "s6-aim", "s6-dist", "s6-ci", "s6-test", "s7-decomp", "s7-r2", "s7-r", "s7-anova", "s8-origin", "s8-std", "s8-forms", "s9-mean", "s9-est", "s9-ass", "s9-prop", "s9-ml", "s10-t", "s10-F", "s10-FR", "s10-chow", "s11-nat", "s11-trap", "s11-anova", "s11-ancova", "s11-many", "s11-log", "s11-chow", "s11-int"], "u6": ["se1-nat", "se1-var", "se1-ex", "se1-form", "se2-why", "se3-cases", "se3-order", "se3-rank", "se4-ils", "se5-steps", "se5-feat", "se5-weak", "se6-3sls", "se6-sur", "se6-mroz", "se7-dwh", "se7-haus", "se7-stata"], "u8": ["ts1-data", "ts1-tcsi", "ts1-why", "ts3-exp", "ts5-sp", "ts5-stat", "ts5-wn", "ts5-rw", "ts5-tsds", "ts5-int", "ts5-acf", "ts5-spur", "ts6", "ts7-def", "ts7-ecm", "ts8-app", "ts8-arma", "ts8-bj", "ts8-var"]};function markPPT(id){(PPT[id]||[]).forEach(s=>{const e=document.getElementById(s);if(!e)return;const h=e.tagName==="H3"||e.tagName==="H2"?e:e.querySelector("h2");if(h&&!h.querySelector(".mk"))h.insertAdjacentHTML("beforeend",'<span class="mk" aria-hidden="true">✦</span>');document.querySelectorAll(`#checklist a[href="#${s}"]`).forEach(a=>{if(!a.querySelector(".mk"))a.insertAdjacentHTML("beforeend",'<span class="mk" aria-hidden="true">✦</span>')})})}
 const META=[
 {id:"u0",n:"0",t:"Foundations",s:"Functions, variables, Σ, mean and variance, logs, derivatives, probability, t/χ²/F, matrices",c:"var(--h9)",ready:1},
 {id:"u1",n:"1",t:"Simple and Multiple Regression",s:"PRF, OLS, CLRM, Gauss–Markov, t, F, R², functional forms, multiple regression, Chow test, dummies",c:"var(--h1)",ready:1},
@@ -207,7 +209,7 @@ const main=$("main"),home=$("home");
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function drawHome(){$("tiles").innerHTML=META.map(m=>{const sc=store.get("q_"+m.id,null);return m.ready?`<a class="tile" href="#${m.id}" style="--hc:${m.c}"><span class="tn">${m.id==="u0"?"Start here":"Unit "+m.n}</span><b>${m.t}</b><span class="ts">${m.s}</span><span class="tp">${sc?`Quiz ${sc[0]}/${sc[1]}`:"Not started"}</span></a>`:`<div class="tile off" style="--hc:${m.c}"><span class="tn">Unit ${m.n}</span><b>${m.t}</b><span class="ts">${m.s}</span><span class="tp">Coming next</span></div>`}).join("")}
 const loadedJs={};
-function loadJs(id){if(loadedJs[id])return loadedJs[id];return loadedJs[id]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`units/${id}.js?v=202611281751`;s.onload=ok;s.onerror=no;document.body.appendChild(s)})}
+function loadJs(id){if(loadedJs[id])return loadedJs[id];return loadedJs[id]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`units/${id}.js?v=202611281909`;s.onload=ok;s.onerror=no;document.body.appendChild(s)})}
 const EXAM=R`<section class="band alt" id="exam" style="--hc:var(--h12)"><div class="wrap"><span class="tag">Exam bank</span><h2>Exam practice</h2>
 <h3 id="ex2">A. 2-mark questions <span class="muted" style="font-size:15px">(tap a card)</span></h3><div class="btns"><button id="flAll">Reveal all</button><button id="flNone">Hide all</button></div><div class="cards" id="flash"></div>
 <h3 id="ex5">B. 5-mark questions with point-by-point answers</h3><div id="five"></div>
@@ -226,12 +228,12 @@ $("ten").innerHTML=U.ten.map((f,i)=>`<details><summary>Q${i+1}. ${f[0]}</summary
 $("nums").innerHTML=U.nums.map((f,i)=>`<details><summary>N${i+1}. ${f[0]}</summary>${f[1]}</details>`).join("");
 const key="chk_"+id,saved=store.get(key,{});
 $("checklist").innerHTML=U.check.map(([g,items])=>`<h4>${g}</h4><ul class="check" style="list-style:none;padding:0">`+items.map(([i,l])=>`<li><label class="chk"><input type="checkbox" data-id="${i}" ${saved[i]?"checked":""}><a href="#${i}">${l}</a></label></li>`).join("")+"</ul>").join("")+`<p style="margin-top:20px"><a href="#home"><b>← Back to all units</b></a></p>`;
-$("checklist").addEventListener("change",e=>{const c=e.target;if(!c.dataset.id)return;saved[c.dataset.id]=c.checked;store.set(key,saved)})}
+markPPT(id);$("checklist").addEventListener("change",e=>{const c=e.target;if(!c.dataset.id)return;saved[c.dataset.id]=c.checked;store.set(key,saved)})}
 let cur=null;
 async function route(){const h=location.hash.slice(1);const m=META.find(x=>x.id===h&&x.ready);
 if(!m){if(h&&h!=="home"&&cur){return}cur=null;main.hidden=true;main.innerHTML="";home.hidden=false;drawHome();scrollTo(0,0);document.title="Basic Econometrics: Study Notes";return}
 if(cur===m.id)return;cur=m.id;home.hidden=true;main.hidden=false;main.innerHTML=`<div class="band"><div class="wrap"><p class="big">Loading ${m.t}…</p></div></div>`;scrollTo(0,0);
-try{const [html]=await Promise.all([fetch(`units/${m.id}.html?v=202611281751`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),loadJs(m.id)]);
+try{const [html]=await Promise.all([fetch(`units/${m.id}.html?v=202611281909`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),loadJs(m.id)]);
 if(cur!==m.id)return;main.innerHTML=html+EXAM;{const f=m.id==="u0"?"Companion_0_Foundations.pdf":"Companion_Unit"+m.n+".pdf";const h=main.querySelector(".hero .wrap");if(h)h.insertAdjacentHTML("beforeend",`<p class="muted" style="font-weight:700;margin:6px 0 0">Created by Shashank G M</p><div class="dlstrip"><a class="dlb" href="https://github.com/nagashankar7shasi/basic-econometrics-notes/raw/main/pdf/${f}" target="_blank" rel="noopener">⬇ Worksheet for this unit (PDF)</a><a class="dlb" href="https://github.com/nagashankar7shasi/basic-econometrics-notes/raw/main/pdf/Basic_Econometrics_Notes.pdf" target="_blank" rel="noopener" style="opacity:.85">⬇ Full notes PDF</a></div>`);main.insertAdjacentHTML("beforeend",`<p class="muted" style="text-align:center;font-weight:700;padding:18px 0">Created by Shashank G M · Ph.D. scholar, ISEC Bengaluru</p>`)}document.title=m.t+" · Basic Econometrics";const U=UNITS[m.id];render(m.id,U);try{U.init()}catch(e){console.error(e)}
 if(window.MathJax&&MathJax.startup){await MathJax.startup.promise;MathJax.typesetClear&&MathJax.typesetClear();await MathJax.typesetPromise([main])}}
 catch(e){main.innerHTML=`<div class="band"><div class="wrap"><p>Could not load this unit. Check your connection and <a href="#${m.id}" onclick="location.reload()">try again</a>.</p></div></div>`}}
