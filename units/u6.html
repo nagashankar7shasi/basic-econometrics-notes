@@ -107,6 +107,7 @@ Equality: <b>just (exactly) identified</b>. Strict inequality: <b>overidentified
 <div class="row"><div><label for="oK">K (predetermined in model)</label><input type="number" id="oK" value="3" min="0"></div><div><label for="ok">k (predetermined in equation)</label><input type="number" id="ok" value="1" min="0"></div><div><label for="om">m (endogenous in equation)</label><input type="number" id="om" value="2" min="1"></div></div>
 <div class="out" id="oOut"></div></div>
 <h3 id="se3-rank">3.3 The rank condition (necessary and sufficient)</h3>
+<div class="card story"><b>The idea in one line</b>An equation is identified if the variables it leaves out actually move the <em>other</em> equations in genuinely different ways. The rank condition checks this mechanically: collect the left-out variables’ coefficients from the other equations and test whether they are “independent enough” (a non-zero determinant).</div>
 <div class="card concept"><b>Rank condition</b>In a model of M equations in M endogenous variables, an equation is identified if and only if at least one non-zero determinant of order (M − 1) × (M − 1) can be constructed from the coefficients of the variables (endogenous and predetermined) <em>excluded</em> from that equation but <em>included</em> in the other equations.</div>
 <ol class="steps">
  <li>Write the system in a table: rows = equations, columns = all variables (with their coefficients; 0 where absent).</li>
@@ -132,6 +133,11 @@ Equality: <b>just (exactly) identified</b>. Strict inequality: <b>overidentified
 <section class="band alt" id="se4" style="--hc:var(--h3)"><div class="wrap">
 <span class="tag">Section 4</span>
 <h2>Indirect least squares and instrumental variables</h2>
+<div class="lab" id="lab-rank"><h4>Lab: do the rank check for each equation</h4>
+<p class="muted">The four-equation example as a table (1 means the coefficient on the equation’s own dependent variable). Pick an equation: its row and the columns of the variables it contains are struck out; what is left is matrix A.</p>
+<div class="btns" id="rkK"><button data-e="0" class="on">Equation 1</button><button data-e="1">Equation 2</button><button data-e="2">Equation 3</button><button data-e="3">Equation 4</button></div>
+<div class="scroll" id="rkTab"></div>
+<div class="out" id="rkOut"></div></div>
 <h3 id="se4-ils">4.1 Indirect least squares (ILS)</h3>
 <p>For an <b>exactly identified</b> equation.</p>
 <ol class="steps">

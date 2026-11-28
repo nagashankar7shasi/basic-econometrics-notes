@@ -823,6 +823,7 @@ Spending varies a lot from family to family. How much of that variation does inc
 </ul>
 
 <h3 id="s7-lof">7.6 The F-test for lack of linear fit</h3>
+<div class="card story"><b>The idea in one line</b>When several observations share the same X, we can check whether a straight line is the right shape. Misses split into two kinds: scatter <em>within</em> each X group (unavoidable noise) and the gap between each group’s average and the line (a sign of the wrong shape). If the second is large compared with the first, the line does not fit.</div>
 <p>When several observations share the same \(\X\) value (replicates), the residual sum of squares can be split further into two parts:</p>
 <ul>
  <li><b>pure error</b>: the variation of the \(\Y\)'s around their own group mean, which no line could remove;</li>
@@ -834,6 +835,12 @@ Spending varies a lot from family to family. How much of that variation does inc
 <p><b>Example with the 60-family community:</b> there are \(c=10\) income levels and \(n=60\) families. The group means (65, 77, …, 173) lie <em>exactly</em> on \(17+0.6\X\). So SSLF = 0 and F = 0: no evidence at all against linearity. SSPE = SSE = 7432.</p>
 <div class="warn"><b>Caution</b>The lack-of-fit test only gives evidence <em>against</em> linearity. If you reject the null and conclude there is a lack of linear fit, the test does not tell you which nonlinear function would work instead.</div>
 
+<div class="fig"><svg viewBox="0 0 360 200" role="img" aria-label="Pure error and lack of fit"><line x1="30" y1="180" x2="345" y2="180" stroke="#888"/>
+<line x1="40" y1="160" x2="340" y2="40" stroke="#c77d14" stroke-width="2.5"/>
+<g fill="#2f7de1"><circle cx="80" cy="120" r="4"/><circle cx="80" cy="138" r="4"/><circle cx="80" cy="150" r="4"/><circle cx="160" cy="125" r="4"/><circle cx="160" cy="140" r="4"/><circle cx="160" cy="112" r="4"/><circle cx="240" cy="98" r="4"/><circle cx="240" cy="110" r="4"/><circle cx="240" cy="86" r="4"/><circle cx="320" cy="20" r="4"/><circle cx="320" cy="35" r="4"/><circle cx="320" cy="28" r="4"/></g>
+<g stroke="#7b5cd6" stroke-width="3"><line x1="70" y1="136" x2="90" y2="136"/><line x1="150" y1="126" x2="170" y2="126"/><line x1="230" y1="98" x2="250" y2="98"/><line x1="310" y1="28" x2="330" y2="28"/></g>
+<line x1="86" y1="136" x2="86" y2="144" stroke="#e0453a" stroke-width="3"/><line x1="166" y1="126" x2="166" y2="112" stroke="#e0453a" stroke-width="3"/><line x1="246" y1="98" x2="246" y2="80" stroke="#e0453a" stroke-width="3"/><line x1="326" y1="28" x2="326" y2="48" stroke="#e0453a" stroke-width="3"/>
+<text x="40" y="18" font-size="11">blue: observations · violet: group means · orange: fitted line</text><text x="40" y="196" font-size="11" fill="#e0453a">red gaps (group mean to line) = lack of fit; blue scatter round violet = pure error</text></svg><figcaption>Illustrative. Here the group means bend away from the straight line (red gaps follow a pattern), so lack of fit is large relative to pure error and F would reject linearity. In the 60-family example the means lie exactly on 17 + 0.6X, so the red gaps are all zero and F = 0.</figcaption></div>
 <h3 id="s7-pred">7.7 Prediction</h3>
 <p>Given a new value \(\X_0\), the point prediction is \(\Yh_0=\bh1+\bh2\X_0\). There are two different targets.</p>
 <p><b>Mean prediction</b>, of \(\E(\Y\mid\X_0)\). Its variance is derived with the variance of a sum:</p>
@@ -1040,6 +1047,7 @@ Across 64 countries, child mortality is lower where income per head (PGNP) is hi
 <p class="muted">Why number 8 matters: if \(\X_3=2\X_2\), then \(\Y=\b1+(\b2+2\b3)\X_2+\u\). Only the combination \(\b2+2\b3\) can be estimated, not \(\b2\) and \(\b3\) separately.</p>
 
 <h3 id="s9-est">9.3 OLS estimation, every step</h3>
+<div class="card story"><b>The idea in one line</b>With two regressors, each slope answers: “if <em>only this</em> variable changed and the other stayed fixed, how much would Y change?” OLS gets this by fitting a <em>plane</em> through the cloud instead of a line, again minimising the squared misses. The three normal equations are the same “misses add to zero, misses unrelated to each regressor” conditions as before.</div>
 <p>Minimise \(\sum\uh_i^2=\sum(\Y_i-\bh1-\bh2\X_{2i}-\bh3\X_{3i})^2\). Take the partial derivative with respect to each of the three unknowns, set it to zero, and divide by −2:</p>
 <div class="eq">\[\begin{aligned}\textstyle\sum\Y_i&=n\bh1+\bh2\textstyle\sum\X_{2i}+\bh3\sum\X_{3i}\\ \textstyle\sum\Y_i\X_{2i}&=\bh1\textstyle\sum\X_{2i}+\bh2\sum\X_{2i}^2+\bh3\sum\X_{2i}\X_{3i}\\ \textstyle\sum\Y_i\X_{3i}&=\bh1\textstyle\sum\X_{3i}+\bh2\sum\X_{2i}\X_{3i}+\bh3\sum\X_{3i}^2\end{aligned}\]</div>
 <ol class="steps">
@@ -1059,7 +1067,14 @@ Across 64 countries, child mortality is lower where income per head (PGNP) is hi
 <div class="out" id="vifOut"></div>
 <p class="cap">The factor \(1/(1-r_{23}^2)\) multiplies \(\var(\bh2)\). Watch it explode as \(r_{23}\to1\).</p></div>
 
+<h4>What “holding the other variable constant” really means</h4>
+<p>A multiple-regression slope is the simple slope you get <em>after removing the other regressor’s influence from both variables</em>. For child mortality: take out of CM and out of PGNP everything that female literacy explains; then regress what is left of CM on what is left of PGNP. The slope is exactly the multiple-regression coefficient (−0.0056). This is called <b>partialling out</b>.</p>
+<div class="lab" id="lab-partial"><h4>Lab: simple slope vs “holding literacy constant”</h4>
+<div class="btns" id="ptK"><button data-k="s" class="on">CM on PGNP alone</button><button data-k="p">Holding FLR constant</button></div>
+<div class="fig" style="margin:6px 0"><svg id="ptSvg" viewBox="0 0 360 230" role="img" aria-label="Scatter and slope"></svg></div>
+<div class="out" id="ptOut"></div></div>
 <h3 id="s9-mat">9.4 The same thing in matrix form (k variables)</h3>
+<div class="card story"><b>The idea in one line</b>Write every country’s equation as one row of a table. The matrix form is just the same normal equations, written once for any number of regressors: X′X holds all the sums of squares and cross-products, X′y holds the sums with Y.</div>
 <p>Stack the n observations. \(\yv\) is \(n\times1\), \(\Xm\) is \(n\times k\) with a first column of ones, \(\bv\) is \(k\times1\), and \(\uv\) is \(n\times1\):</p>
 <div class="eq">\[\yv=\Xm\bv+\uv,\qquad \Xm=\begin{bmatrix}1&X_{21}&\cdots&X_{k1}\\ \vdots&\vdots&&\vdots\\ 1&X_{2n}&\cdots&X_{kn}\end{bmatrix}\]</div>
 <ol class="steps">
@@ -1074,6 +1089,12 @@ Across 64 countries, child mortality is lower where income per head (PGNP) is hi
  <li>Variance–covariance matrix: \(\E[(\bvh-\bv)(\bvh-\bv)']=(\Xm'\Xm)^{-1}\Xm'\E(\uv\uv')\Xm(\Xm'\Xm)^{-1}\). With \(\E(\uv\uv')=\sig^2\mathbf I\), this is \(\boxed{\sig^2(\Xm'\Xm)^{-1}}\). Its diagonal holds the variances, and \(\sigh^2=\uvh'\uvh/(n-k)\).</li>
 </ol>
 
+<div class="card concept"><b>Matrix form ↔ the sums you already know</b>For the child mortality model (columns: 1, PGNP, FLR; n = 64):
+<div class="eq">\[\Xm'\Xm=\begin{bmatrix}n&\sum\text{PGNP}&\sum\text{FLR}\\ \sum\text{PGNP}&\sum\text{PGNP}^2&\sum\text{PGNP·FLR}\\ \sum\text{FLR}&\sum\text{PGNP·FLR}&\sum\text{FLR}^2\end{bmatrix}=\begin{bmatrix}64&89{,}680&3{,}276\\89{,}680&593{,}717{,}400&5{,}789{,}760\\3{,}276&5{,}789{,}760&210{,}304\end{bmatrix}\]</div>
+<div class="eq">\[\Xm'\yv=\begin{bmatrix}\sum\text{CM}\\ \sum\text{PGNP·CM}\\ \sum\text{FLR·CM}\end{bmatrix}=\begin{bmatrix}9{,}056\\7{,}370{,}550\\361{,}686\end{bmatrix}\]</div>
+Row by row, \((\Xm'\Xm)\bvh=\Xm'\yv\) <em>is</em> the three normal equations of §9.3. Solving gives \(\bvh=(263.64,\ -0.0056,\ -2.2316)\). The diagonal of \(\sigh^2(\Xm'\Xm)^{-1}\) gives the squared standard errors.</div>
+<div class="scroll"><table><tr><th class="l">Symbol</th><th class="l">Size</th><th class="l">In words</th></tr>
+<tr><td class="l">\(\yv\)</td><td class="l">n × 1</td><td class="l">the column of Y values</td></tr><tr><td class="l">\(\Xm\)</td><td class="l">n × k</td><td class="l">one row per observation: 1, then each regressor</td></tr><tr><td class="l">\(\bv\)</td><td class="l">k × 1</td><td class="l">intercept and slopes</td></tr><tr><td class="l">\(\Xm'\Xm\)</td><td class="l">k × k</td><td class="l">all sums of squares and cross-products of the regressors</td></tr><tr><td class="l">\((\Xm'\Xm)^{-1}\)</td><td class="l">k × k</td><td class="l">“dividing” by those sums; exists only without perfect collinearity</td></tr></table></div>
 <h3 id="s9-prop">9.5 Properties of the multiple OLS estimators</h3>
 <ol class="steps">
  <li>The regression surface passes through the means \((\Yb,\Xb_2,\Xb_3)\).</li>
@@ -1086,6 +1107,7 @@ Across 64 countries, child mortality is lower where income per head (PGNP) is hi
 </ol>
 
 <h3 id="s9-r2">9.6 \(R^2\) and adjusted \(R^2\)</h3>
+<div class="card story"><b>The idea in one line</b>R² is the share of Y’s variation the model explains. It can only go up when you add a variable, even pure noise. Adjusted R² charges a fee for each extra variable (by using degrees of freedom), so it rises only if the new variable earns its keep.</div>
 <ol class="steps">
  <li>In deviation form, \(\y_i=\bh2\x_{2i}+\bh3\x_{3i}+\uh_i\). Squaring and summing gives \(\sum\y_i^2=\sum\yh_i^2+\sum\uh_i^2\), since the cross term is 0 again.</li>
  <li>Substitute for the residual sum of squares: \(\sum\uh_i^2=\sum\uh_i\y_i=\sum\y_i^2-\bh2\sum\y_i\x_{2i}-\bh3\sum\y_i\x_{3i}\).</li>
@@ -1102,6 +1124,11 @@ Across 64 countries, child mortality is lower where income per head (PGNP) is hi
  <li>Adding a variable raises \(\bar R^2\) only if that variable's |t| exceeds 1.</li>
 </ul>
 
+<div class="lab" id="lab-adj"><h4>Lab: add junk variables and watch R² vs adjusted R²</h4>
+<p class="muted">Start from CM on PGNP and FLR (64 countries). Each click adds a column of pure random numbers as an extra regressor.</p>
+<div class="btns"><button id="adAdd">Add a junk variable</button><button id="adRes">Reset</button></div>
+<div class="fig" style="margin:6px 0"><svg id="adSvg" viewBox="0 0 360 200" role="img" aria-label="R squared and adjusted R squared"></svg></div>
+<div class="out" id="adOut"></div></div>
 <h3 id="s9-cm">9.7 Worked example: child mortality, income and female literacy</h3>
 <div class="eq">\[\begin{aligned}\widehat{\text{CM}}_i&=263.6416-0.0056\,\text{PGNP}_i-2.2316\,\text{FLR}_i\\ \se&=\ (11.5932)\qquad(0.0019)\qquad\ (0.2099)\qquad R^2=0.7077,\ \bar R^2=0.6981\end{aligned}\]</div>
 <ul>
@@ -1263,6 +1290,7 @@ A survey records the monthly wages of 49 workers: 26 men and 23 women. Gender is
 </ul>
 
 <h3 id="s11-anova">11.2 An ANOVA model: monthly wages and gender</h3>
+<div class="card story"><b>The idea in one line</b>A dummy is a 0/1 switch. With only a gender dummy, the intercept is the women’s average wage and the dummy coefficient is how much more (or less) men earn on average. Regression on a dummy just compares group means.</div>
 <p>The model is \(\Y_i=\b1+\b2\D_i+\u_i\), with \(\D=1\) for men and \(\D=0\) for women. Taking conditional expectations:</p>
 <div class="eq">\[\E(\Y_i\mid\D_i=0)=\b1\ \text{(mean wage of women, the benchmark)},\qquad \E(\Y_i\mid\D_i=1)=\b1+\b2\ \text{(mean wage of men)}\]</div>
 <p>So \(\b2=\E(\Y\mid\D=1)-\E(\Y\mid\D=0)\) is the <b>gender pay gap</b>, the <em>difference</em> in mean wages. It is not the mean wage of men.</p>
@@ -1285,6 +1313,11 @@ A survey records the monthly wages of 49 workers: 26 men and 23 women. Gender is
 <p>On average men earn about 568 more per month. A t of 3.378 means the gap is significant.</p>
 <details><summary>Show the 49 wage observations</summary><div class="scroll"><table id="wTab"></table></div></details>
 
+<div class="fig"><svg viewBox="0 0 360 200" role="img" aria-label="Mean wages by gender"><line x1="40" y1="170" x2="340" y2="170" stroke="#888"/><rect x="90" y="69" width="70" height="101" fill="#2f7de1" fill-opacity="0.6"/><rect x="220" y="28" width="70" height="142" fill="#1f9d55" fill-opacity="0.6"/>
+<text x="125" y="62" font-size="12" text-anchor="middle">1518.70</text><text x="255" y="21" font-size="12" text-anchor="middle">2086.92</text>
+<text x="125" y="188" font-size="12" text-anchor="middle">women (D = 0)</text><text x="255" y="188" font-size="12" text-anchor="middle">men (D = 1)</text>
+<line x1="300" y1="69" x2="300" y2="28" stroke="#e0453a" stroke-width="2.5"/><line x1="160" y1="69" x2="305" y2="69" stroke="#e0453a" stroke-dasharray="4 3"/>
+<text x="306" y="52" font-size="12" fill="#e0453a">β̂₂ = 568.23</text><text x="60" y="100" font-size="12" fill="#2f7de1" text-anchor="end">β̂₁</text></svg><figcaption>The intercept β̂₁ = 1518.70 is the women’s (benchmark) mean; the dummy coefficient β̂₂ = 568.23 is the gap. Men’s mean = β̂₁ + β̂₂ = 2086.92.</figcaption></div>
 <h3 id="s11-trap">11.3 The dummy variable trap</h3>
 <div class="card concept"><b>Rule</b>If a qualitative variable has \(m\) categories, introduce only \(m-1\) dummies. The intercept stands for the excluded (base) category.</div>
 <p><b>Why.</b> Suppose we use two dummies, \(\D_1=1\) if male and \(\D_2=1\) if female, <em>and</em> an intercept. Then \(\D_1+\D_2=1\) for every observation, which is exactly the column of ones that carries the intercept. The columns of X are perfectly collinear, \(X'X\) cannot be inverted, and OLS breaks down. This is <b>perfect multicollinearity</b>, the dummy variable trap.</p>
@@ -1318,6 +1351,7 @@ A survey records the monthly wages of 49 workers: 26 men and 23 women. Gender is
 <p><b>Testing for discrimination:</b> \(H_0:\b2=0\) (no gender pay discrimination) against \(H_1:\b2\ne0\). If the t-test finds \(\bh2\) significantly different from zero, we accept the alternative that a gender pay gap exists. \(\b2\) measures how much the mean salary of men differs from that of women.</p>
 
 <h3 id="s11-many">11.5 More than one qualitative variable</h3>
+<div class="card story"><b>The idea in one line</b>Each dummy shifts the line up or down for its group, measured from one <b>benchmark</b> group (all dummies = 0). With a continuous X as well, intercept dummies give <b>parallel lines</b>; interaction (slope) dummies let the lines have <b>different slopes</b>.</div>
 <p><b>Hourly wages, marital status and region</b> (528 persons). \(\D_2=1\) if married and \(\D_3=1\) if living in the South:</p>
 <div class="eq">\[\Yh_i=8.8148+1.0997\,\D_{2i}-1.6729\,\D_{3i},\qquad t=(21.9528)\ (2.3688)\ (-3.4462),\quad R^2=0.0322\]</div>
 <p>There are two qualitative regressors, each with two categories, so each gets a single dummy. The benchmark is <em>unmarried people not living in the South</em>, and all comparisons are made against this group:</p>
@@ -1342,6 +1376,16 @@ A survey records the monthly wages of 49 workers: 26 men and 23 women. Gender is
 </ul>
 <p>The base (\(\alpha\)) is a <em>female</em> head, <em>above 50</em> years old, with education <em>below high school</em>. Each \(\gamma\) shifts the intercept relative to that base.</p>
 
+<div class="scroll"><table><tr><th class="l">Group</th><th class="l">D₂ (married)</th><th class="l">D₃ (South)</th><th class="l">Predicted mean hourly wage</th></tr>
+<tr><td class="l">unmarried, not South (benchmark)</td><td class="l">0</td><td class="l">0</td><td class="l">8.8148</td></tr>
+<tr><td class="l">married, not South</td><td class="l">1</td><td class="l">0</td><td class="l">8.8148 + 1.0997 = 9.9145</td></tr>
+<tr><td class="l">unmarried, South</td><td class="l">0</td><td class="l">1</td><td class="l">8.8148 − 1.6729 = 7.1419</td></tr>
+<tr><td class="l">married, South</td><td class="l">1</td><td class="l">1</td><td class="l">8.8148 + 1.0997 − 1.6729 = 8.2416</td></tr></table></div>
+<div class="lab" id="lab-dumlines"><h4>Lab: what each kind of dummy does to the line</h4>
+<p class="muted">Illustrative: wage against years of experience for two groups.</p>
+<div class="btns" id="dmK"><button data-k="i" class="on">Intercept dummy</button><button data-k="s">Slope (interaction) dummy</button><button data-k="b">Both</button></div>
+<div class="fig" style="margin:6px 0"><svg id="dmSvg" viewBox="0 0 360 210" role="img" aria-label="Two group lines"></svg></div>
+<div class="out" id="dmOut"></div></div>
 <h3 id="s11-log">11.6 Interpreting a dummy in a log-linear model</h3>
 <ol class="steps">
  <li>\(\ln\Y=\b1+\b2\X+\b3\D+\u\). Taking antilogs, \(\Y=e^{\b1+\b2\X+\b3\D+\u}\).</li>

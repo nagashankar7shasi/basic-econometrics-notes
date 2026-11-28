@@ -100,6 +100,7 @@
 <p>Linear cost function: d = 0.716 &lt; \(d_L=0.879\) (n = 10, k′ = 1) → mis-specified. Quadratic: d = 1.038, between \(d_L=0.697\) and \(d_U=1.641\) → indecisive. Cubic: 2.70, no evidence.</p>
 
 <h3 id="sp2-reset">2.4 Ramsey's RESET test</h3>
+<div class="card story"><b>The idea in one line</b>If the model’s shape is wrong, the fitted values themselves carry the missing curvature. So add powers of the fitted values (Ŷ², Ŷ³) to the model: if they significantly improve the fit, something systematic was left out.</div>
 <p>RESET (regression specification error test) is a general test of specification error.</p>
 <ol class="steps">
  <li>Fit the suspect model, e.g. \(\Y_i=\lambda_1+\lambda_2\X_i+u_{3i}\), and obtain \(\Yh_i\).</li>
@@ -113,6 +114,8 @@
 <p>Highly significant: the linear cost function is mis-specified.</p>
 <div class="card warn"><b>Strength and weakness</b>RESET is easy and needs no specification of the alternative. But it doesn't tell you <em>what</em> the right alternative is.</div>
 
+<ol class="steps"><li><b>Fit the suspect model</b> and keep the fitted values Ŷ (cost: Ŷ = 166.47 + 19.93X, R² = 0.8409).</li><li><b>Look at the residuals against Ŷ</b>: a curved pattern is the warning sign (figure below).</li><li><b>Add Ŷ² and Ŷ³</b> as extra regressors and re-estimate (R² = 0.9983).</li><li><b>F test the improvement</b>: two new regressors, 10 observations, 4 parameters: F = (0.1574/2)/(0.0017/6) ≈ 284.4.</li><li><b>Decide</b>: far above the 5% critical value F(2, 6) = 5.14, so the linear form is rejected.</li></ol>
+<div class="fig"><svg id="rsetSvg" viewBox="0 0 360 200" role="img" aria-label="Residuals against fitted values for the linear cost model"></svg><figcaption>Residuals from the linear cost function, plotted against fitted cost: positive at both ends, negative in the middle. A straight line is missing the curvature of the true (cubic) cost function.</figcaption></div>
 <h3 id="sp2-lm">2.5 The Lagrange multiplier (LM) test for adding variables</h3>
 <ol class="steps">
  <li>Estimate the restricted model (linear cost) and obtain residuals \(\uh_i\).</li>

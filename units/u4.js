@@ -85,7 +85,11 @@ const CX=[1,2,3,4,5,6,7,8,9,10],CY=[193,226,240,244,257,260,274,297,350,420];
 const KX=[80,100,120,140,160,180,200,220,240,260],KY=[70,65,90,95,110,115,120,140,155,150];
 const dstat=e=>{let a=0,b=0;e.forEach((v,t)=>{b+=v*v;if(t)a+=(v-e[t-1])**2});return a/b};
 const fitted=(o,rows)=>rows.map(r=>r.reduce((s,z,j)=>s+z*o.beta[j],0));
-UNITS.u4={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){
+UNITS.u4={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){{
+{const sv=$("rsetSvg"),fv=[186.4,206.3,226.3,246.2,266.1,286.1,306.0,325.9,345.9,365.8],e=[6.6,19.67,13.73,-2.2,-9.13,-26.07,-32,-28.93,4.13,54.2],X=v=>40+(v-180)*300/195,Y=v=>100-v*1.4;
+el("line",{x1:40,y1:100,x2:345,y2:100,stroke:"var(--mute)"},sv);el("line",{x1:40,y1:15,x2:40,y2:190,stroke:"var(--mute)"},sv);let p="";fv.forEach((v,i)=>{el("circle",{cx:X(v),cy:Y(e[i]),r:5,fill:"#e0453a"},sv);p+=(i?"L":"M")+X(v)+","+Y(e[i])});el("path",{d:p,fill:"none",stroke:"#e0453a","stroke-opacity":0.4,"stroke-dasharray":"4 3"},sv);
+txt(sv,345,196,"fitted cost Ŷ",{"text-anchor":"end","font-size":11});txt(sv,44,12,"residual û",{"font-size":11});[200,250,300,350].forEach(v=>txt(sv,X(v),114,v,{"text-anchor":"middle","font-size":10}))}
+}
 {const y=CMD.map(r=>r[0]),P=CMD.map(r=>r[2]),F=CMD.map(r=>r[1]);const s=ols(P.map(p=>[1,p]),y),l=ols(P.map((p,i)=>[1,p,F[i]]),y),a=ols(P.map(p=>[1,p]),F);
 $("ovbOut").innerHTML=`Short regression (FLR omitted): α̂₂ = <b>${fx(s.beta[1],6)}</b><br>Long regression: β̂₂ (PGNP) = ${fx(l.beta[1],6)}, β̂₃ (FLR) = ${fx(l.beta[2],4)}<br>Auxiliary FLR on PGNP: b₃₂ = ${fx(a.beta[1],6)}<br>β̂₂ + β̂₃b₃₂ = ${fx(l.beta[1],6)} + (${fx(l.beta[2],4)})(${fx(a.beta[1],6)}) = <b>${fx(l.beta[1]+l.beta[2]*a.beta[1],6)}</b> ✓<br>Bias β̂₃b₃₂ = ${fx(l.beta[2]*a.beta[1],6)}: the short regression doubles the income effect.`}
 $("costTab").innerHTML="<tr><th>Output X</th>"+CX.map(x=>`<th>${x}</th>`).join("")+"</tr><tr><td>Cost Y</td>"+CY.map(y=>`<td>${y}</td>`).join("")+"</tr>";

@@ -63,6 +63,7 @@
 </ol>
 
 <h3 id="mc-cons">A.3 Consequences</h3>
+<div class="card story"><b>The idea in one line</b>When two regressors move almost together, the data cannot tell which one deserves the credit. OLS still aims at the right values on average, but each sample’s split of credit swings wildly, so standard errors balloon and t ratios shrink.</div>
 <h4>Perfect collinearity: the coefficients cannot be estimated</h4>
 <ol class="steps">
  <li>Let \(\X_{3i}=\lambda\X_{2i}\), so in deviations \(\x_{3i}=\lambda\x_{2i}\).</li>
@@ -87,6 +88,11 @@
 <tr><td class="l">VIF</td><td>1.00</td><td>1.33</td><td>1.96</td><td>2.78</td><td>5.26</td><td>10.26</td><td>50.25</td><td>500.00</td></tr></table></div>
 <p class="cap">How fast the variance of β̂₂ grows (as a multiple of its value with r₂₃ = 0) as the correlation between the two regressors rises.</p>
 
+<div class="lab" id="lab-mc2"><h4>Lab: same true model, rising collinearity</h4>
+<p class="muted">Simulated: Y = 1 + 1·X₂ + 1·X₃ + u, n = 30, repeated 300 times. Raise the correlation between X₂ and X₃.</p>
+<label for="mc2R">correlation r₂₃: <span id="mc2Rv"></span></label><input type="range" id="mc2R" min="0" max="0.99" step="0.01" value="0.5">
+<div class="fig" style="margin:6px 0"><svg id="mc2Svg" viewBox="0 0 360 200" role="img" aria-label="Histogram of slope estimates"></svg></div>
+<div class="out" id="mc2Out"></div></div>
 <h3 id="mc-ex">A.4 Worked example: consumption, income and wealth</h3>
 <p>Ten families; Y consumption, X₂ income, X₃ wealth (dollars):</p>
 <div class="scroll"><table id="mcTab"></table></div>
@@ -155,6 +161,7 @@
 </ol>
 
 <h3 id="ht-cons">B.3 Consequences for OLS</h3>
+<div class="card story"><b>The idea in one line</b>With unequal error spreads, OLS still aims at the truth (unbiased), but it gives the noisy observations as much say as the quiet ones, so it is not the most precise. Worse, the standard error it reports uses the wrong formula, so t tests and intervals can mislead.</div>
 <ol class="steps">
  <li><b>Still linear and unbiased.</b> As before \(\bh2=\b2+\sum k_i\u_i\), and \(\E(\bh2)=\b2\) uses only \(\E(\u_i)=0\).</li>
  <li><b>The true variance changes.</b> With \(\E(\u_i^2)=\sig_i^2\) (and no autocorrelation):
@@ -165,6 +172,7 @@
 </ol>
 
 <h3 id="ht-gls">B.4 The efficient estimator: generalized (weighted) least squares</h3>
+<div class="card story"><b>The idea in one line</b>Give each observation a say in proportion to how reliable it is. Dividing every term by σᵢ shrinks the noisy observations and makes all errors the same size; then ordinary OLS on the transformed data is again BLUE. That is weighted least squares.</div>
 <ol class="steps">
  <li>Suppose \(\sig_i^2\) is known. Divide the model \(\Y_i=\b1+\b2\X_i+\u_i\) by \(\sig_i\):
  <div class="eq">\[\frac{\Y_i}{\sig_i}=\b1\frac{1}{\sig_i}+\b2\frac{\X_i}{\sig_i}+\frac{\u_i}{\sig_i}\quad\text{or}\quad \Y_i^*=\bs1X_{0i}^*+\bs2\X_i^*+\u_i^*\]</div></li>
@@ -173,6 +181,11 @@
  <div class="eq">\[\bs2=\frac{(\sum w_i)(\sum w_i\X_i\Y_i)-(\sum w_i\X_i)(\sum w_i\Y_i)}{(\sum w_i)(\sum w_i\X_i^2)-(\sum w_i\X_i)^2},\qquad \var(\bs2)=\frac{\sum w_i}{(\sum w_i)(\sum w_i\X_i^2)-(\sum w_i\X_i)^2}\]</div></li>
 </ol>
 
+<div class="lab" id="lab-wls"><h4>Lab: OLS vs WLS when the spread grows with X</h4>
+<p class="muted">Simulated: Y = 2 + 0.5X + u with sd(u) proportional to X. Left button: the raw residual fan and the same residuals divided by σᵢ. Right button: 1,000 samples, both estimators.</p>
+<div class="btns" id="wlK"><button data-k="r" class="on">Residuals: before and after dividing by σᵢ</button><button data-k="s">Compare estimators</button></div>
+<div class="fig" style="margin:6px 0"><svg id="wlSvg" viewBox="0 0 360 220" role="img" aria-label="Residual plots or histograms"></svg></div>
+<div class="out" id="wlOut"></div></div>
 <h3 id="ht-det">B.5 Detection</h3>
 <h4>Informal methods</h4>
 <p><b>Nature of the problem</b> (cross-sections of very different units usually are heteroscedastic) and <b>graphs</b>: plot \(\uh_i^2\) against \(\Yh_i\) or against each X. A random cloud suggests none; a funnel, a rising line or a curve suggests a pattern (and its form).</p>
@@ -275,6 +288,7 @@
 </ol>
 
 <h3 id="ac-cons">C.3 Consequences</h3>
+<div class="card story"><b>The idea in one line</b>When errors carry over from one period to the next, consecutive observations repeat much of the same information. OLS still aims at the truth, but it believes it has more independent information than it really has, so it reports standard errors that are too small and t ratios that are too big.</div>
 <ol class="steps">
  <li><b>Still linear and unbiased</b> (and consistent): \(\E(\bh2)=\b2\) uses only \(\E(\u_t)=0\).</li>
  <li><b>Variance under AR(1)</b>:
@@ -284,6 +298,11 @@
  <li><b>OLS ignoring autocorrelation</b>: \(\sigh^2=\sum\uh^2/(n-2)\) is biased (likely to underestimate σ²); R² is likely overestimated; the standard errors are understated; t and F tests are <b>no longer valid</b> and may declare insignificant coefficients significant.</li>
 </ol>
 
+<div class="lab" id="lab-ar"><h4>Lab: how much does OLS overstate its precision?</h4>
+<p class="muted">Simulated: Yₜ = 1 + 0.5t + uₜ, uₜ = ρuₜ₋₁ + εₜ, n = 40, 500 samples. Compare the true spread of the slope with the standard error OLS reports on average.</p>
+<label for="arR">ρ: <span id="arRv"></span></label><input type="range" id="arR" min="0" max="0.95" step="0.05" value="0.7">
+<div class="fig" style="margin:6px 0"><svg id="arSvg" viewBox="0 0 360 170" role="img" aria-label="Bars comparing true and reported spread"></svg></div>
+<div class="out" id="arOut"></div></div>
 <h3 id="ac-ex">C.4 Worked example: wages and productivity, 1959–1998</h3>
 <p>Y = index of real compensation per hour, X = index of output per hour (1992 = 100), U.S. business sector, 40 years.</p>
 <div class="eq">\[\Yh_t=29.5192+0.7136\X_t,\quad \se=(1.9423)\ (0.0241),\quad t=(15.1977)\ (29.6066),\quad r^2=0.9584,\ d=0.1229,\ \sigh=2.6755\]</div>
