@@ -251,6 +251,7 @@
 <tr><td class="l">Meaning</td><td class="l">illusion</td><td class="l">long-run equilibrium</td></tr>
 <tr><td class="l">Next step</td><td class="l">difference or discard</td><td class="l">estimate an ECM</td></tr></table></div>
 <h3 id="ts7-test">7.2 Testing: Engle–Granger and CRDW</h3>
+<div class="card story"><b>The idea in one line</b>If PCE and PDI are tied by a long-run leash, the gap between them (the residual) should keep coming back to zero. So: estimate the long-run line, take the residuals, and test whether they are stationary. Stationary residuals = cointegrated.</div>
 <ol class="steps">
  <li>Check both series are I(1) (ADF).</li>
  <li>Estimate the cointegrating regression by OLS and keep \(\hat u_t\).</li>
@@ -260,6 +261,13 @@
 <p><b>Example: U.S. PCE on PDI, 1970–1991:</b></p>
 <div class="eq">\[\widehat{\text{PCE}}_t=-171.4412+0.9672\,\text{PDI}_t,\quad t=(-7.4808)\ (119.8712),\quad R^2=0.9940,\ d=0.5316\]</div>
 <p>DF on the residuals: \(\Delta\hat u_t=-0.2753\hat u_{t-1}\), τ = −3.7791, beyond the Engle–Granger 1% value −2.5899: residuals are I(0), so PCE and PDI are cointegrated. CRDW: 0.5316 &gt; 0.511, confirming it. The long-run MPC is about 0.97.</p>
+<div class="scroll"><table><tr><th class="l">Step</th><th class="l">In plain words</th><th class="l">PCE and PDI</th></tr>
+<tr><td class="l">1</td><td class="l">Check that each series wanders (I(1)); otherwise cointegration is not the question</td><td class="l">ADF cannot reject a unit root in either level; first differences are stationary</td></tr>
+<tr><td class="l">2</td><td class="l">Fit the long-run line by OLS and keep the gaps û</td><td class="l">PCE = −171.4412 + 0.9672 PDI; d = 0.5316</td></tr>
+<tr><td class="l">3</td><td class="l">Test whether the gaps have a unit root (DF with no constant), using Engle–Granger critical values (stricter, because û was estimated)</td><td class="l">Δû = −0.2753ûₜ₋₁, τ = −3.7791 vs −2.5899 (1%)</td></tr>
+<tr><td class="l">4</td><td class="l">Decide: gaps stationary → the leash holds</td><td class="l">reject the unit root: cointegrated</td></tr>
+<tr><td class="l">Quick check</td><td class="l">CRDW: a Durbin–Watson well above 0 means the gaps do not wander</td><td class="l">0.5316 &gt; 0.511 (1%): agrees</td></tr></table></div>
+<p>See the residuals plotted in the cointegration lab below: they keep crossing zero instead of drifting away.</p>
 <h3 id="ts7-ecm">7.3 Error correction model (ECM)</h3>
 <p>Cointegration describes the long run; the ECM describes how short-run deviations are corrected (Granger representation theorem: cointegrated series have an ECM representation):</p>
 <div class="eq">\[\Delta\text{PCE}_t=\alpha_0+\alpha_1\Delta\text{PDI}_t+\alpha_2\hat u_{t-1}+\varepsilon_t,\qquad \hat u_{t-1}=\text{PCE}_{t-1}-\hat\beta_1-\hat\beta_2\text{PDI}_{t-1}\]</div>

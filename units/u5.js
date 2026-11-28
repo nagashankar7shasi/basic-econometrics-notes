@@ -83,7 +83,12 @@ const CHECK=[["Nonlinear models",[["nl1-def","Intrinsically linear vs nonlinear"
 const S=(a,b)=>FX.reduce((s,x,i)=>s+(FY[i]-a*Math.exp(b*x))**2,0);
 function gnStep(a,b){let A=0,B=0,C=0,u=0,v=0;FX.forEach((x,i)=>{const ex=Math.exp(b*x),f=a*ex,e=FY[i]-f,z1=ex,z2=a*x*ex;A+=z1*z1;B+=z1*z2;C+=z2*z2;u+=z1*e;v+=z2*e});const d=A*C-B*B;return[a+(C*u-B*v)/d,b+(A*v-B*u)/d]}
 function nrStep(a,b){let A=0,B=0,C=0,u=0,v=0;FX.forEach((x,i)=>{const ex=Math.exp(b*x),f=a*ex,e=FY[i]-f,z1=ex,z2=a*x*ex;A+=z1*z1-0;B+=z1*z2-e*x*ex;C+=z2*z2-e*a*x*x*ex;u+=z1*e;v+=z2*e});const d=A*C-B*B;return[a+(C*u-B*v)/d,b+(A*v-B*u)/d]}
-UNITS.u5={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){
+UNITS.u5={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){{const sv=$("sdSvg"),S=(a,b)=>a*a+10*b*b,X=a=>180+a*16,Y=b=>110-b*32;
+function run(){const eta=+$("sdE").value;$("sdEv").textContent=eta.toFixed(3);sv.innerHTML="";[1,4,12,30,60,100].forEach(c=>el("ellipse",{cx:180,cy:110,rx:Math.sqrt(c)*16,ry:Math.sqrt(c/10)*32,fill:"none",stroke:"var(--mute)","stroke-opacity":0.6},sv));el("circle",{cx:180,cy:110,r:4,fill:"#1f9d55"},sv);txt(sv,186,124,"minimum",{"font-size":11,fill:"#1f9d55"});
+let a=-9,b=2.5,p=`M${X(a)},${Y(b)}`,k=0;for(;k<200&&S(a,b)>1e-3;k++){a-=eta*2*a;b-=eta*20*b;p+=`L${X(a)},${Y(b)}`}el("path",{d:p,fill:"none",stroke:"#e0453a","stroke-width":2},sv);el("circle",{cx:X(-9),cy:Y(2.5),r:5,fill:"#e0453a"},sv);txt(sv,X(-9),Y(2.5)-8,"start",{"font-size":11,"text-anchor":"middle",fill:"#e0453a"});
+txt(sv,20,212,"β₁ (gentle direction) →",{"font-size":11});
+$("sdOut").innerHTML=`Steps to reach the bottom: <b>${k>=200?"over 200 (not converged)":k}</b>.<br>${eta>0.09?"Step too big for the steep direction: the path bounces from wall to wall.":eta>0.06?"The path zig-zags across the steep direction while creeping along the gentle one.":"Small steps: no zig-zag, but very slow progress along the gentle direction."} Newton-type methods (Gauss–Newton, Newton–Raphson) use the curvature as well, and on a bowl like this would jump to the bottom in one step.`}
+$("sdE").addEventListener("input",run);run()}
 $("feeTab").innerHTML="<tr><th>Fund</th>"+FX.map((_,i)=>`<th>${i+1}</th>`).join("")+"</tr><tr><td>Fee %</td>"+FY.map(v=>`<td>${v}</td>`).join("")+"</tr><tr><td>Asset</td>"+FX.map(v=>`<td>${v}</td>`).join("")+"</tr>";
 {const svg=$("gridSvg");const A0=0.40,A1=0.60,B0=-0.015,B1=0.01;function draw(){const a=+$("g1").value,b=+$("g2").value;$("g1v").textContent=a.toFixed(3);$("g2v").textContent=b.toFixed(4);
 const f=frame(svg,[A0,A1],[B0,B1],{xt:[0.4,0.45,0.5,0.55,0.6],yt:[-0.01,0,0.01],xl:"β₁",yl:"β₂",L:46});const nx=40,ny=26;

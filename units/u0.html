@@ -56,12 +56,21 @@
 <p><b>Linear vs nonlinear.</b> A straight line has the same slope everywhere. A curve such as \(\Y=\X^2\) has a slope that changes with X. Section 2 explains why regression only needs to be linear in the <em>parameters</em>.</p>
 
 <h3 id="s0-sum">0.4 The summation sign Σ</h3>
+<div class="card story"><b>The idea in one line</b>Σ is shorthand for “add these up”. Whatever is written after Σ, work it out for each observation first, then add the results. Most econometrics formulas are just a few such column totals.</div>
 <p>\(\sum\) (capital sigma) means "add up". \(\sum_{i=1}^{n}\X_i=\X_1+\X_2+\dots+\X_n\). Often written just \(\sum\X_i\) or \(\sum\X\).</p>
 <p>Example with X = 2, 4, 6: \(\sum\X=12\); \(\sum\X^2=4+16+36=56\); \((\sum\X)^2=144\). Note \(\sum\X^2\ne(\sum\X)^2\).</p>
 <div class="card concept"><b>Rules (with k a constant)</b>
 <div class="eq">\[\textstyle\sum_{i=1}^n k=nk,\qquad \sum k\X_i=k\sum\X_i,\qquad \sum(\X_i+\Y_i)=\sum\X_i+\sum\Y_i,\qquad \sum(a+b\X_i)=na+b\sum\X_i\]</div>
 But \(\sum\X_i\Y_i\ne\sum\X_i\sum\Y_i\) in general.</div>
 
+<h4>Worked example: build the columns, then add</h4>
+<div class="scroll"><table><tr><th>i</th><th>X</th><th>Y</th><th>X²</th><th>XY</th><th>3 + 2X</th></tr>
+<tr><td>1</td><td>2</td><td>1</td><td>4</td><td>2</td><td>7</td></tr><tr><td>2</td><td>4</td><td>3</td><td>16</td><td>12</td><td>11</td></tr><tr><td>3</td><td>6</td><td>8</td><td>36</td><td>48</td><td>15</td></tr>
+<tr style="font-weight:800"><td>Σ</td><td>12</td><td>12</td><td>56</td><td>62</td><td>33</td></tr></table></div>
+<ul><li><b>Square first, then add:</b> ΣX² = 56. <b>Add first, then square:</b> (ΣX)² = 12² = 144. Different!</li>
+<li><b>Multiply pairs first, then add:</b> ΣXY = 62. <b>Add each column, then multiply:</b> ΣX × ΣY = 12 × 12 = 144. Different again.</li>
+<li><b>Constants come out:</b> Σ(3 + 2X) = 33 = 3 × 3 + 2 × 12, i.e. na + bΣX.</li></ul>
+<div class="card tip"><b>Rule of thumb</b>Read Σ from the inside out: do the operation on each row, then add the column. In the OLS formulas, Σx², Σxy and ΣX² are just such column totals.</div>
 <h3 id="s0-desc">0.5 Mean, deviations, variance, covariance, correlation</h3>
 <ol class="steps">
  <li><b>Mean</b> (average): \(\Xb=\dfrac{\sum\X_i}{n}\). Hence \(\sum\X_i=n\Xb\).</li>
@@ -87,6 +96,7 @@ But \(\sum\X_i\Y_i\ne\sum\X_i\sum\Y_i\) in general.</div>
 <div class="card tip"><b>Remember the order</b>Mean = where (location) → variance and SD = how spread → covariance = which direction they move together → correlation = how strong and straight → slope = how much Y changes per unit of X.</div>
 
 <h3 id="s0-log">0.6 Exponents and logarithms</h3>
+<div class="card story"><b>The idea in one line</b>A log turns multiplying into adding, and powers into multipliers. That is why curved economic relationships (growth, elasticities, Cobb–Douglas) become straight lines in logs, and why a change in ln X reads as a percentage change in X.</div>
 <p>\(\X^n\) means X multiplied by itself n times. Rules: \(\X^a\X^b=\X^{a+b}\), \((\X^a)^b=\X^{ab}\), \(\X^0=1\), \(\X^{-1}=1/\X\). The number \(e\approx2.71828\) is the base of natural growth.</p>
 <p>The <b>natural log</b> \(\ln\X\) answers: "\(e\) to what power gives X?" So \(\ln e^{a}=a\) and \(e^{\ln\X}=\X\) (the "antilog").</p>
 <div class="card concept"><b>Log rules</b>
@@ -94,6 +104,10 @@ But \(\sum\X_i\Y_i\ne\sum\X_i\sum\Y_i\) in general.</div>
 These turn products and powers into sums, which is why \(\Y=\b1\X^{\b2}\) becomes the straight line \(\ln\Y=\ln\b1+\b2\ln\X\).</div>
 <p><b>Why logs mean percentages:</b> a small change in \(\ln\X\) is approximately the <em>relative</em> change in X: \(\Delta\ln\X\approx\Delta\X/\X\). From 100 to 101: \(\ln101-\ln100=0.00995\approx1\%\). Absolute change \(=\X_t-\X_{t-1}\); relative change \(=(\X_t-\X_{t-1})/\X_{t-1}\); percentage change \(=100\times\) relative change. <b>Elasticity</b> = % change in Y ÷ % change in X.</p>
 
+<h4>Log differences as percentages, and where the approximation breaks</h4>
+<div class="scroll"><table><tr><th>Change in X</th><th>True % change</th><th>ln(new) − ln(old)</th><th>Read as %</th></tr><tr><td>100 → 101</td><td>1%</td><td>0.0100</td><td>1.00%</td></tr><tr><td>100 → 105</td><td>5%</td><td>0.0488</td><td>4.88%</td></tr><tr><td>100 → 110</td><td>10%</td><td>0.0953</td><td>9.53%</td></tr><tr><td>100 → 150</td><td>50%</td><td>0.4055</td><td>40.55%</td></tr></table></div>
+<p>For small changes (1%, 5%) the log difference is almost exactly the percentage change; for large ones (50%) it understates it. Econometric “percentage” interpretations of log coefficients rely on small changes.</p>
+<div class="card concept"><b>Why logs give elasticities</b>Take \(\Y=4\X^{0.8}\). Logs: \(\ln\Y=\ln4+0.8\ln\X\), a straight line with slope 0.8. A 1% rise in X raises ln X by about 0.01, so ln Y rises by 0.8 × 0.01 = 0.008: Y rises by about 0.8%. The slope of a log–log line <em>is</em> the elasticity.<br><em>Check with numbers:</em> X = 100 → Y = 4 × 100<sup>0.8</sup> = 159.24; X = 101 → Y = 160.52. Change: 1.27 / 159.24 = 0.80%. ✓</div>
 <h3 id="s0-calc">0.7 Derivatives and finding a minimum</h3>
 <p>The <b>derivative</b> \(d\Y/d\X\) is the slope of a function at a point: the instantaneous rate of change. Rules:</p>
 <div class="scroll"><table><tr><th class="l">Function</th><th class="l">Derivative</th></tr>

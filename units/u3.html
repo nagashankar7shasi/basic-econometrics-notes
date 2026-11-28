@@ -209,6 +209,7 @@
 <div class="row"><div><label for="paL">Coefficient on lagged Y (1 − δ)</label><input type="number" id="paL" value="0.9607" step="any"></div><div><label for="paB">Short-run coefficient</label><input type="number" id="paB" value="-0.0634" step="any"></div></div>
 <div class="out" id="paOut"></div></div>
 <h3 id="dl5-comb">5.3 Combining adaptive expectations and partial adjustment</h3>
+<div class="card story"><b>The idea in one line</b>Two sources of delay can operate at once: people slowly update what they <em>expect</em> (γ), and they slowly <em>adjust</em> towards what they want (δ). Stacking both delays needs two lags of Y, and the two speeds become tangled together in the coefficients.</div>
 <p>With \(\Y_t^*=\b0+\b1\X_t^*+\u_t\), both adaptive expectations (γ) and partial adjustment (δ) give</p>
 <div class="eq">\[\Y_t=\b0\delta\gamma+\b1\delta\gamma\X_t+[(1-\gamma)+(1-\delta)]\Y_{t-1}-(1-\delta)(1-\gamma)\Y_{t-2}+[\delta\u_t-\delta(1-\gamma)\u_{t-1}]\]</div>
 <p>It needs two lags of Y and is nonlinear in the parameters; γ and δ can be identified only with extra information.</p>
@@ -222,12 +223,25 @@
 <section class="band alt" id="dl6" style="--hc:var(--h6)"><div class="wrap">
 <span class="tag">Section 6</span>
 <h2>Estimating autoregressive models: IV and Durbin's h</h2>
+<div class="card concept"><b>How to read the combined equation</b><ol style="margin:4px 0 0;padding-left:20px"><li>Coefficient of \(\X_t\): \(\b1\delta\gamma\): the long-run effect \(\b1\) scaled down by <em>both</em> speeds.</li><li>Coefficient of \(\Y_{t-1}\): \((1-\gamma)+(1-\delta)\): the two slownesses add.</li><li>Coefficient of \(\Y_{t-2}\): \(-(1-\gamma)(1-\delta)\): a correction so the delay is not double counted.</li><li>From the estimates you can recover \((1-\gamma)+(1-\delta)\) and \((1-\gamma)(1-\delta)\): their sum and product. Swapping γ and δ gives the same numbers, so the data alone cannot say which speed is which.</li></ol>
+<b style="margin-top:6px">In numbers</b>With γ = 0.5, δ = 0.4: Y₋₁ coefficient = 0.5 + 0.6 = 1.1; Y₋₂ coefficient = −0.5 × 0.6 = −0.30. With γ = 0.4, δ = 0.5 you get exactly the same 1.1 and −0.30.</div>
 <h3 id="dl6-prob">6.1 The problem</h3>
 <p>In the Koyck and adaptive-expectations models, \(\Y_{t-1}\) depends on \(\u_{t-1}\), and the error \(v_t\) contains \(\u_{t-1}\). So \(\cov(\Y_{t-1},v_t)\ne0\). For the Koyck model, \(\cov[\Y_{t-1},(\u_t-\lambda\u_{t-1})]=-\lambda\sig^2\). OLS is then biased and inconsistent, even in large samples.</p>
 <h3 id="dl6-iv">6.2 The method of instrumental variables (IV)</h3>
+<div class="card story"><b>The idea in one line</b>Yₜ₋₁ is “contaminated”: it shares part of the error term, so OLS credits it wrongly. An instrument is a stand-in that moves with Yₜ₋₁ but has nothing to do with the error. Xₜ₋₁ fits: it helped determine Yₜ₋₁, yet it is not part of vₜ.</div>
 <p>Replace the troublesome regressor \(\Y_{t-1}\) by an <b>instrument</b> that is highly correlated with \(\Y_{t-1}\) but uncorrelated with \(v_t\). Liviatan suggested \(\X_{t-1}\) (since Y depends on X). With \(\Y_t=\alpha_0+\alpha_1\X_t+\alpha_2\Y_{t-1}+v_t\), solve the "normal equations" in which \(\X_{t-1}\) replaces \(\Y_{t-1}\) as a multiplier:</p>
 <div class="eq">\[\begin{aligned}\textstyle\sum\Y_t&=n\hat\alpha_0+\hat\alpha_1\textstyle\sum\X_t+\hat\alpha_2\sum\Y_{t-1}\\ \textstyle\sum\Y_t\X_t&=\hat\alpha_0\textstyle\sum\X_t+\hat\alpha_1\sum\X_t^2+\hat\alpha_2\sum\Y_{t-1}\X_t\\ \textstyle\sum\Y_t\X_{t-1}&=\hat\alpha_0\textstyle\sum\X_{t-1}+\hat\alpha_1\sum\X_t\X_{t-1}+\hat\alpha_2\sum\Y_{t-1}\X_{t-1}\end{aligned}\]</div>
 <p>The IV estimators are <b>consistent</b> (biased in small samples). Drawback: \(\X_t\) and \(\X_{t-1}\) may be highly collinear, giving imprecise estimates; and good instruments are hard to find. Two-stage least squares (Unit 6) generalises IV.</p>
+<div class="fig"><svg viewBox="0 0 360 170" role="img" aria-label="Instrument logic"><g font-size="12" text-anchor="middle">
+<rect x="10" y="20" width="90" height="40" rx="8" fill="#1f9d55" fill-opacity="0.15" stroke="#1f9d55"/><text x="55" y="45">Xₜ₋₁</text>
+<rect x="135" y="20" width="90" height="40" rx="8" fill="#2f7de1" fill-opacity="0.15" stroke="#2f7de1"/><text x="180" y="45">Yₜ₋₁</text>
+<rect x="260" y="20" width="90" height="40" rx="8" fill="#c77d14" fill-opacity="0.15" stroke="#c77d14"/><text x="305" y="45">Yₜ</text>
+<rect x="135" y="110" width="90" height="40" rx="8" fill="#e0453a" fill-opacity="0.15" stroke="#e0453a"/><text x="180" y="135">error vₜ</text></g>
+<line x1="100" y1="40" x2="133" y2="40" stroke="#1f9d55" stroke-width="2.5"/><text x="116" y="32" font-size="11" fill="#1f9d55" text-anchor="middle">✓</text>
+<line x1="225" y1="40" x2="258" y2="40" stroke="#333" stroke-width="2"/><line x1="180" y1="60" x2="180" y2="108" stroke="#e0453a" stroke-width="2.5"/><text x="186" y="88" font-size="11" fill="#e0453a">shared uₜ₋₁ (problem)</text>
+<line x1="70" y1="62" x2="140" y2="118" stroke="#999" stroke-dasharray="4 3"/><text x="60" y="100" font-size="11" fill="#555">✗ no link</text>
+<line x1="225" y1="125" x2="300" y2="62" stroke="#333" stroke-width="1.5"/></g></svg><figcaption>A good instrument (green) is strongly related to the troublesome regressor Yₜ₋₁ but has no link to the error. Yₜ₋₁ itself is tied to the error through uₜ₋₁, which is what biases OLS.</figcaption></div>
+<ol class="steps"><li><b>Spot the problem</b>: Yₜ₋₁ is correlated with vₜ = uₜ − λuₜ₋₁ (both contain uₜ₋₁).</li><li><b>Pick an instrument</b> Z that is (a) correlated with Yₜ₋₁ and (b) uncorrelated with vₜ. Xₜ₋₁ qualifies.</li><li><b>Solve the modified normal equations</b>: in the third normal equation, multiply through by Xₜ₋₁ instead of Yₜ₋₁.</li><li><b>Result</b>: consistent estimates (correct in large samples). The cost: if Xₜ and Xₜ₋₁ are very similar, the estimates are imprecise.</li></ol>
 <h3 id="dl6-h">6.3 Detecting autocorrelation: Durbin's h test</h3>
 <p>With a lagged Y regressor, d is biased towards 2 and is not valid. Durbin's h statistic:</p>
 <div class="eq">\[h=\hat\rho\sqrt{\frac{n}{1-n[\var(\hat\alpha_2)]}},\qquad \hat\rho\approx1-\frac d2\]</div>
