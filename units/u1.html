@@ -436,15 +436,35 @@ OLS will always hand you a line, even for nonsense data. To say how close \(\bh2
 <p class="muted">Whether a model is linear is <em>not</em> decided by whether the explanatory variables enter linearly.</p>
 
 <h3 id="s4-a2">Assumption 2: the X values are independent of the error term</h3>
-<p>The \(\X\)'s can be <b>fixed in repeated samples</b>: we keep the same 10 income levels and redraw only the \(\Y\)'s. Or they can be <b>stochastic</b>, sampled along with \(\Y\). The CLRM assumes fixed \(\X\). If \(\X\) is random, we assume \(\cov(\X_i,\u_i)=0\), meaning \(\X\) and \(\u\) are uncorrelated.</p>
-<p><b>Why a zero conditional mean gives zero covariance (proof):</b></p>
+<div class="card story"><b>The idea in one line</b>The things we left out of the model (inside u) must not move together with X. If they do, the line gives X credit for their effect, and the slope is wrong.</div>
+<div class="card concept"><b>Concept revision before you read on</b>
+<ul style="margin:4px 0 0;padding-left:20px">
+<li><b>Error term u</b>: everything that affects Y but is not in the model (§2.6, §2.8).</li>
+<li><b>Covariance</b> (Unit 0, §0.5 and §0.9): do two variables move together? \(\cov(\X,\u)=\E[(\X-\E\X)(\u-\E\u)]\). Positive: high X comes with high u. Negative: high X comes with low u. Zero: no straight-line tendency either way.</li>
+<li><b>Shortcut</b>: \(\cov(\X,\u)=\E(\X\u)-\E(\X)\E(\u)\). If \(\E(\u)=0\), it is just \(\E(\X\u)\).</li>
+<li><b>Conditional mean</b> \(\E(\u\mid\X)\) (Unit 0, §0.9; Unit 1, §2.7): the average error <em>among cases with a given X</em>.</li>
+<li><b>Law of iterated expectations</b>: the overall average equals the average of the group averages, \(\E(\u)=\E[\E(\u\mid\X)]\).</li>
+<li><b>Zero covariance ≠ independence</b>: independence is stronger (nothing about u depends on X); zero covariance only rules out a straight-line link.</li></ul></div>
+<h4>Two ways to think of X</h4>
+<div class="grid2">
+<div class="card concept"><b>Fixed in repeated samples (classical view)</b>Like a controlled experiment: we choose the same 10 income levels every time and only the spending (and so u) changes from sample to sample. X is not random at all, so it cannot move with u.</div>
+<div class="card concept"><b>Stochastic X (realistic view)</b>We draw families at random, so X is random too. We then <em>assume</em> \(\cov(\X_i,\u_i)=0\): the left-out influences are unrelated to income.</div></div>
+<h4>An everyday example of the assumption failing</h4>
+<p>Regress wage on years of education. Ability is not measured, so it sits inside u. Abler people tend to study longer, so <b>education and u move together</b> (\(\cov\gt0\)). The regression then credits education with part of ability’s effect: the estimated return to schooling is too high. This is <b>omitted-variable bias</b> (Unit 4, §1.3) and, in simultaneous systems, <b>simultaneity bias</b> (Unit 6).</p>
+<div class="lab" id="lab-xu"><h4>Lab: what happens when X and u move together</h4>
+<p class="muted">Simulated: true line Y = 10 + 0.5X. Slide the correlation between X and the error. Left panel: X against u with the four quadrants (as in Unit 0). Right: the data, the true line (green dashed) and the OLS line (red).</p>
+<label for="xuR">corr(X, u): <span id="xuRv"></span></label><input type="range" id="xuR" min="-0.8" max="0.8" step="0.1" value="0">
+<div class="fig" style="margin:6px 0"><svg id="xuSvg" viewBox="0 0 360 190" role="img" aria-label="X against u, and fitted lines"></svg></div>
+<div class="out" id="xuOut"></div></div>
+<h4>Why a zero conditional mean gives zero covariance (proof, in words and symbols)</h4>
 <ol class="steps">
- <li>\(\cov(\X,\u)=\E(\X\u)-\E(\X)\E(\u)\).</li>
- <li>By the law of iterated expectations, \(\E(\u)=\E[\E(\u\mid\X)]=\E[0]=0\).</li>
- <li>Likewise, \(\E(\X\u)=\E[\E(\X\u\mid\X)]=\E[\X\,\E(\u\mid\X)]=\E[\X\cdot0]=0\).</li>
- <li>So \(\cov(\X,\u)=0-\E(\X)\cdot0=0\). The two are uncorrelated.</li>
+ <li><b>Write covariance with the shortcut.</b> \(\cov(\X,\u)=\E(\X\u)-\E(\X)\E(\u)\).</li>
+ <li><b>The average error is zero.</b> Average the group averages: \(\E(\u)=\E[\E(\u\mid\X)]=\E[0]=0\). <em>In words:</em> every income group has errors averaging zero (§2.7), so all families together do too.</li>
+ <li><b>The average of X × u is zero.</b> Inside a group X is fixed, so it comes outside the inner average: \(\E(\X\u)=\E[\E(\X\u\mid\X)]=\E[\X\,\E(\u\mid\X)]=\E[\X\cdot0]=0\). <em>In words:</em> in each group, X × (errors that average zero) averages zero.</li>
+ <li><b>Combine.</b> \(\cov(\X,\u)=0-\E(\X)\times0=0\). X and u are uncorrelated.</li>
 </ol>
-<p><b>Why it matters:</b> we assumed \(\X\) and \(\u\), which stands for all the omitted influences, have <em>separate and additive</em> effects on \(\Y\). If they were correlated, a change in \(\X\) would come with a change in \(\u\), and we could not separate their individual effects.</p>
+<div class="card warn"><b>Do not mix up u and û</b>OLS residuals always satisfy \(\sum\uh_i\X_i=0\) (for the 10 families: Σû·X = 0, §3.2): the sample residuals are uncorrelated with X <em>by construction</em>, whatever the truth. So you cannot check Assumption 2 by looking at Σû·X. The assumption is about the <em>unseen true</em> errors u; it must be argued from economic reasoning (what is left out, and could it move with X?).</div>
+<div class="card tip"><b>Why it matters</b>The proof of unbiasedness (§5.3) needs \(\E(\sum k_i\u_i)=0\). That works only if the weights (built from X) are unrelated to the u’s. Break Assumption 2 and \(\E(\bh2)\ne\b2\): OLS is biased, and more data do not fix it (inconsistent).</div>
 
 <h3 id="s4-a3">Assumption 3: zero mean of the disturbance, \(\E(\u_i\mid\X_i)=0\)</h3>
 <p>The factors left out of the model and lumped into \(\u_i\) do not <em>systematically</em> affect the mean of \(\Y\). Positive \(\u\)'s cancel negative ones, so their average effect on \(\Y\) is zero. Section 2.7 showed that this holds by construction. It also implies there is <b>no specification bias</b> (no specification error) in the model: if an important variable were omitted, its effect would move the mean of \(\u\) away from zero.</p>
