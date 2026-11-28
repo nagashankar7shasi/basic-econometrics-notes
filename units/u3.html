@@ -94,6 +94,7 @@
 <h2>Infinite lags: the Koyck approach</h2>
 <div class="card story"><b>The idea</b>If the lag is infinite we can't estimate infinitely many β's. Koyck assumed that the weights shrink geometrically: each year's effect is a fixed fraction λ of the previous year's. Then one clever subtraction collapses the infinite model into a model with just three parameters.</div>
 <h3 id="dl3-der">3.1 Derivation of the Koyck transformation</h3>
+<div class="card story"><b>The idea in one line</b>The model has infinitely many lagged X’s, which we cannot estimate. But if each lag weight is a fixed fraction λ of the one before, then “last period’s Y, shrunk by λ” already contains all the old X’s with exactly the right weights. Subtract it and the whole infinite tail cancels, leaving X today and Y yesterday.</div>
 <ol class="steps">
  <li>Infinite model: \(\Y_t=\alpha+\b0\X_t+\b1\X_{t-1}+\b2\X_{t-2}+\dots+\u_t\).</li>
  <li>Koyck's assumption: \(\b{k}=\b0\lambda^k\), \(0\lt\lambda\lt1\). λ is the <b>rate of decline</b> (decay) and \(1-\lambda\) the <b>speed of adjustment</b>. The weights are all of one sign and decline geometrically; the closer λ is to 1, the slower the decline.</li>
@@ -108,6 +109,20 @@
  <div class="eq">\[\boxed{\Y_t=\alpha(1-\lambda)+\b0\X_t+\lambda\Y_{t-1}+v_t},\qquad v_t=\u_t-\lambda\u_{t-1}\]</div>
  This is the <b>Koyck transformation</b>: an infinite distributed lag becomes an autoregressive model with three parameters.</li>
 </ol>
+<h4>Watch the cancellation</h4>
+<p>Line the terms up by which X they multiply. Row ① is the model, row ② is λ × (the model one period earlier). Subtract ② from ①: every column from \(\X_{t-1}\) onward is identical, so it disappears.</p>
+<div class="scroll"><table>
+<tr><th class="l"></th><th>constant</th><th>\(\X_t\)</th><th>\(\X_{t-1}\)</th><th>\(\X_{t-2}\)</th><th>\(\X_{t-3}\)</th><th>…</th><th>error</th></tr>
+<tr><td class="l">① \(\Y_t\)</td><td>\(\alpha\)</td><td>\(\b0\)</td><td>\(\b0\lambda\)</td><td>\(\b0\lambda^2\)</td><td>\(\b0\lambda^3\)</td><td>…</td><td>\(\u_t\)</td></tr>
+<tr><td class="l">② \(\lambda\Y_{t-1}\)</td><td>\(\lambda\alpha\)</td><td>—</td><td>\(\b0\lambda\)</td><td>\(\b0\lambda^2\)</td><td>\(\b0\lambda^3\)</td><td>…</td><td>\(\lambda\u_{t-1}\)</td></tr>
+<tr style="font-weight:800"><td class="l">① − ②</td><td>\(\alpha(1-\lambda)\)</td><td>\(\b0\)</td><td><s>0</s></td><td><s>0</s></td><td><s>0</s></td><td><s>0</s></td><td>\(\u_t-\lambda\u_{t-1}\)</td></tr></table></div>
+<p>Move \(\lambda\Y_{t-1}\) to the right-hand side and you have the boxed Koyck model.</p>
+<div class="card concept"><b>In numbers</b>Take \(\b0=0.4\), \(\lambda=0.6\). The weights are 0.4, 0.24, 0.144, 0.0864, … Row ② (0.6 × last period’s weights, shifted one place) is 0.24, 0.144, 0.0864, …: the same numbers from \(\X_{t-1}\) onward, so they cancel. What remains: \(\Y_t=\alpha(0.4)+0.4\X_t+0.6\Y_{t-1}+v_t\). Long-run multiplier \(0.4/(1-0.6)=1.0\); mean lag \(0.6/0.4=1.5\) periods.</div>
+<div class="lab" id="lab-koy"><h4>Lab: geometric weights and what one lagged Y replaces</h4>
+<div class="row"><div><label for="kyB">β₀: <span id="kyBv"></span></label><input type="range" id="kyB" min="0.1" max="1" step="0.05" value="0.4"></div><div><label for="kyL">λ: <span id="kyLv"></span></label><input type="range" id="kyL" min="0.05" max="0.95" step="0.05" value="0.6"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="kySvg" viewBox="0 0 360 200" role="img" aria-label="Geometric lag weights"></svg></div>
+<div class="out" id="kyOut"></div></div>
+<div class="card warn"><b>The price of the trick</b>The new error \(v_t=\u_t-\lambda\u_{t-1}\) is autocorrelated and is correlated with the regressor \(\Y_{t-1}\) (both contain \(\u_{t-1}\)). So OLS on the Koyck model is biased and inconsistent; Section 6 deals with this (instrumental variables, Durbin’s h).</div>
 <h3 id="dl3-feat">3.2 Features of the Koyck model</h3>
 <ul>
  <li>A distributed-lag model has become an <b>autoregressive</b> model: \(\Y_{t-1}\) is a regressor.</li>

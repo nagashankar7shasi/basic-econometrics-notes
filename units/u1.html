@@ -315,6 +315,7 @@ From our community we draw a sample of 10 families, one at each income level. Yo
 </div>
 
 <h3 id="s3-deriv">3.2 Deriving the OLS estimators: every step</h3>
+<div class="card story"><b>The idea in one line</b>Try every possible line; for each one add up the squared vertical misses (RSS); keep the line with the smallest total. Calculus finds that bottom point directly instead of trying lines one by one: at the bottom of a valley the slope is zero in every direction.</div>
 <p>We pick \(\bh1,\bh2\) to make this function as small as possible:</p>
 <div class="eq">\[\text{RSS}(\bh1,\bh2)=\sum_{i=1}^{n}\uh_i^{\,2}=\sum_{i=1}^{n}\left(\Y_i-\bh1-\bh2\X_i\right)^2\]</div>
 <p>A smooth function is at its minimum where its slope in every direction is zero. So we take the partial derivative with respect to each unknown and set it to zero. By the chain rule, the derivative of \((\text{stuff})^2\) is \(2(\text{stuff})\times\) the derivative of the stuff.</p>
@@ -341,6 +342,21 @@ From our community we draw a sample of 10 families, one at each income level. Yo
 </ol>
 <div class="tip"><b>Tip</b>Read \(\bh2=\sum\x\y/\sum\x^2\) as "the sample covariance of X and Y divided by the sample variance of X". Divide top and bottom by \(n-1\) and you can see it.</div>
 
+<h4>The same derivation in plain words and numbers (10 families)</h4>
+<div class="scroll"><table><tr><th class="l">Step</th><th class="l">What the symbols say</th><th class="l">In plain words</th><th class="l">With the 10 families</th></tr>
+<tr><td class="l">Start</td><td class="l">\(\text{RSS}=\sum(\Y_i-\bh1-\bh2\X_i)^2\)</td><td class="l">total squared miss of a candidate line</td><td class="l">depends on the two numbers we choose</td></tr>
+<tr><td class="l">1</td><td class="l">\(\partial\text{RSS}/\partial\bh1=0\)</td><td class="l">nudging the intercept up or down cannot lower the total any more</td><td class="l">\(\sum\uh_i=0\): misses above and below cancel</td></tr>
+<tr><td class="l">2</td><td class="l">\(\partial\text{RSS}/\partial\bh2=0\)</td><td class="l">tilting the line cannot lower the total any more</td><td class="l">\(\sum\uh_i\X_i=0\): misses are unrelated to income</td></tr>
+<tr><td class="l">3</td><td class="l">(N1), (N2)</td><td class="l">two equations, two unknowns</td><td class="l">\(1110=10\bh1+1700\bh2\); \(205{,}500=1700\bh1+322{,}000\bh2\)</td></tr>
+<tr><td class="l">4</td><td class="l">\(\bh1=\Yb-\bh2\Xb\)</td><td class="l">the line passes through the point of means</td><td class="l">\(\bh1=111-170\bh2\)</td></tr>
+<tr><td class="l">5–6</td><td class="l">\(\bh2=\sum\x\y/\sum\x^2\)</td><td class="l">how X and Y move together ÷ how much X moves</td><td class="l">\(\dfrac{205{,}500-188{,}700}{322{,}000-289{,}000}=\dfrac{16{,}800}{33{,}000}=0.5091\)</td></tr>
+<tr><td class="l">back to 4</td><td class="l"></td><td class="l">put the slope back in</td><td class="l">\(\bh1=111-0.5091\times170=24.4545\)</td></tr>
+<tr><td class="l">7</td><td class="l">Hessian \(>0\)</td><td class="l">the surface is a bowl, so this is the bottom, not a top</td><td class="l">\(2n=20>0\); determinant \(4n\sum\x^2=1{,}320{,}000>0\)</td></tr></table></div>
+<div class="lab" id="lab-rsscurve"><h4>Lab: search for the line with the smallest RSS</h4>
+<p class="muted">Tilt the line with the slider (the intercept follows so the line always passes through the point of means). Red bars are the misses; the lower panel plots their squared total. OLS is the bottom of that curve.</p>
+<label for="rsB">slope β̂₂: <span id="rsBv"></span></label><input type="range" id="rsB" min="0.2" max="0.8" step="0.005" value="0.3">
+<div class="fig" style="margin:6px 0"><svg id="rsSvg" viewBox="0 0 360 330" role="img" aria-label="Line, residuals and RSS curve"></svg></div>
+<div class="out" id="rsOut"></div></div>
 <h3 id="s3-num">3.3 Worked example: weekly consumption and income</h3>
 <div class="scroll"><table id="t33"></table></div>
 <p class="cap">\(\x=\X-\Xb\), \(\y=\Y-\Yb\). The last two columns use the fitted line found below.</p>
@@ -472,6 +488,7 @@ Suppose the officer could send 1,000 survey teams. Each team draws its own sampl
 <div class="fig"><svg id="gmSvg" viewBox="0 0 400 210" role="img" aria-label="Sampling distributions of OLS and an alternative unbiased estimator"></svg><figcaption>Both curves centre on the true β₂, so both estimators are unbiased. The OLS estimator β̂₂ (violet) is taller and narrower, so it has the least variance. The alternative β*₂ (orange) is linear and unbiased but more spread out.</figcaption></div>
 
 <h3 id="s5-lin">5.2 Proof of linearity</h3>
+<div class="card story"><b>The idea in one line</b>“Linear” here means the slope estimate is just a <em>weighted sum of the Y values</em>: multiply each family’s spending by a fixed weight and add. The weights depend only on the incomes, never on the Y’s.</div>
 <ol class="steps">
  <li>Start from \(\bh2=\sum\x_i\y_i/\sum\x_i^2\), and write \(\y_i=\Y_i-\Yb\).</li>
  <li>\(\sum\x_i\y_i=\sum\x_i\Y_i-\Yb\sum\x_i=\sum\x_i\Y_i\), because deviations from a mean always sum to zero: \(\sum\x_i=\sum\X_i-n\Xb=0\).</li>
@@ -480,7 +497,13 @@ Suppose the officer could send 1,000 survey teams. Each team draws its own sampl
 <p><b>Four facts about the weights</b>, used again and again:</p>
 <div class="eq">\[\textstyle\sum k_i=\frac{\sum\x_i}{\sum\x_i^2}=0,\qquad \sum k_i\x_i=\frac{\sum\x_i^2}{\sum\x_i^2}=1,\qquad \sum k_i\X_i=\sum k_i(\x_i+\Xb)=1+\Xb\cdot0=1,\qquad \sum k_i^2=\frac{\sum\x_i^2}{(\sum\x_i^2)^2}=\frac{1}{\sum\x_i^2}\]</div>
 
+<h4>See the weights for the 10 families</h4>
+<p>With \(\Xb=170\) and \(\sum\x^2=33{,}000\), each weight is \(k_i=\x_i/33{,}000\). Families far from the average income get the biggest weights (positive above, negative below); a family exactly at the mean would get weight 0.</p>
+<div class="fig"><svg id="kwSvg" viewBox="0 0 360 200" role="img" aria-label="OLS weights for each family"></svg></div>
+<div class="scroll" id="kwTab"></div>
+<p class="muted">Check the facts: the weights add to 0 (\(\sum k_i=0\)), and \(\sum k_i\X_i=1\). Multiplying each Y by its weight and adding gives exactly the OLS slope, 0.5091.</p>
 <h3 id="s5-unb">5.3 Proof of unbiasedness</h3>
+<div class="card story"><b>The idea in one line</b>The slope we compute = the true slope + a weighted sum of the random errors. The errors are zero on average, so their weighted sum is zero on average too: across many samples the estimate lands on the truth.</div>
 <ol class="steps">
  <li>Substitute the true model \(\Y_i=\b1+\b2\X_i+\u_i\) into \(\bh2=\sum k_i\Y_i\):
  <div class="eq">\[\bh2=\b1\textstyle\sum k_i+\b2\sum k_i\X_i+\sum k_i\u_i=\b1(0)+\b2(1)+\sum k_i\u_i\]</div></li>
@@ -492,7 +515,17 @@ Suppose the officer could send 1,000 survey teams. Each team draws its own sampl
 </ol>
 <p class="muted">Unbiasedness is a <em>repeated-sampling</em> property. Keep the sample size fixed, draw many samples, and the average of the estimates equals the true value. Your lab histogram centres on 0.6 for exactly this reason.</p>
 
+<div class="scroll"><table><tr><th class="l">Step</th><th class="l">In plain words</th></tr>
+<tr><td class="l">1</td><td class="l">Put the true model in place of Y. The weights kill the intercept (\(\sum k_i=0\)) and keep exactly one copy of \(\b2\) (\(\sum k_i\X_i=1\)).</td></tr>
+<tr><td class="l">2</td><td class="l">What is left over is the estimation error: \(\bh2-\b2=\sum k_i\u_i\). It comes only from the random u’s.</td></tr>
+<tr><td class="l">3</td><td class="l">Average over many samples: each \(\u_i\) averages 0 (§2.7), the weights are fixed, so the error averages 0. Hence \(\E(\bh2)=\b2\).</td></tr></table></div>
+<div class="lab" id="lab-unb"><h4>Lab: truth + weighted errors, sample by sample</h4>
+<p class="muted">An illustrative world where the true line is E(Y | X) = 17 + 0.6X (from §2.5) and each family has a random error u. Each click draws fresh errors for the same 10 incomes.</p>
+<div class="btns"><button id="ubOne">Draw a sample</button><button id="ubMany">Draw 200 samples</button><button id="ubReset">Reset</button></div>
+<div class="fig" style="margin:6px 0"><svg id="ubSvg" viewBox="0 0 360 200" role="img" aria-label="Weighted errors and running average"></svg></div>
+<div class="out" id="ubOut"></div></div>
 <h3 id="s5-var">5.4 Variances and standard errors: every step</h3>
+<div class="card story"><b>The idea in one line</b>How much the slope estimate jumps around from sample to sample depends on two things only: how noisy the errors are (σ²) and how spread out the incomes are (Σx²). More noise → more wobble; more spread in X → less wobble.</div>
 <ol class="steps">
  <li>From step 2 of the last proof, \(\bh2-\b2=\sum k_i\u_i\). So
  <div class="eq">\[\var(\bh2)=\E(\bh2-\b2)^2=\E\Big(\textstyle\sum k_i\u_i\Big)^2\]</div></li>
@@ -512,6 +545,17 @@ Suppose the officer could send 1,000 survey teams. Each team draws its own sampl
 </ul>
 <p>This is Assumption 7 at work.</p>
 
+<div class="card concept"><b>Steps in plain words</b><ol style="margin:4px 0 0;padding-left:20px">
+<li>The estimation error is \(\sum k_i\u_i\); variance is its average squared size.</li>
+<li>Squaring a sum gives squares (each \(k_i^2\u_i^2\)) and cross products (\(k_ik_j\u_i\u_j\)).</li>
+<li>Same-size errors (homoscedasticity) turn every square into \(k_i^2\sigma^2\); unrelated errors (no autocorrelation) make every cross product average 0.</li>
+<li>So the variance is \(\sigma^2\sum k_i^2=\sigma^2/\sum\x_i^2\).</li></ol>
+<b style="margin-top:8px">With the 10 families</b>\(\sigh^2=42.16\), \(\sum\x^2=33{,}000\): \(\var(\bh2)=42.16/33{,}000=0.001278\), \(\se(\bh2)=\sqrt{0.001278}=0.0357\). Intercept: \(\var(\bh1)=42.16\times322{,}000/(10\times33{,}000)=41.14\), \(\se(\bh1)=6.41\).</div>
+<div class="lab" id="lab-se"><h4>Lab: what makes the slope precise?</h4>
+<p class="muted">Change the noise σ and how spread out the 10 incomes are. The histogram shows 400 simulated slope estimates (true slope 0.6); the formula predicts their spread.</p>
+<div class="row"><div><label for="seS">noise σ: <span id="seSv"></span></label><input type="range" id="seS" min="2" max="16" step="1" value="8"></div><div><label for="seW">spread of X: <span id="seWv"></span></label><input type="range" id="seW" min="0.3" max="2" step="0.1" value="1"></div></div>
+<div class="fig" style="margin:6px 0"><svg id="seSvg" viewBox="0 0 360 230" role="img" aria-label="Incomes and histogram of slope estimates"></svg></div>
+<div class="out" id="seOut"></div></div>
 <h3 id="s5-sig">5.5 Estimating \(\sig^2\): why divide by \(n-2\)?</h3>
 <p>\(\sig^2\) is unknown, so we estimate it from the residuals: \(\sigh^2=\dfrac{\sum\uh_i^2}{n-2}\). Here is the proof that this is unbiased.</p>
 <ol class="steps">
@@ -534,6 +578,8 @@ Suppose the officer could send 1,000 survey teams. Each team draws its own sampl
 <div class="out" id="dfOut"></div></div>
 
 <h3 id="s5-best">5.6 Proof that OLS is "best" (minimum variance)</h3>
+<div class="card story"><b>The idea in one line</b>There are many recipes that give an unbiased slope. Each is a set of weights on the Y’s. Every such recipe = the OLS weights + some extra weights, and those extras can only <em>add</em> variance. So OLS has the smallest variance: “best”.</div>
+<div class="card concept"><b>A concrete rival</b>Use just the two end families: slope = (Y₁₀ − Y₁)/(X₁₀ − X₁) = (150 − 70)/(260 − 80) = 0.444. It is linear (weights −1/180 and +1/180 on two Y’s, 0 elsewhere) and unbiased (weights add to 0; Σw·X = (260 − 80)/180 = 1). Its variance is σ² × Σw² = σ² × 2/32,400 = σ²/16,200, versus OLS σ²/33,000: about <b>2.04 times larger</b>. It throws away the information in the eight middle families.</div>
 <ol class="steps">
  <li>Take any other linear estimator \(\bs2=\sum w_i\Y_i\).</li>
  <li>Then \(\E(\bs2)=\b1\sum w_i+\b2\sum w_i\X_i\). For it to be unbiased we need \(\sum w_i=0\) and \(\sum w_i\x_i=\sum w_i\X_i=1\).</li>
@@ -543,6 +589,11 @@ Suppose the officer could send 1,000 survey teams. Each team draws its own sampl
  <li>So \(\var(\bs2)=\dfrac{\sig^2}{\sum\x_i^2}+\sig^2\textstyle\sum(w_i-k_i)^2\ \ge\ \var(\bh2)\), with equality only when \(w_i=k_i\), that is, when \(\bs2\) <em>is</em> OLS. ∎</li>
 </ol>
 
+<div class="lab" id="lab-best"><h4>Lab: OLS vs the two-endpoint rival</h4>
+<p class="muted">Both estimators are applied to the same simulated samples (true slope 0.6). Both centre on 0.6 (unbiased), but the rival spreads out much more.</p>
+<div class="btns"><button id="bsGo">Simulate 1,000 samples</button></div>
+<div class="fig" style="margin:6px 0"><svg id="bsSvg" viewBox="0 0 360 220" role="img" aria-label="Two histograms"></svg></div>
+<div class="out" id="bsOut"></div></div>
 <h3 id="s5-num">5.7 Worked example: precision of the consumption estimates</h3>
 <ol class="steps">
  <li>RSS: \(\sum\uh_i^2=337.27\). With \(n-2=8\): \(\sigh^2=337.27/8=42.1591\), so \(\sigh=6.493\).</li>
@@ -572,6 +623,7 @@ Our sample gave an MPC of 0.5091. A sceptic says the true MPC might be 0.3, and 
 <p>With them we build confidence intervals and test hypotheses about the population intercept and slope. The aim is to draw research conclusions about \(\b1\) and \(\b2\), and especially to learn whether a linear relationship exists at all.</p>
 
 <h3 id="s6-dist">6.2 The sampling distribution of \(\bh2\)</h3>
+<div class="card story"><b>The idea in one line</b>If the errors are normal, the slope estimate is normal too, centred on the truth with spread se. Counting “how many standard errors away” gives a Z score. Because we have to <em>estimate</em> σ from the same small sample, we use the slightly wider t curve instead of Z.</div>
 <ol class="steps">
  <li>Section 5 gave \(\bh2=\b2+\sum k_i\u_i\). Under normality each \(\u_i\sim N(0,\sig^2)\), and a linear combination of normal variables is itself normal.</li>
  <li>Its mean is \(\b2\) and its variance is \(\sig^2/\sum\x_i^2\), so
@@ -583,7 +635,9 @@ Our sample gave an MPC of 0.5091. A sceptic says the true MPC might be 0.3, and 
  The unknown \(\sig\) cancels. That is why the t statistic can be computed.</li>
 </ol>
 
+<div class="card concept"><b>In numbers</b>\(\bh2=0.5091\), \(\se=0.0357\). If the true slope were 0.6, the estimate is \((0.5091-0.6)/0.0357=-2.55\) standard errors away. With 8 df, a t value beyond ±2.306 happens less than 5% of the time, so 0.6 looks implausible for this sample. Z (1.96) would understate the uncertainty because σ was estimated from only 10 families.</div>
 <h3 id="s6-ci">6.3 Confidence intervals, derived</h3>
+<div class="card story"><b>The idea in one line</b>A confidence interval is a net thrown around our estimate: estimate ± (critical value × se). The recipe is built so that, over many samples, 95% of the nets catch the true value.</div>
 <ol class="steps">
  <li>For a chosen level of significance \(\alpha\), say 5%, look up the critical value \(t_{\alpha/2}\) with \(n-2\) df. Then
  <div class="eq">\[\Pr\!\left[-t_{\alpha/2}\le\frac{\bh2-\b2}{\se(\bh2)}\le t_{\alpha/2}\right]=1-\alpha\]</div></li>
@@ -594,6 +648,12 @@ Our sample gave an MPC of 0.5091. A sceptic says the true MPC might be 0.3, and 
 <p>The width of the interval is proportional to the standard error. A larger standard error means a wider interval and more uncertainty. That is why the standard error measures the <b>precision</b> of an estimator.</p>
 <div class="card warn"><b>Correct interpretation</b>The interval is random and \(\b2\) is fixed. In repeated sampling, 95 out of 100 intervals built this way will contain the true \(\b2\). You may <em>not</em> say "there is a 95% probability that \(\b2\) lies in 0.4268–0.5914". Once a specific interval is computed, \(\b2\) either lies in it or it does not.</div>
 
+<div class="card concept"><b>In numbers</b>\(0.5091\pm2.306\times0.0357=0.5091\pm0.0823\), i.e. 0.4268 to 0.5914.</div>
+<div class="lab" id="lab-ci"><h4>Lab: how often does the net catch the truth?</h4>
+<p class="muted">Simulated samples from a world where the true slope is 0.6. Each line is one sample’s 95% interval; red lines miss 0.6.</p>
+<div class="btns"><button id="ciGo20">Draw 20 intervals</button><button id="ciGo100">Draw 100 intervals</button></div>
+<div class="fig" style="margin:6px 0"><svg id="ciSvg2" viewBox="0 0 360 260" role="img" aria-label="Confidence intervals"></svg></div>
+<div class="out" id="ciOut2"></div></div>
 <h3 id="s6-num">6.4 Worked example: intervals for the consumption function</h3>
 <ol class="steps">
  <li>We have \(\bh2=0.5091\), \(\se=0.0357\), df = 8, and the 5% two-tail critical value \(t_{0.025,8}=2.306\).</li>

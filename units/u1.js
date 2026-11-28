@@ -217,7 +217,54 @@ const WY=[1345, 2435, 1715, 1461, 1639, 1345, 1602, 1144, 1566, 1496, 1234, 1345
 const WD=[0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0];
 const WXg=[[2,3,20,17,9,5,14],[18,23,5,2,15,18,5],[4,15,10,15,12,1,3],[4,9,4,11,5,10,15],[3,3,1,1,14,10,13],[8,14,10,1,14,22,9],[6,16,2,2,3,3,4]];
 const WX=[];for(let c=0;c<7;c++)for(let r=0;r<7;r++)WX.push(WXg[r][c]);
-UNITS.u1={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){{const sv=$("u0Svg"),ks=Object.keys(POP).map(Number);let cur=80;
+UNITS.u1={quiz:QUIZ,flash:FLASH,five:FIVE,ten:TEN,nums:NUMS,check:CHECK,init(){{const FX=[80,100,120,140,160,180,200,220,240,260],FY=[70,65,90,95,110,115,120,140,155,150],xm=170,ym=111,Sxx=33000,kk=FX.map(x=>(x-xm)/Sxx);
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const fit=Y=>{let sxy=0;FX.forEach((x,i)=>sxy+=(x-xm)*Y[i]);const b2=sxy/Sxx,yb=Y.reduce((a,b)=>a+b)/10,b1=yb-b2*xm,rss=Y.reduce((a,y,i)=>a+(y-b1-b2*FX[i])**2,0);return{b2,b1,se:Math.sqrt(rss/8/Sxx)}};
+const sim=(s=8,w=1)=>{const X=FX.map(x=>xm+(x-xm)*w);return X.map(x=>17+0.6*x+s*gauss())};
+const hist=(sv,vals,lo,hi,y0,h,col,nb=40)=>{const b=new Array(nb).fill(0);vals.forEach(v=>{const k=Math.floor((v-lo)/(hi-lo)*nb);if(k>=0&&k<nb)b[k]++});const mx=Math.max(...b,1);b.forEach((c,k)=>el("rect",{x:20+k*320/nb,y:y0-c/mx*h,width:320/nb-1,height:c/mx*h,fill:col,"fill-opacity":0.75},sv))};
+/* RSS lab */
+{const sv=$("rsSvg");const rssOf=b=>{const a=ym-b*xm;return FY.reduce((s,y,i)=>s+(y-a-b*FX[i])**2,0)};
+function run(){const b=+$("rsB").value,a=ym-b*xm,r=rssOf(b);$("rsBv").textContent=b.toFixed(3);sv.innerHTML="";const X=x=>40+(x-60)*300/220,Y=y=>180-(y-40)*160/140;
+el("line",{x1:40,y1:180,x2:345,y2:180,stroke:"var(--mute)"},sv);el("line",{x1:40,y1:15,x2:40,y2:180,stroke:"var(--mute)"},sv);el("line",{x1:X(60),y1:Y(a+b*60),x2:X(280),y2:Y(a+b*280),stroke:"#c77d14","stroke-width":2.5},sv);
+FX.forEach((x,i)=>{el("line",{x1:X(x),y1:Y(FY[i]),x2:X(x),y2:Y(a+b*x),stroke:"#e0453a","stroke-width":2},sv);el("circle",{cx:X(x),cy:Y(FY[i]),r:4,fill:"#2f7de1"},sv)});
+txt(sv,44,14,"spending Y",{"font-size":11});txt(sv,345,195,"income X",{"text-anchor":"end","font-size":11});
+const P=v=>200+(v-0.2)*0,BX=v=>40+(v-0.2)*300/0.6,BY=v=>320-Math.min(v,6000)*100/6000;el("line",{x1:40,y1:320,x2:345,y2:320,stroke:"var(--mute)"},sv);let p="";for(let v=0.2;v<=0.8001;v+=0.005)p+=(p?"L":"M")+BX(v)+","+BY(rssOf(v));el("path",{d:p,fill:"none",stroke:"#7b5cd6","stroke-width":2.5},sv);
+el("line",{x1:BX(0.5091),y1:220,x2:BX(0.5091),y2:320,stroke:"#1f9d55","stroke-dasharray":"4 3"},sv);txt(sv,BX(0.5091)+4,232,"OLS 0.5091",{"font-size":11,fill:"#1f9d55"});el("circle",{cx:BX(b),cy:BY(r),r:6,fill:"#e0453a"},sv);txt(sv,44,216,"RSS for each slope",{"font-size":11});[0.2,0.4,0.6,0.8].forEach(v=>txt(sv,BX(v),330,v,{"text-anchor":"middle","font-size":10}));
+const d=-2*FY.reduce((s,y,i)=>s+(y-a-b*FX[i])*(FX[i]-xm),0);
+$("rsOut").innerHTML=`Line: Ŷ = ${fx(a,2)} + ${b.toFixed(3)}X. RSS = <b>${fx(r,2)}</b> (OLS minimum: 337.27).<br>${Math.abs(b-0.5091)<0.004?"<b>At the bottom.</b> Tilting either way raises RSS: the slope of the RSS curve is zero here. This is exactly where ∂RSS/∂β̂₂ = 0.":d<0?"The RSS curve slopes down here: tilt the line <b>more steeply</b> to reduce the misses.":"The RSS curve slopes up here: tilt the line <b>less steeply</b> to reduce the misses."}`}
+$("rsB").addEventListener("input",run);run()}
+/* weights */
+{const sv=$("kwSvg"),X=i=>40+i*30,Y=v=>100-v*1e4*2.8;el("line",{x1:30,y1:100,x2:345,y2:100,stroke:"var(--mute)"},sv);
+kk.forEach((k,i)=>{el("rect",{x:X(i)-9,y:Math.min(Y(k),100),width:18,height:Math.abs(Y(k)-100),fill:k<0?"#e0453a":"#1f9d55","fill-opacity":0.75},sv);txt(sv,X(i),194,FX[i],{"text-anchor":"middle","font-size":10});txt(sv,X(i),k<0?Y(k)+12:Y(k)-4,(k*1000).toFixed(2),{"text-anchor":"middle","font-size":9})});txt(sv,32,14,"weight kᵢ (×1000) on each family",{"font-size":11});
+let s=0;$("kwTab").innerHTML="<table><tr><th>X</th><th>x = X − 170</th><th>k = x/33,000</th><th>Y</th><th>k × Y</th></tr>"+FX.map((x,i)=>{s+=kk[i]*FY[i];return `<tr><td>${x}</td><td>${(x-xm)}</td><td>${kk[i].toFixed(5)}</td><td>${FY[i]}</td><td>${(kk[i]*FY[i]).toFixed(4)}</td></tr>`}).join("").replace(/>-/g,">−")+`<tr style="font-weight:800"><td>Sum</td><td>0</td><td>0</td><td>1110</td><td>${s.toFixed(4)} = β̂₂</td></tr></table>`}
+/* unbiasedness */
+{let est=[];const sv=$("ubSvg");function show(last){sv.innerHTML="";const X=i=>40+i*30;el("line",{x1:30,y1:80,x2:345,y2:80,stroke:"var(--mute)"},sv);
+if(last){last.ku.forEach((v,i)=>el("rect",{x:X(i)-9,y:Math.min(80,80-v*2500),width:18,height:Math.abs(v*2500),fill:v<0?"#e0453a":"#1f9d55","fill-opacity":0.75},sv));txt(sv,32,14,"kᵢ × uᵢ for this sample (error contributions)",{"font-size":11})}
+el("line",{x1:20,y1:190,x2:340,y2:190,stroke:"var(--mute)"},sv);hist(sv,est,0.3,0.9,190,70,"#7b5cd6",30);const Xh=v=>20+(v-0.3)*320/0.6;el("line",{x1:Xh(0.6),y1:115,x2:Xh(0.6),y2:190,stroke:"#1f9d55","stroke-width":2,"stroke-dasharray":"4 3"},sv);txt(sv,Xh(0.6)+4,126,"true 0.6",{"font-size":11,fill:"#1f9d55"});
+const m=est.length?est.reduce((a,b)=>a+b)/est.length:0;$("ubOut").innerHTML=last?`This sample: β̂₂ = 0.6 + Σkᵢuᵢ = 0.6 ${last.e<0?"−":"+"} ${Math.abs(last.e).toFixed(4)} = <b>${(0.6+last.e).toFixed(4)}</b> (green/red bars add to ${last.e.toFixed(4)}).<br>Samples so far: <b>${est.length}</b>; average β̂₂ = <b>${m.toFixed(4)}</b>. Single estimates miss, but the misses cancel on average: E(β̂₂) = β₂ = 0.6.`:"Click to draw a sample."}
+const one=()=>{const u=FX.map(()=>8*gauss()),ku=u.map((v,i)=>kk[i]*v),e=ku.reduce((a,b)=>a+b);est.push(0.6+e);return{ku,e}};
+$("ubOne").addEventListener("click",()=>show(one()));$("ubMany").addEventListener("click",()=>{let l;for(let i=0;i<200;i++)l=one();show(l)});$("ubReset").addEventListener("click",()=>{est=[];show(null)});show(null)}
+/* precision */
+{const sv=$("seSvg");function run(){const s=+$("seS").value,w=+$("seW").value;$("seSv").textContent=s;$("seWv").textContent=w.toFixed(1)+"×";sv.innerHTML="";const Xs=FX.map(x=>xm+(x-xm)*w),sxx=Sxx*w*w,se=s/Math.sqrt(sxx);
+const XX=x=>20+(x-(-20))*320/380;el("line",{x1:20,y1:40,x2:340,y2:40,stroke:"var(--mute)"},sv);Xs.forEach(x=>el("circle",{cx:XX(x),cy:40,r:4.5,fill:"#1f9d55"},sv));txt(sv,20,22,"the 10 incomes (spread "+w.toFixed(1)+"×)",{"font-size":11});
+const est=[];for(let r=0;r<400;r++){const Y=Xs.map(x=>17+0.6*x+s*gauss());let sxy=0;Xs.forEach((x,i)=>sxy+=(x-xm)*Y[i]);est.push(sxy/sxx)}hist(sv,est,0.2,1.0,205,120,"#7b5cd6",40);el("line",{x1:20,y1:205,x2:340,y2:205,stroke:"var(--mute)"},sv);[0.2,0.4,0.6,0.8,1.0].forEach(v=>txt(sv,20+(v-0.2)*400,220,v,{"text-anchor":"middle","font-size":10}));
+const m=est.reduce((a,b)=>a+b)/400,sd=Math.sqrt(est.reduce((a,b)=>a+(b-m)**2,0)/399);
+$("seOut").innerHTML=`Formula: se(β̂₂) = σ/√Σx² = ${s}/√${fx(sxx,0)} = <b>${se.toFixed(4)}</b>. Simulated spread of the 400 estimates: <b>${sd.toFixed(4)}</b>.<br>${s>=12?"Lots of noise: estimates scatter widely.":w<=0.6?"Incomes bunched together: hard to see the slope, estimates scatter widely.":w>=1.6?"Incomes spread out: the slope is pinned down tightly.":"Raise σ or bunch the incomes to see precision fall; spread the incomes to see it improve."}`}
+["seS","seW"].forEach(i=>$(i).addEventListener("input",run));run()}
+/* best */
+{const sv=$("bsSvg");function go(){sv.innerHTML="";const o=[],e=[];for(let r=0;r<1000;r++){const Y=sim();o.push(fit(Y).b2);e.push((Y[9]-Y[0])/180)}
+const Xh=v=>20+(v-0.3)*320/0.6;hist(sv,o,0.3,0.9,95,70,"#7b5cd6",40);hist(sv,e,0.3,0.9,195,70,"#c77d14",40);[95,195].forEach(y=>el("line",{x1:20,y1:y,x2:340,y2:y,stroke:"var(--mute)"},sv));el("line",{x1:Xh(0.6),y1:15,x2:Xh(0.6),y2:195,stroke:"#1f9d55","stroke-dasharray":"4 3","stroke-width":2},sv);
+txt(sv,22,22,"OLS (all 10 families)",{"font-size":11,fill:"#7b5cd6"});txt(sv,22,122,"rival: two end families only",{"font-size":11,fill:"#c77d14"});[0.3,0.45,0.6,0.75,0.9].forEach(v=>txt(sv,Xh(v),212,v,{"text-anchor":"middle","font-size":10}));
+const st=a=>{const m=a.reduce((x,y)=>x+y)/a.length;return[m,a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1)]},[mo,vo]=st(o),[me,ve]=st(e);
+$("bsOut").innerHTML=`Average estimate: OLS <b>${mo.toFixed(3)}</b>, rival <b>${me.toFixed(3)}</b> (both ≈ 0.6: both unbiased).<br>Variance: OLS ${vo.toFixed(5)}, rival ${ve.toFixed(5)}; ratio <b>${(ve/vo).toFixed(2)}</b> (theory 2.04). OLS is the more precise: <b>best</b> among linear unbiased estimators.`}
+$("bsGo").addEventListener("click",go);go()}
+/* CI */
+{const sv=$("ciSvg2");function go(n){sv.innerHTML="";const Xh=v=>20+(v-0.3)*320/0.6;el("line",{x1:Xh(0.6),y1:5,x2:Xh(0.6),y2:240,stroke:"#1f9d55","stroke-width":2},sv);txt(sv,Xh(0.6)+4,254,"true β₂ = 0.6",{"font-size":11,fill:"#1f9d55"});let hit=0;
+for(let r=0;r<n;r++){const f=fit(sim()),lo=f.b2-2.306*f.se,hi=f.b2+2.306*f.se,ok=lo<=0.6&&0.6<=hi;if(ok)hit++;const y=10+r*228/n;el("line",{x1:Xh(Math.max(0.3,lo)),y1:y,x2:Xh(Math.min(0.9,hi)),y2:y,stroke:ok?"#2f7de1":"#e0453a","stroke-width":n>50?1.6:3},sv);el("circle",{cx:Xh(f.b2),cy:y,r:n>50?1.6:3,fill:"var(--ink)"},sv)}
+$("ciOut2").innerHTML=`<b>${hit} of ${n}</b> intervals (${fx(100*hit/n,0)}%) contain the true slope. Each interval either catches 0.6 or not; it is the <em>method</em> that catches it 95% of the time. Your real interval 0.4268–0.5914 is one such net.`}
+$("ciGo20").addEventListener("click",()=>go(20));$("ciGo100").addEventListener("click",()=>go(100));go(20)}
+}
+{const sv=$("u0Svg"),ks=Object.keys(POP).map(Number);let cur=80;
 $("u0K").innerHTML=ks.map(k=>`<button data-x="${k}"${k===80?' class="on"':""}>${k}</button>`).join("");
 function run(){const ys=POP[cur],n=ys.length,m=ys.reduce((a,b)=>a+b)/n,us=ys.map(y=>y-m);sv.innerHTML="";const lo=Math.min(...ys)-12,hi=Math.max(...ys)+12,Y=v=>200-(v-lo)*180/(hi-lo),X=i=>70+i*(250/Math.max(1,n-1));
 el("line",{x1:40,y1:Y(m),x2:345,y2:Y(m),stroke:"#c77d14","stroke-width":3},sv);txt(sv,44,16,"orange line: group average = "+fx(m,2),{"font-size":12,fill:"#c77d14"});
